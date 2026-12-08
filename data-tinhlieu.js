@@ -231,21 +231,40 @@ const calcChoice = (id,label,options) => calcField(id,label,'',{
 const calcOutput = (label,value,unit) => ({label,value,unit});
 const calcDrugSource = 'https://openstax.org/books/pharmacology/pages/2-4-dosage-calculations';
 const calcDrugNote = 'Chỉ quy đổi chỉ định đã xác định; kiểm tra độc lập đơn vị, nồng độ, giới hạn liều và tốc độ trước khi sử dụng.';
-const calcMassUnits = ['mg','µg','unit'];
-const calcDoseUnits = [
-  'mg/kg/giờ','mg/kg/phút',
-  'µg/kg/giờ','µg/kg/phút',
-  'unit/kg/giờ','unit/kg/phút'
-];
+const calcMassUnits = ['g','mg','mcg','µg','ng','unit'];
+const calcDoseUnits = calcMassUnits.flatMap(unit =>
+  ['giờ','phút'].map(time => unit+'/kg/'+time));
+const medicationMassInGrams = new Map([
+  ['g',1],['mg',1e-3],['mcg',1e-6],['µg',1e-6],['ng',1e-9]
+]);
+
+function medicationUnitFactor(from,to) {
+  if (from === 'unit' && to === 'unit') return 1;
+  if (!medicationMassInGrams.has(from) || !medicationMassInGrams.has(to)) {
+    throw new Error('Đơn vị không nhận diện hoặc không tương thích.');
+  }
+  return medicationMassInGrams.get(from)/medicationMassInGrams.get(to);
+}
 
 function calcInfusionFactor(doseUnit,concentrationUnit) {
-  const [mass,,time] = doseUnit.split('/');
-  if ((mass === 'unit') !== (concentrationUnit === 'unit')) {
-    throw new Error('Incompatible units');
-  }
-  const scale = u => u === 'mg' ? 1000 : 1;
-  return scale(mass)/scale(concentrationUnit)*
-    (time === 'phút' ? 60 : 1);
+  const match = /^(g|mg|mcg|µg|ng|unit)\/kg\/(giờ|phút)$/.exec(doseUnit);
+  if (!match) throw new Error('Đơn vị liều truyền không hợp lệ.');
+  return medicationUnitFactor(match[1],concentrationUnit)*(match[2] === 'phút' ? 60 : 1);
+}
+
+function medicationPositive(value) {
+  if (!(value > 0) || !Number.isFinite(value)) throw new RangeError('Ngoài miền số.');
+  return value;
+}
+
+function medicationNumber(value) {
+  const display = new Intl.NumberFormat('vi-VN',{
+    useGrouping:false, maximumSignificantDigits:8
+  }).format(value);
+  const shown = Number(display.replace(',','.'));
+  const difference = Math.abs(value-shown);
+  return difference <= 2*Number.EPSILON*Math.abs(value) ? display :
+    '≈ '+display+' (sai số hiển thị: '+difference.toExponential(2)+')';
 }
 
 DATA_TINH_LIEU.push(
@@ -369,18 +388,26 @@ DATA_TINH_LIEU.push(
       calcField('weight','Cân nặng','kg'),
       calcChoice('doseUnit','Đơn vị liều',calcDoseUnits),
       calcChoice('concentrationUnit','Đơn vị lượng thuốc trong nồng độ',calcMassUnits),
-      calcField('concentration','Nồng độ thuốc theo đơn vị đã chọn','/mL'),
+      {...calcChoice('preparation','Cách nhập nồng độ cuối',['Nồng độ cuối','Lượng thuốc và thể tích cuối']),
+        legacyDefault:'Nồng độ cuối', clears:['concentration','amount','volume']},
+      calcField('concentration','Nồng độ cuối','',{
+        when:v=>v.preparation==='Nồng độ cuối', displayUnit:v=>v.concentrationUnit && v.concentrationUnit+'/mL'
+      }),
+      calcField('amount','Tổng lượng thuốc','',{
+        when:v=>v.preparation==='Lượng thuốc và thể tích cuối', displayUnit:v=>v.concentrationUnit
+      }),
+      calcField('volume','Thể tích cuối sau pha','mL',{
+        when:v=>v.preparation==='Lượng thuốc và thể tích cuối'
+      }),
       id==='infusion-rate'
         ?calcField('dose','Liều truyền đã chỉ định','')
         :calcField('rate','Tốc độ đang truyền','mL/giờ')
     ],
     calculate:v=>{
-      const factor=calcInfusionFactor(v.doseUnit,v.concentrationUnit);
+      const final = medicationInfusion(v);
       return id==='infusion-rate'
-        ?[calcOutput('Tốc độ truyền',
-          v.dose*v.weight*factor/v.concentration,'mL/giờ')]
-        :[calcOutput('Liều truyền',
-          v.rate*v.concentration/(v.weight*factor),v.doseUnit)];
+        ?[calcOutput('Tốc độ truyền',final.rate,'mL/giờ')]
+        :[calcOutput('Liều truyền',final.dose,v.doseUnit)];
     }
   }))
 );
@@ -1208,6 +1235,136 @@ DATA_TINH_LIEU.push({
 });
 
 // v0.8.11l - Phân nhóm thư viện tính toán
+function medicationInfusion(v) {
+  const factor = calcInfusionFactor(v.doseUnit,v.concentrationUnit);
+  const concentration = medicationPositive(v.preparation==='Lượng thuốc và thể tích cuối'
+    ? v.amount/v.volume : v.concentration);
+  const scale = medicationPositive(v.weight*factor);
+  const hourly = medicationPositive(v.dose === undefined
+    ? v.rate*concentration : v.dose*scale);
+  const rate = medicationPositive(v.rate ?? hourly/concentration);
+  const dose = medicationPositive(hourly/scale);
+  const reverse = medicationPositive(medicationPositive(rate*concentration)/scale);
+  return {factor,concentration,hourly,rate,dose,reverse};
+}
+
+function medicationWeightResults(v, dailyFirst) {
+  const base = medicationPositive(v.weight*v.dose);
+  const isDaily = v.direction==='mg/kg/ngày';
+  const daily = isDaily ? base : v.frequency === undefined
+    ? undefined : medicationPositive(base*v.frequency);
+  const single = isDaily ? v.frequency === undefined
+    ? undefined : medicationPositive(base/v.frequency) : base;
+  const singleResult = single === undefined ? null : calcOutput('Liều mỗi lần',single,'mg/lần');
+  const dailyResult = daily === undefined ? null : calcOutput('Tổng liều ngày',daily,'mg/ngày');
+  return (dailyFirst ? [dailyResult,singleResult] : [singleResult,dailyResult]).filter(Boolean);
+}
+
+function medicationLimits(v,results) {
+  return [['maxSingle','mg/lần'],['maxDaily','mg/ngày']].map(([key,unit]) => {
+    const result = results.find(r=>r.unit===unit);
+    if (v[key] === undefined) return unit+': Chưa kiểm tra liều tối đa (chưa nhập giới hạn).';
+    if (!result) return unit+': Chưa kiểm tra liều tối đa (chưa có kết quả để đối chiếu).';
+    const limit = medicationNumber(v[key])+' '+unit;
+    return result.value > v[key]
+      ? 'Cảnh báo: Vượt giới hạn đã nhập '+limit+'. Kết quả giữ nguyên.'
+      : 'Không vượt giới hạn đã nhập '+limit+'. Vẫn cần kiểm tra độc lập.';
+  });
+}
+
+function medicationExplanation(item,v,results) {
+  const steps = [item.formula];
+  const inputSummary = item.fields.flatMap(f => {
+    const value = v[f.id];
+    if (value === undefined) return [];
+    const unit = f.displayUnit?.(v) || f.unit;
+    return [f.label+': '+(typeof value==='number' ? medicationNumber(value) : value)+(unit ? ' '+unit : '')];
+  });
+  steps.push(...inputSummary);
+  let limits;
+  if (item.id==='dose-weight' || item.id==='dose-daily') {
+    steps.push(v.frequency === undefined ? 'Chưa nhập số lần dùng; chỉ hiển thị đại lượng tính được.'
+      : 'Chia liều đều theo số lần đã nhập. Không áp dụng cho lịch dùng không đều.');
+    limits = medicationLimits(v,results);
+  }
+  if (item.id==='infusion-rate' || item.id==='infusion-dose') {
+    const p = medicationInfusion(v);
+    steps.push(
+      'Nồng độ cuối: '+medicationNumber(p.concentration)+' '+v.concentrationUnit+'/mL',
+      'Hệ số từ đơn vị liều sang '+v.concentrationUnit+'/kg/giờ: '+medicationNumber(p.factor),
+      'Lượng thuốc mỗi giờ: '+medicationNumber(p.hourly)+' '+v.concentrationUnit+'/giờ',
+      'Tốc độ: '+medicationNumber(p.rate)+' mL/giờ',
+      'Tính ngược: tốc độ × nồng độ cuối ÷ (cân nặng × hệ số) = '+medicationNumber(p.reverse)+' '+v.doseUnit
+    );
+  }
+  return {steps,limits};
+}
+
+for (const id of ['dose-weight','dose-daily','dose-bsa','drug-concentration',
+  'drug-volume','infusion-rate','infusion-dose','insulin']) {
+  const item = DATA_TINH_LIEU.find(entry=>entry.id===id);
+  const fields = Object.fromEntries(item.fields.map(field=>[field.id,field]));
+  item.medication = true;
+  item.explain = (values,results)=>medicationExplanation(item,values,results);
+  if (id==='dose-weight' || id==='dose-daily') {
+    if (id==='dose-weight') {
+      const direction = {...calcChoice('direction','Đơn vị liều nhập',['mg/kg/lần','mg/kg/ngày']),
+        legacyDefault:'mg/kg/lần'};
+      item.fields.splice(1,0,direction);
+      fields.direction = direction;
+      item.fields.push(calcField('frequency','Số lần dùng đều trong ngày','lần/ngày',{
+        optional:true,integer:true
+      }));
+    }
+    item.subtitle = 'Quy đổi mg/kg/lần hoặc mg/kg/ngày; chỉ chia liều đều';
+    item.formula = 'Liều theo cân nặng = kg × liều/kg. Chia số lần để đổi ngày sang lần; nhân số lần để đổi lần sang ngày.';
+    item.note = calcDrugNote+' Chỉ dùng cho lịch chia đều khi nhập số lần dùng.';
+    item.references = [{text:'OpenStax. Dosage Calculations.',url:calcDrugSource}];
+    fields.direction.clears = ['dose'];
+    fields.dose.unit = '';
+    fields.dose.displayUnit = v=>v.direction;
+    item.fields.push(
+      calcField('maxSingle','Giới hạn tối đa mỗi lần','mg/lần',{optional:true}),
+      calcField('maxDaily','Giới hạn tối đa mỗi ngày','mg/ngày',{optional:true})
+    );
+    item.calculate = v=>medicationWeightResults(v,id==='dose-daily');
+  }
+  if (id==='dose-bsa') {
+    item.references = [{text:'Mosteller. Simplified calculation of body-surface area.',
+      url:'https://pubmed.ncbi.nlm.nih.gov/3657876/'}];
+  }
+  if (id==='drug-concentration') {
+    fields.unit.clears = ['amount'];
+    fields.amount.displayUnit = v=>v.unit;
+  }
+  if (id==='drug-volume') {
+    fields.unit.clears = ['dose','concentration'];
+    fields.dose.displayUnit = v=>v.unit;
+    fields.concentration.unit = '';
+    fields.concentration.displayUnit = v=>v.unit && v.unit+'/mL';
+    fields.concentration.label = 'Nồng độ gốc hoặc nồng độ dung dịch thực tế lấy thuốc';
+    item.note += ' Kết quả là thể tích cần lấy từ dung dịch có nồng độ đã nhập. Thể tích này có thể khác thể tích cuối sau pha.';
+  }
+  if (id==='infusion-rate' || id==='infusion-dose') {
+    fields.doseUnit.clears = id==='infusion-rate' ? ['dose'] : [];
+    fields.concentrationUnit.clears = ['concentration','amount'];
+    if (fields.dose) fields.dose.displayUnit = v=>v.doseUnit;
+    item.note += ' Đây là quy đổi toán học. Đối chiếu chỉ định, thể tích cuối và thông số bơm.';
+  }
+  if (id==='insulin') {
+    fields.mode.clears = ['value'];
+    fields.value.label = 'Giá trị theo phương thức đã chọn';
+    fields.value.displayUnit = v=>v.mode==='Liều sang tốc độ' ? 'đơn vị/kg/giờ'
+      : v.mode==='Tốc độ sang liều' ? 'mL/giờ' : '';
+    const calculate = item.calculate;
+    item.calculate = v=>{
+      const results = calculate(v);
+      if (v.value > 0) medicationPositive(results[0].value);
+      return results;
+    };
+  }
+}
+
 const CALC_GROUPS=[
   {
     id:'basic',

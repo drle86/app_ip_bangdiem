@@ -990,6 +990,101 @@ test('Calculation group mapping completeness',()=>{
     JSON.stringify({missing,unknown,duplicates})
   );
 });
+const doseWeight = (input,options) => calculate(get('dose-weight'),input,options);
+test('Weight dose can report either basis before the frequency is known', () => {
+  assert.equal(doseWeight({weight:10,dose:12},{explicit:true}).status,'missing');
+  assert.equal(doseWeight({weight:10,dose:12,direction:'mg/kg/lần'}).results[0].value,120);
+  const daily = doseWeight({weight:10,dose:12,direction:'mg/kg/ngày'});
+  assert.equal(daily.results.length,1);
+  assert.equal(daily.results[0].unit,'mg/ngày');
+  assert.equal(daily.results[0].value,120);
+});
+test('Daily basis divides into equal doses only with integer frequency', () => {
+  const input = {weight:12,dose:'7,5',direction:'mg/kg/ngày',frequency:'3'};
+  const report = doseWeight(input);
+  assert.deepEqual(Array.from(report.results,r=>r.value),[30,90]);
+  assert.equal(doseWeight({...input,frequency:'2.5'}).status,'invalid');
+  assert.equal(doseWeight({...input,frequency:0}).status,'invalid');
+  assert.equal(doseWeight({...input,frequency:2**53}).status,'invalid');
+  assert.deepEqual(Array.from(doseWeight({...input,direction:'mg/kg/lần'}).results,r=>r.value),[90,270]);
+});
+test('Single and daily limits are independent and never cap results', () => {
+  const input = {weight:12,dose:7.5,direction:'mg/kg/ngày',frequency:3};
+  const report = doseWeight({...input,maxSingle:'29.99',maxDaily:'90'});
+  assert.match(report.limits[0],/Vượt/);
+  assert.match(report.limits[1],/Không vượt/);
+  assert.deepEqual(Array.from(report.results,r=>r.value),[30,90]);
+  assert.match(doseWeight({...input,maxDaily:'89.99'}).limits[1],/Vượt/);
+  assert.match(doseWeight(input).limits[0],/Chưa kiểm tra/);
+  assert.match(doseWeight({...input,frequency:'',maxSingle:30}).limits[0],/chưa có kết quả/);
+});
+test('Mosteller retains intermediate precision', () => {
+  const report = calculate(get('dose-bsa'),{weight:18,height:100,dose:50});
+  assert.equal(report.status,'ok');
+  assert.ok(Math.abs(report.results[0].value-0.7071067811865476)<1e-14);
+  assert.ok(Math.abs(report.results[1].value-35.35533905932738)<1e-12);
+});
+test('Final volume concentration and source concentration volume', () => {
+  assert.equal(calculate(get('drug-concentration'),{unit:'g',amount:3,volume:25}).results[0].value,0.12);
+  assert.equal(calculate(get('drug-volume'),{unit:'ng',dose:300,concentration:200}).results[0].value,1.5);
+});
+const medicationMassUnitsForTest = ['g','mg','mcg','µg','ng'];
+const equalMassInUnit = [1,1000,1000000,1000000,1000000000];
+for (const [i,doseMass] of medicationMassUnitsForTest.entries()) {
+  for (const [j,concentrationUnit] of medicationMassUnitsForTest.entries()) {
+    for (const time of ['giờ','phút']) {
+      test('Pump dimensions '+doseMass+'/'+time+' → '+concentrationUnit, () => {
+        // Dose and solution concentration are both one gram in their respective units.
+        const doseUnit = doseMass+'/kg/'+time;
+        const dose = equalMassInUnit[i];
+        const concentration = equalMassInUnit[j];
+        const rate = time==='phút' ? 120 : 2;
+        const common = {weight:2,doseUnit,concentrationUnit};
+        const forward = calculate(get('infusion-rate'),{...common,preparation:'Nồng độ cuối',dose,concentration},{explicit:true});
+        const reverse = calculate(get('infusion-dose'),{...common,preparation:'Lượng thuốc và thể tích cuối',
+          amount:concentration*5,volume:5,rate},{explicit:true});
+        assert.equal(forward.status,'ok');
+        assert.equal(reverse.status,'ok');
+        assert.ok(Math.abs(forward.results[0].value-rate)<1e-10);
+        assert.ok(Math.abs(reverse.results[0].value/dose-1)<1e-12);
+        assert.ok(forward.steps.some(line=>line.includes('Tính ngược')));
+      });
+    }
+  }
+}
+test('Biological units stay separate and unknown units fail', () => {
+  const factor = run('calcInfusionFactor');
+  assert.equal(factor('unit/kg/phút','unit'),60);
+  assert.equal(factor('unit/kg/giờ','unit'),1);
+  assert.throws(()=>factor('unit/kg/giờ','mg'));
+  assert.throws(()=>factor('ng/kg/giờ','unit'));
+  assert.throws(()=>factor('ng/kg/ngày','ng'));
+  assert.throws(()=>factor('lb/kg/giờ','ng'));
+  assert.throws(()=>factor('ng/kg/giờ','lb'));
+});
+test('Medication values reject ambiguity, overflow and inappropriate zero or sign', () => {
+  const input = {weight:10,direction:'mg/kg/lần'};
+  for (const dose of ['1,000','1.000','1 000','1.234,5','−2','0','1e100','9'.repeat(400),NaN,Infinity]) {
+    assert.equal(doseWeight({...input,dose}).status,'invalid',String(dose));
+  }
+  assert.equal(doseWeight({...input,dose:''}).status,'missing');
+  assert.equal(doseWeight({...input,dose:'0,001'}).results[0].value,0.01);
+  assert.equal(doseWeight({...input,dose:'1.25'}).results[0].value,12.5);
+  assert.equal(doseWeight({weight:'9'.repeat(200),dose:'9'.repeat(200)}).status,'error');
+  assert.equal(calculate(get('drug-concentration'),{unit:'mg',amount:1,volume:0}).status,'invalid');
+  assert.equal(calculate(get('insulin'),{...insulinInput,value:''}).status,'missing');
+  assert.equal(calculate(get('insulin'),{...insulinInput,value:-1}).status,'invalid');
+  assert.equal(calculate(get('insulin'),{...insulinInput,value:0}).results[0].value,0);
+});
+test('Medication number formatting keeps a leading zero, no trailing zero, and marks rounding', () => {
+  const format = run('medicationNumber');
+  assert.equal(format(0.5),'0,5');
+  assert.equal(format(5),'5');
+  assert.equal(format(2.9999999999999996),'3');
+  assert.equal(format(1e-12),'0,000000000001');
+  assert.match(format(1/3),/^≈ 0,33333333 .*sai số/);
+});
+
 // ==========================================
 // TỔNG KẾT
 // ==========================================

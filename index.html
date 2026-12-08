@@ -352,6 +352,8 @@
   color: var(--text);
 }
 
+.calc-field[hidden] { display: none; }
+
 .calc-field input {
   display: block;
   width: 100%;
@@ -394,6 +396,9 @@
   outline: none;
 }
 
+.medication-result { overflow-wrap: anywhere; }
+.medication-result summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
+.medication-result li { margin-block: 5px; }
 .calc-output {
   font-size: 25px;
   font-weight: 800;
@@ -2432,7 +2437,9 @@ function detailFieldKey(field) {
 function captureNavigation(source) {
   const scroll = Math.max(0, Number(window.scrollY) || 0);
   if (currentItemId !== null) {
-    const fields = getDetailFields().map(field => [
+    const isMedication = currentProject==='tinhlieu' &&
+      DATA_TINH_LIEU.some(item=>item.id===currentItemId && item.medication);
+    const fields = isMedication ? [] : getDetailFields().map(field => [
       detailFieldKey(field), field.type === 'radio' ? field.checked : field.value
     ]);
     const expanded = Array.from(document.getElementById('appMain')
@@ -2621,9 +2628,9 @@ function goBack() {
 function renderCalcFields(item) {
   const fieldMarkup = f => `
 
-        <div class="calc-field">
+        <div class="calc-field" id="calc_field_${f.id}" ${f.when ? 'hidden' : ''}>
           <label for="calc_${f.id}">
-            ${f.label}${f.unit ? ` (${f.unit})` : ''}${f.optional ? ' – không bắt buộc' : ''}
+            ${f.label}${f.unit ? ` (${f.unit})` : ''}${f.displayUnit ? `<span id="calc_unit_${f.id}"></span>` : ''}${f.optional ? ' – không bắt buộc' : ''}
           </label>
 
           ${f.type === 'select' ? `
@@ -2688,7 +2695,7 @@ function renderCalcDetail(id) {
       ${renderCalcFields(item)}
 
       <div class="card-sub">
-        ${item.formula || ''}
+        ${item.medication ? '' : item.formula || ''}
       </div>
 
       ${item.note ? `
@@ -2736,7 +2743,12 @@ function renderCalcDetail(id) {
   item.fields.forEach(field => {
     const input = document.getElementById('calc_' + field.id);
     const signed = field.type !== 'select' && allowsNegativeInput(field);
+    let lastValue = input.value;
     input.addEventListener('input', () => {
+      if (field.clears && lastValue !== input.value) {
+        field.clears.forEach(id => { document.getElementById('calc_'+id).value = ''; });
+        lastValue = input.value;
+      }
       if (signed) {
         const normalized = normalizeNumericSign(input.value);
         if (normalized !== input.value) {
@@ -2818,7 +2830,8 @@ function updateCalcResult(item) {
 
   disableResultCopy(copy);
 
-  box.className = 'result-box';
+  box.className = item.medication ? 'result-box medication-result' : 'result-box';
+  const stepsOpen = document.getElementById('medicationSteps')?.open;
 
   const rawValues = Object.fromEntries(
     item.fields.map(f => [
@@ -2831,7 +2844,16 @@ function updateCalcResult(item) {
   renderBloodGasResult(item, rawValues, box, copy);
   return;
 }
-const report = calcRun(item, rawValues);
+  if (item.medication) {
+    for (const field of item.fields) {
+      if (field.when) document.getElementById('calc_field_'+field.id).hidden = !field.when(rawValues);
+      if (field.displayUnit) {
+        const unit = field.displayUnit(rawValues);
+        document.getElementById('calc_unit_'+field.id).textContent = unit ? ' ('+unit+')' : '';
+      }
+    }
+  }
+  const report = calcRun(item, rawValues, {explicit:true});
 
   if (report.status !== 'ok') {
 
@@ -2839,11 +2861,32 @@ const report = calcRun(item, rawValues);
       report.status === 'missing'
         ? 'Nhập đầy đủ thông số để tính kết quả.'
         : report.status === 'invalid'
-          ? 'Thông số không hợp lệ: ' + report.field
+          ? 'Thông số không hợp lệ: ' + report.field + (report.reason==='ambiguous-separator'
+            ? '. Dấu phân cách mơ hồ. Bỏ dấu hàng nghìn hoặc thêm chữ số 0 sau phần thập phân.' : '')
           : 'Không tính được kết quả. Kiểm tra thông số.';
 
     return;
 
+  }
+
+
+  if (item.medication) {
+    const {results,steps,limits} = report;
+    box.innerHTML = results.map(r =>
+      '<div class="card-sub">'+scoreEscape(r.label)+'</div>'+
+      '<div class="calc-output">'+scoreEscape(medicationNumber(r.value))+' '+scoreEscape(r.unit)+'</div>'
+    ).join('') + (limits ?
+      '<h4>Đối chiếu liều tối đa</h4><ul>'+limits.map(line=>'<li>'+scoreEscape(line)+'</li>').join('')+'</ul>' : '') +
+      '<details id="medicationSteps"'+(stepsOpen ? ' open' : '')+'>'+
+        '<summary>Các bước tính và kiểm tra đơn vị</summary><ol>'+
+        steps.map(line=>'<li>'+scoreEscape(line)+'</li>').join('')+'</ol></details>';
+    enableResultCopy(copy, [
+      'SỔ TAY LÂM SÀNG v'+APP_VERSION, item.title,
+      ...qualityLines('tinhlieu',item),
+      ...results.map(r=>r.label+': '+medicationNumber(r.value)+' '+r.unit),
+      ...(limits || []), ...steps, item.note
+    ].filter(Boolean).join('\n'));
+    return;
   }
 
   const { values, results } = report;

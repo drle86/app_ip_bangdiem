@@ -1,5 +1,27 @@
 # Nhật ký thay đổi
 
+## v0.8.13b · 09/12/2026
+
+**Mục tiêu.** Chuẩn hóa phép quy đổi cho tám công cụ tính liều và truyền thuốc nhi khoa, giảm lỗi đơn vị và giữ quy trình kiểm tra độc lập.
+
+**Chức năng.** Tính mg/kg/lần và mg/kg/ngày, chia đều khi có số lần dùng, đối chiếu riêng giới hạn mỗi lần và mỗi ngày. Giữ Mosteller với BSA chưa làm tròn. Tách thể tích cần lấy khỏi thể tích cuối sau pha. Hai công cụ bơm nhận nồng độ cuối trực tiếp hoặc lượng thuốc và thể tích cuối, hỗ trợ g, mg, mcg (µg), ng và đơn vị sinh học tách biệt, có bước tính ngược. Insulin giữ đơn vị/kg/giờ và đơn vị/mL, hiển thị cảnh báo thuốc nguy cơ cao và yêu cầu kiểm tra độc lập.
+
+**Lỗi đã khắc phục và quyết định kỹ thuật.** Xóa số phụ thuộc khi đổi đơn vị hoặc phương thức, vô hiệu hóa kết quả sao chép khi đầu vào đổi mà chưa hợp lệ, và chặn chuỗi có dấu phân cách mơ hồ. Giữ kết quả khi vượt giới hạn, cảnh báo riêng từng loại. Không lưu số liệu tính thuốc khi rời chi tiết. Định dạng tối đa 8 chữ số có nghĩa, ghi sai số khi làm tròn đáng kể, giữ giá trị chưa làm tròn trong engine. Giữ nguyên ID, dữ liệu yêu thích và lịch sử, engine khí máu và khóa `renal-dose`.
+
+| Bộ kiểm thử | v0.8.13a PASS/FAIL | v0.8.13b PASS/FAIL |
+|---|---:|---:|
+| Khí máu | 41/0 | 41/0 |
+| Tính toán | 204/0 | 262/0 |
+| Phác đồ | 182/0 | 182/0 |
+| Clinical | 373/0 | 375/0 |
+| **Tổng** | **800/0** | **860/0** |
+
+**Giao diện.** Edge kiểm tra ở 320, 375, 390, 414 và 430 px. Mở đủ tám công cụ, kiểm tra tràn ngang, mở bước tính, cảnh báo, sao chép, đặt lại, xóa giá trị khi đổi đơn vị hoặc kiểu nồng độ và quay lại biểu mẫu trống.
+
+**File.** Tạo `MEDICATION-CALC-SPEC.md`. Sửa `agents.md`, `CHANGELOG.md`, `calculation-engine.js`, `calculation-tests.js`, `clinical-tests.js`, `config.js`, `data-tinhlieu.js`, `index.html`, `sw.js`.
+
+**Giới hạn và bước tiếp theo.** Giữ `clinical:'unvalidated'`. Chưa kiểm định lâm sàng hay nghiệm thu Safari/iPhone thật. Cần thẩm định quy ước số, giới hạn và đối chiếu thiết bị bơm tại cơ sở. [MEDICATION-CALC-SPEC.md](MEDICATION-CALC-SPEC.md) ghi nguồn và ca đối chiếu. Chờ yêu cầu riêng cho v0.8.13c. Chưa phát hành lên GitHub Pages.
+
 ## v0.8.13a · 09/12/2026
 
 **Mục tiêu.** Tái thiết kế công cụ phân tích khí máu động mạch nhi khoa thành các phần độc lập, có nguồn dữ liệu và độ tin cậy rõ ràng.

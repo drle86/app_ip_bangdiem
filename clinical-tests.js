@@ -6431,6 +6431,41 @@ test('ABG input groups cover every field and only the primary group opens by def
   assert.match(app.get('calcResult').innerHTML,/Kết luận tổng hợp/);
 });
 
+test('Medication unit change invalidates copy until the dependent input is reentered', () => {
+  const app = openLibraryTestApp(libraryTestStorage());
+  app.evaluate("openItem('dose-weight','tinhlieu')");
+  const set = (id,value) => {
+    const input = app.get('calc_'+id);
+    input.value = value;
+    input.events.input();
+  };
+  set('direction','mg/kg/lần');
+  set('weight','12');
+  set('dose','7.5');
+  assert.match(app.get('calcResult').innerHTML,/90 mg\/lần/);
+  assert.equal(app.get('calcCopy').disabled,false);
+  set('direction','mg/kg/ngày');
+  assert.equal(app.get('calc_dose').value,'');
+  assert.equal(app.get('calcCopy').disabled,true);
+  assert.equal(app.get('calcCopy').onclick,null);
+  set('dose','7.5');
+  assert.match(app.get('calcResult').innerHTML,/90 mg\/ngày/);
+});
+
+test('Medication navigation never snapshots input values and reset disables copying', () => {
+  const app = openLibraryTestApp(libraryTestStorage());
+  const run = app.evaluate;
+  run("openItem('insulin','tinhlieu')");
+  const weight = app.get('calc_weight');
+  weight.value = '123.4567';
+  app.main.querySelectorAll = () => [weight];
+  assert.equal(run("captureNavigation('related').fields.length"),0);
+  weight.value = '';
+  app.main.querySelectorAll = () => [];
+  app.get('calcReset').onclick();
+  assert.equal(app.get('calcCopy').disabled,true);
+});
+
 // ==========================================
 // TỔNG KẾT
 // ==========================================
