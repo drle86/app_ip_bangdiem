@@ -1,5 +1,17 @@
 # Nhật ký thay đổi
 
+## v0.8.13a · 09/12/2026
+
+**Mục tiêu.** Tái thiết kế công cụ phân tích khí máu động mạch nhi khoa thành các phần độc lập, có nguồn dữ liệu và độ tin cậy rõ ràng.
+
+**Thay đổi.** Chia năm nhóm nhập liệu, giữ nút ±, hiển thị kết quả dạng thẻ và giải thích công thức theo yêu cầu. Phân biệt Actual HCO₃, total CO₂, bicarbonate suy tính và nguồn chưa rõ. Đối chiếu giả thuyết với mức bù ở pH trong khoảng. Khí máu nền dùng cho đối chiếu có điều kiện. Kiểm tra tính nhất quán kiềm toan và tham chiếu AG riêng để các phép tính độc lập vẫn chạy khi đủ dữ liệu. Giữ ID, yêu thích, lịch sử và `clinical:'unvalidated'`.
+
+**Kiểm thử.** Bản nền v0.8.12i đạt 789 PASS, 0 FAIL. Bản v0.8.13a đạt 800 PASS, 0 FAIL (khí máu 41, tính toán 204, phác đồ 182, clinical 373). Giữ 31 ca khí máu cũ. Ca OI ngoài chỉ định hiển thị chỉ tìm giá trị số để phân biệt với nội dung giải thích công thức. Edge kiểm thử nhóm, thẻ, cảnh báo, dấu âm và luồng sao chép, đặt lại, quay lại ở viewport 320, 375, 390 và 430 px.
+
+**Giới hạn.** Chưa nghiệm thu Safari hoặc iPhone thật, chưa kiểm định lâm sàng. [BLOOD-GAS-SPEC.md](BLOOD-GAS-SPEC.md) ghi rõ nguồn, quy ước phần mềm và những điểm cần thẩm định.
+
+**File sửa.** `blood-gas-engine.js`, `blood-gas-tests.js`, `clinical-tests.js`, `config.js`, `data-tinhlieu.js`, `index.html`, `sw.js`, `agents.md`, `CHANGELOG.md`. Tạo `BLOOD-GAS-SPEC.md`.
+
 ## v0.8.12i · 08/12/2026
 
 **Mục tiêu.** Giảm phần giao diện chiếm chỗ sau nghiệm thu bản h trên iPhone.

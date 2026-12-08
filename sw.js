@@ -1,14 +1,14 @@
-const APP_VERSION = '0.8.12i';
-const CACHE_NAME = 'lam-sang-v0-8-12i';
-const RELEASE_ID = 'ce79ff309b50c9862f0793ed0c5d062e3b00750e7d0d0a98df83ca1155429a92';
+const APP_VERSION = '0.8.13a';
+const CACHE_NAME = 'lam-sang-v0-8-13a';
+const RELEASE_ID = '2f8124ba21d1423feebfa7ca30d4730f559cd0632d9fe60174d9f99dfa813a11';
 const RELEASE_ASSETS = {
-  "./": "f25667d35a79b9ee1111390fdc3a857525addbfd96a650134e337fd61eacbb19",
-  "./index.html": "f25667d35a79b9ee1111390fdc3a857525addbfd96a650134e337fd61eacbb19",
+  "./": "90fef9e946f2dec0d1b1858f8cdc4767225e6252aa11ca9d30b3fd30d5f05830",
+  "./index.html": "90fef9e946f2dec0d1b1858f8cdc4767225e6252aa11ca9d30b3fd30d5f05830",
   "./manifest.webmanifest": "52f2a872ee1b664f31d836c98e9b1bda4d1ae80fa74b9bdebb19d8bd8918e13c",
   "./icon-180.png": "519627f9942e00f716b0c493539d416b54a7b2b8402db9328ec4147c232af76b",
   "./icon-192.png": "b7e1a39bd8443459dab918a52d69527333f826864a9928fa25ca54ffbeab861d",
   "./icon-512.png": "118e4ea64c69d155adde3ee1b04850916afea213df5300634dab7de780e1ec6c",
-  "./config.js": "f0dec7d0806e7e5e21567f7c5f2616440dfe7e3c2127fe15b412853149f13e6c",
+  "./config.js": "e9be951e7ad929c400e49e0d973a17200dadecc56b89e916776cccb14ef3afe5",
   "./score-engine.js": "1a4f1a6a9ccf451f6dcf3838b741f17a47a8f5fb6470acc25b98bdbdd67ee36d",
   "./data-bangdiem.js": "f0eb315dffac335dc08c7323736d8a1b983a58b625ab39c93329f0d64685d07c",
   "./diagnosis-engine.js": "e91fa7faf1ef7475fcdacd50e153d8bf3ccb19722709537089d0bc62d5611bcc",
@@ -19,8 +19,8 @@ const RELEASE_ASSETS = {
   "./data-phacdo.js": "9eaf840ba68b982508e45f16196f1b18ae80f5983b24636126edf3fdf3264d10",
   "./protocol-engine.js": "f85146e147305611f57985e5e1db3bd3916b0f083ecae980af77b9a1d19b9ed9",
   "./calculation-engine.js": "5551ff912f6c3fc1f30f208fd98b69289a01687360a9cdbb98394ad70f70c9a0",
-  "./blood-gas-engine.js": "5c9fbe13d1a3e1f463958f69431367f11887f77c2122b7fea7f9fe8c5b7a09db",
-  "./data-tinhlieu.js": "ab17e023faefdb4f17664ede8d7c50a519814e38693dd1609d5d7e30174ad0a9"
+  "./blood-gas-engine.js": "d32a200e141329b35209032f1de90af9c23f9bf07b769ea38f0a9ee771710131",
+  "./data-tinhlieu.js": "74f0ac24814b7c4035a9c4b35f9e2657ff3829c5a44f9dcdc965c054afe6e240"
 };
 const SCOPE = self.registration.scope;
 const CACHE_PREFIX = 'lam-sang:' + encodeURIComponent(SCOPE) + ':';

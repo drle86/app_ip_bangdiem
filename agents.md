@@ -3,7 +3,7 @@
 ## Thông tin dự án
 - Ứng dụng PWA hỗ trợ tra cứu lâm sàng nhi khoa.
 - Thư mục: D:\du_an\app_ip_bangdiem
-- Phiên bản hiện tại: v0.8.12i.
+- Phiên bản hiện tại: v0.8.13a.
 - Kiểm tra config.js và sw.js để xác nhận phiên bản thực tế.
 - Công nghệ: HTML, CSS, JavaScript thuần, Service Worker, Node.js.
 - Tối ưu sử dụng trên iPhone và hoạt động ngoại tuyến.
@@ -111,4 +111,9 @@ node clinical-tests.js
 ## Phạm vi đã triển khai trong v0.8.12i
 - Thu gọn thông báo PWA khi cache tốt và ưu tiên hiển thị kết quả tìm toàn thư viện trên iPhone.
 - Nghiệm thu phần mềm 785 PASS, 0 FAIL. Giữ clinical:'unvalidated'.
-- Chờ nghiệm thu v0.8.12i trên iPhone thật. Không tự bắt đầu v0.8.13.
+- Các sửa lỗi iPhone v0.8.12i, gồm nút ±, được giữ trong bản nền đã kiểm thử.
+## Phạm vi đã triển khai trong v0.8.13a
+- Tách các phần phân tích khí máu và bổ sung nhóm đầu vào, thẻ kết quả.
+- Đọc BLOOD-GAS-SPEC.md trước khi thay đổi engine khí máu.
+- Giữ clinical:'unvalidated'. Chờ thẩm định chuyên môn và nghiệm thu trên iPhone thật.
+- Dừng ở v0.8.13a. Chưa phê duyệt phát hành engine mới ra GitHub Pages.

@@ -6418,6 +6418,19 @@ test('Cerebral perfusion pressure preserves signed ICP and rejects a negative ar
   assert.equal(compute(item,{map:'−2',icp:'0'}).status,'invalid');
 });
 
+test('ABG input groups cover every field and only the primary group opens by default', () => {
+  const groups = run('BG_GROUPS');
+  const fields = Array.from(run('BG_FIELDS'), field=>field.id);
+  assert.deepEqual(Array.from(groups).flatMap(group=>Array.from(group.ids)).sort(),fields.sort());
+  const app = openLibraryTestApp(libraryTestStorage());
+  app.evaluate("openItem('blood-gas-interpretation','tinhlieu')");
+  const markup = Array.from(app.main.innerHTML.matchAll(/<details id="abg-input-group-\d+"[^>]*>/g), match=>match[0]);
+  assert.equal(markup.length,5);
+  assert.match(markup[0],/\sopen>/);
+  assert.ok(markup.slice(1).every(tag=>!/\sopen>/.test(tag)));
+  assert.match(app.get('calcResult').innerHTML,/Kết luận tổng hợp/);
+});
+
 // ==========================================
 // TỔNG KẾT
 // ==========================================

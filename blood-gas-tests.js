@@ -104,7 +104,7 @@ test('Oxygenation',()=>match(
   },/P\/F 160 mmHg; S\/F 190; OI 6.25; OSI 5.263/
 ));
 test('OI only with invasive ventilation',()=>assert.doesNotMatch(
-  reportText(ok(24,40,{pao2:80,fio2:50,paw:10})),/OI /
+  reportText(ok(24,40,{pao2:80,fio2:50,paw:10})),/\bOI\s+\d/
 ));
 test('High SpO2 not used for S/F',()=>assert.doesNotMatch(
   reportText(ok(24,40,{fio2:50,spo2:100})),/S\/F \d/
@@ -140,6 +140,71 @@ test('Zero denominator rejected',()=>assert.equal(
 test('Unrecognized option',()=>assert.equal(
   analyze(input(24,40,{sample:'Unknown'})).status,'invalid'
 ));
+test('Compensation compares unrounded boundaries and reports the difference',()=>{
+  const at=reportText(ok(12,28,{}));
+  assert.match(at,/Trong khoảng dự kiến: Winter/);
+  const outside=reportText(ok(12,28.0001,{}));
+  assert.match(outside,/Ngoài khoảng dự kiến; gợi ý kèm toan hô hấp/);
+  assert.match(outside,/Lệch khỏi biên gần nhất/);
+});
+test('Metabolic alkalosis does not invert a range above the orienting 55 mmHg mark',()=>{
+  const result=ok(55,55,{});
+  const section=result.steps.find(s=>s.title==='Bù trừ – Kiềm chuyển hóa');
+  assert.match(section.text,/Ngoài phạm vi công thức/);
+  assert.doesNotMatch(section.text,/58.6–55/);
+});
+test('Normal pH can support a single compensation hypothesis',()=>{
+  const result=ok(30,55,{});
+  assert.match(reportText(result),/Giả thuyết phù hợp mức bù: Toan hô hấp/);
+});
+test('Intermediate respiratory compensation cannot confirm acute-on-chronic',()=>{
+  const result=ok(29,60,{course:'Cấp trên nền mạn'});
+  assert.match(reportText(result),/Không khớp các khoảng cấp\/mạn/);
+  assert.match(reportText(result),/Chưa đủ mẫu nền tin cậy/);
+  assert.match(reportText(result),/Chưa đủ cơ sở tự xác nhận cấp trên nền mạn/);
+});
+test('Trusted coherent baseline produces a conditional numerical comparison',()=>{
+  const result=ok(32,65,{course:'Cấp trên nền mạn',baselineTrusted:'Có',basePh:ph(30,55),basePco2:55,baseHco3:30});
+  const section=result.steps.find(s=>s.title.startsWith('Diễn biến'));
+  assert.equal(section.confidence,'conditional');
+  assert.match(section.text,/ΔPaCO₂ 10 mmHg, ΔHCO₃ 2 mmol\/L/);
+});
+test('Inconsistent Actual HCO3 leaves independent AG and oxygenation available',()=>{
+  const r=analyze(input(12,26,{ph:7.6,na:140,cl:104,totalCO2:14,albumin:30,pao2:80,fio2:50}));
+  assert.equal(r.status,'inconsistent');
+  assert.equal(r.values.hco3,12);
+  assert.doesNotMatch(reportText(r),/Rối loạn nguyên phát · Có dữ liệu/);
+  assert.match(reportText(r),/AG không kali 22 mmol\/L/);
+  assert.match(reportText(r),/P\/F 160 mmHg/);
+});
+test('Separates Actual HCO3, independent total CO2 and derived bicarbonate',()=>{
+  for(const [source,extra,pattern] of [
+    ['Total CO₂',{totalCO2:22},/Total CO₂ là phép đo độc lập/],
+    ['Tính từ pH và PaCO₂',{hco3:''},/không phải phép đo độc lập/],
+    ['Chưa xác định',{},/Chưa xác minh nguồn bicarbonate/]
+  ]){
+    const result=ok(24,40,{hco3Source:source,...extra});
+    assert.match(reportText(result),pattern);
+    assert.equal(result.steps.find(s=>s.title.startsWith('Nguồn bicarbonate')).confidence,'conditional');
+  }
+});
+test('Unverified Delta ratio stays provisional; invalid AG reference preserves oxygenation',()=>{
+  const values={na:140,cl:104,albumin:30,agRef:12,agUpper:12};
+  assert.match(reportText(ok(12,26,values)),/Chưa phân loại: cần xác minh bộ xét nghiệm/);
+  assert.match(reportText(ok(12,26,{...values,agPair:'Có'})),/Không gợi rõ thành phần chuyển hóa bổ sung/);
+  const invalid=analyze(input(12,26,{...values,agRef:15,pao2:80,fio2:50}));
+  assert.equal(invalid.status,'inconsistent');
+  assert.match(reportText(invalid),/P\/F 160 mmHg/);
+});
+test('Delta guard excludes normal or increased bicarbonate despite increased AG',()=>{
+  assert.doesNotMatch(reportText(ok(24,40,{na:150,cl:102,albumin:40,agRef:10,agUpper:12,agPair:'Có'})),/Delta ratio \d/);
+});
+test('Missing or invalid primary input does not suppress independent measurements',()=>{
+  const r=analyze({...base,ph:'',pco2:40,fio2:50,pao2:80,be:'−5,5'});
+  assert.equal(r.status,'missing');
+  assert.match(reportText(r),/P\/F 160 mmHg/);
+  assert.match(reportText(r),/BE: -5.5 mmol\/L/);
+});
 // TỔNG KẾT
 console.log('BLOOD GAS TEST SUMMARY\nPASS:',pass,'\nFAIL:',fail);
 process.exitCode=fail?1:0;

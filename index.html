@@ -274,6 +274,14 @@
       cursor: pointer;
     }
 
+    .bg-input-group { margin: 10px 0; border: 1px solid var(--border); border-radius: 8px; padding: 0 8px; }
+    .bg-input-group summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-weight: 700; }
+    .bg-result-card { margin-top: 8px; text-align: start; overflow-wrap: anywhere; }
+    .bg-result-card p { margin: 6px 0; }
+    .bg-result-card details { margin-top: 6px; }
+    .bg-result-card summary { cursor: pointer; padding-block: 10px; min-height: 44px; }
+    .bg-warning { background: var(--warn-bg); color: var(--warn-text); }
+
     .step-title {
       font-size: 15px;
       font-weight: 700;
@@ -2610,6 +2618,43 @@ function goBack() {
 // 4. CÔNG CỤ TÍNH LIỀU
 // ==========================================
 
+function renderCalcFields(item) {
+  const fieldMarkup = f => `
+
+        <div class="calc-field">
+          <label for="calc_${f.id}">
+            ${f.label}${f.unit ? ` (${f.unit})` : ''}${f.optional ? ' – không bắt buộc' : ''}
+          </label>
+
+          ${f.type === 'select' ? `
+  <select class="search-input" id="calc_${f.id}">
+    <option value="">Chọn đơn vị / phương án</option>
+    ${f.options.map(o => `
+      <option value="${o.value}">${o.label}</option>
+    `).join('')}
+  </select>
+` : `
+  ${allowsNegativeInput(f) ? '<div class="signed-number-row">' : ''}
+  <input class="search-input" id="calc_${f.id}"
+    type="text" inputmode="${numericInputMode(f)}"
+    autocomplete="off" placeholder="Nhập số liệu" />
+  ${allowsNegativeInput(f) ? `
+    <button type="button" class="sign-toggle" id="calc_sign_${f.id}"
+      aria-label="Đổi dấu: ${scoreEscape(f.label)}" aria-controls="calc_${f.id}">±</button>
+    </div>` : ''}
+`}
+
+        </div>
+
+  `;
+  if (item.analysis !== 'blood-gas') return item.fields.map(fieldMarkup).join('');
+  return BG_GROUPS.map((group,index)=>`
+    <details id="abg-input-group-${index}" class="bg-input-group" ${index===0?'open':''}>
+      <summary>${scoreEscape(group.title)}</summary>
+      ${group.ids.map(id=>fieldMarkup(item.fields.find(field=>field.id===id))).join('')}
+    </details>`).join('');
+}
+
 function renderCalcDetail(id) {
 
   const item = DATA_TINH_LIEU.find(x => x.id === id);
@@ -2640,34 +2685,7 @@ function renderCalcDetail(id) {
         Thông số đầu vào
       </h3>
 
-      ${item.fields.map(f => `
-
-        <div class="calc-field">
-          <label for="calc_${f.id}">
-            ${f.label}${f.unit ? ` (${f.unit})` : ''}${f.optional ? ' – không bắt buộc' : ''}
-          </label>
-
-          ${f.type === 'select' ? `
-  <select class="search-input" id="calc_${f.id}">
-    <option value="">Chọn đơn vị / phương án</option>
-    ${f.options.map(o => `
-      <option value="${o.value}">${o.label}</option>
-    `).join('')}
-  </select>
-` : `
-  ${allowsNegativeInput(f) ? '<div class="signed-number-row">' : ''}
-  <input class="search-input" id="calc_${f.id}"
-    type="text" inputmode="${numericInputMode(f)}"
-    autocomplete="off" placeholder="Nhập số liệu" />
-  ${allowsNegativeInput(f) ? `
-    <button type="button" class="sign-toggle" id="calc_sign_${f.id}"
-      aria-label="Đổi dấu: ${scoreEscape(f.label)}" aria-controls="calc_${f.id}">±</button>
-    </div>` : ''}
-`}
-
-        </div>
-
-      `).join('')}
+      ${renderCalcFields(item)}
 
       <div class="card-sub">
         ${item.formula || ''}
@@ -2754,16 +2772,25 @@ function renderCalcDetail(id) {
 
 function renderBloodGasResult(item,rawValues,box,copy){
   disableResultCopy(copy);
-  box.style.whiteSpace='pre-wrap';
   const r=bgAnalyze(rawValues);
-  if(r.status==='missing'||r.status==='invalid'){
-    box.textContent=(r.status==='missing'
-      ?'Cần nhập: '
-      :'Thông số không hợp lệ: ')+r.field;
-    return;
-  }
-  box.textContent=bgReportText(r);
-  if(r.status!=='ok') return;
+  const primary = r.steps.find(step=>step.title==='Rối loạn nguyên phát');
+  const headline = r.status==='ok' ? primary?.text || r.conclusion
+    : r.field ? 'Kiểm tra: '+r.field+'. Các phần đủ dữ liệu được trình bày bên dưới.' : r.conclusion;
+  box.innerHTML=`
+    <section class="card bg-result-card${r.status==='ok'?'':' bg-warning'}">
+      <h3 class="card-title">Kết luận tổng hợp</h3>
+      <p>${scoreEscape(headline)}</p>
+      <p>Chưa kiểm định lâm sàng. Không thay thế đánh giá của bác sĩ.</p>
+    </section>
+    ${r.steps.map(step=>`
+      <section class="card bg-result-card${step.confidence==='warning'?' bg-warning':''}">
+        <h3 class="card-title">${scoreEscape(step.title)}</h3>
+        <div class="card-sub">${scoreEscape(BG_CONFIDENCE[step.confidence])}</div>
+        <p>${scoreEscape(step.text)}</p>
+        ${step.formula?`<details><summary>Công thức</summary><p>${scoreEscape(step.formula)}</p></details>`:''}
+      </section>`).join('')}
+  `;
+  if(!['ok','inconsistent'].includes(r.status)) return;
   const text=[
     'SỔ TAY LÂM SÀNG v'+APP_VERSION,
     ...qualityLines('tinhlieu',item),

@@ -1177,11 +1177,13 @@ DATA_TINH_LIEU.push({
   analysis:'blood-gas',
   fields:BG_FIELDS,
   formula:'Henderson–Hasselbalch; bù trừ; AG; Delta ratio; P/F, S/F, OI, OSI',
-  note:'Chỉ tự diễn giải khí máu động mạch ở trẻ 28 ngày đến dưới 18 tuổi; chưa kiểm định lâm sàng. Dùng HCO₃ thực tế, các xét nghiệm tương ứng thời điểm. AG tham chiếu không kali, albumin nhập g/L. Các trường bổ sung có thể bỏ trống.',
+  note:'Chỉ tự diễn giải khí máu động mạch ở trẻ 28 ngày đến dưới 18 tuổi; chưa kiểm định lâm sàng. Chọn nguồn bicarbonate, xác minh loại mẫu, thời điểm và phương pháp. AG tham chiếu không kali, albumin nhập g/L. Các trường bổ sung có thể bỏ trống.',
   references:[
+    {text:'Paediatric acid-base disorders: A case-based review of procedures and pitfalls.',url:'https://pubmed.ncbi.nlm.nih.gov/24381489/'},
+    {text:'Will the Real Bicarbonate Please Stand Up? AnnalsATS 2022.',url:'https://doi.org/10.1513/AnnalsATS.202111-1286CC'},
     {
       text:'Merck Manual. Acid-Base Disorders.',
-      url:'https://www.merckmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders'
+      url:'https://www.merckmanuals.com/professional/multimedia/table/primary-changes-and-compensations-in-simple-acid-base-disorders'
     },
     {
       text:'American Thoracic Society. Interpretation of ABGs.',
