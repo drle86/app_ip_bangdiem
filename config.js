@@ -3,7 +3,7 @@
 // CẤU HÌNH CHUNG - SỔ TAY LÂM SÀNG v0.8.11e
 // ==========================================
 
-const APP_VERSION = '0.8.13b';
+const APP_VERSION = '0.8.13b1';
 
 // ==========================================
 // DANH MỤC CHUYÊN KHOA
@@ -114,7 +114,14 @@ const ITEM_CATEGORIES = {
 // XÁC ĐỊNH CHUYÊN KHOA CỦA NỘI DUNG
 // ==========================================
 
+let drugCategoryTitles;
+function getCategoryTitles(project) {
+  if (project !== 'thuoc') return SPECIALTIES;
+  return drugCategoryTitles ??= Object.fromEntries(DRUG_GROUPS.map(group=>[group.id,group.title]));
+}
+
 function getItemCategories(project, item) {
+  if (project === 'thuoc') return [item.primaryGroupId,...item.secondaryGroupIds];
 
   const categories =
     item.categories ||
@@ -332,7 +339,8 @@ function prepareSearchItem(project, item, index) {
   let entries = index?.get(item);
   if (entries?.has(project)) return entries.get(project);
   const categories = getItemCategories(project, item);
-  const names = categories.map(id => SPECIALTIES[id]);
+  const labels = getCategoryTitles(project);
+  const names = categories.map(id => labels[id]);
   const prepared = {
     categories,
     title: normalizeSearch(item.title),
@@ -393,12 +401,12 @@ function filterGlobalResults(results,options={}){
 }
 
 const LIST_SETTINGS_KEY = 'lam-sang-list-settings';
-const LIST_PROJECTS = ['bangdiem', 'chandoan', 'phacdo', 'tinhlieu'];
+const LIST_PROJECTS = ['bangdiem', 'chandoan', 'phacdo', 'tinhlieu', 'thuoc'];
 
 function groupListItems(project, items) {
   const definitions = project === 'tinhlieu'
     ? CALC_GROUPS
-    : Object.entries(SPECIALTIES).map(([id, title]) => ({id, title}));
+    : project === 'thuoc' ? DRUG_GROUPS : Object.entries(SPECIALTIES).map(([id, title]) => ({id, title}));
   const groups = new Map(definitions.map(({id, title}) => [id, {id, title, items: []}]));
   if (!groups.has('other')) groups.set('other', {id: 'other', title: SPECIALTIES.other, items: []});
   for (const item of items) {

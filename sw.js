@@ -1,14 +1,14 @@
-const APP_VERSION = '0.8.13b';
-const CACHE_NAME = 'lam-sang-v0-8-13b';
-const RELEASE_ID = 'b889db977c392a5190fcc63ea775ef8988f3850563559f591a7c39ff161d46f1';
+const APP_VERSION = '0.8.13b1';
+const CACHE_NAME = 'lam-sang-v0-8-13b1';
+const RELEASE_ID = '64efe2b77448d99e932d4c2347d6963f54c2912c690c623f07871c63a548f578';
 const RELEASE_ASSETS = {
-  "./": "7254d145bac68b7c7e94867c4ac47cd995ba9906bdb4817500074158e7e7507b",
-  "./index.html": "7254d145bac68b7c7e94867c4ac47cd995ba9906bdb4817500074158e7e7507b",
+  "./": "75fbce38fbce9070698aeef42dbb81a6ce803e5b1de6d559e83a25443b35df56",
+  "./index.html": "75fbce38fbce9070698aeef42dbb81a6ce803e5b1de6d559e83a25443b35df56",
   "./manifest.webmanifest": "52f2a872ee1b664f31d836c98e9b1bda4d1ae80fa74b9bdebb19d8bd8918e13c",
   "./icon-180.png": "519627f9942e00f716b0c493539d416b54a7b2b8402db9328ec4147c232af76b",
   "./icon-192.png": "b7e1a39bd8443459dab918a52d69527333f826864a9928fa25ca54ffbeab861d",
   "./icon-512.png": "118e4ea64c69d155adde3ee1b04850916afea213df5300634dab7de780e1ec6c",
-  "./config.js": "1068e862bb041ffd7a43bca50fb392c5136d6709a8c72c768a340dc4b71def37",
+  "./config.js": "e4c5d4a95fc1c89e977a143ff786db1f5c37dd70b99a9e7023b8e96fc3a19a75",
   "./score-engine.js": "1a4f1a6a9ccf451f6dcf3838b741f17a47a8f5fb6470acc25b98bdbdd67ee36d",
   "./data-bangdiem.js": "f0eb315dffac335dc08c7323736d8a1b983a58b625ab39c93329f0d64685d07c",
   "./diagnosis-engine.js": "e91fa7faf1ef7475fcdacd50e153d8bf3ccb19722709537089d0bc62d5611bcc",
@@ -20,6 +20,8 @@ const RELEASE_ASSETS = {
   "./protocol-engine.js": "f85146e147305611f57985e5e1db3bd3916b0f083ecae980af77b9a1d19b9ed9",
   "./calculation-engine.js": "62f050c5653c8d5fb7d5620194521eadf765390b780bc6a5aec182bb3451d7b5",
   "./blood-gas-engine.js": "d32a200e141329b35209032f1de90af9c23f9bf07b769ea38f0a9ee771710131",
+  "./drug-engine.js": "e2cba489ec2d0f401264d7655f094e800b7784c4e7754aa42ceae3c0cc2c8a83",
+  "./data-thuoc.js": "5129e4de34839d3d5a45946dc2d42e2544e0e1abeb12f549373cb7501efd4997",
   "./data-tinhlieu.js": "528a3fd544396ef766e0282d4d6772981162c2ec270bb46161a14556679fdbeb"
 };
 const SCOPE = self.registration.scope;

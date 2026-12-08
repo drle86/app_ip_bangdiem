@@ -3,7 +3,7 @@
 ## Thông tin dự án
 - Ứng dụng PWA hỗ trợ tra cứu lâm sàng nhi khoa.
 - Thư mục: D:\du_an\app_ip_bangdiem
-- Phiên bản hiện tại: v0.8.13b.
+- Phiên bản hiện tại: v0.8.13b1.
 - Kiểm tra config.js và sw.js để xác nhận phiên bản thực tế.
 - Công nghệ: HTML, CSS, JavaScript thuần, Service Worker, Node.js.
 - Tối ưu sử dụng trên iPhone và hoạt động ngoại tuyến.
@@ -13,6 +13,7 @@
 - Tab Chẩn đoán.
 - Tab Phác đồ.
 - Tab Tính toán.
+- Tab Thuốc: 250 mục ứng viên đang biên soạn.
 - Tab Tính toán có 37 công cụ hoạt động và 1 mục đang phát triển theo roadmap; xác minh bằng mã nguồn thực tế.
 ## Quy tắc làm việc
 1. Đọc AGENTS.md và CHANGELOG.md trước mỗi nhiệm vụ. Đọc mã nguồn thực tế trước khi sửa.
@@ -31,7 +32,7 @@
 - `master` là nhánh ổn định, chỉ chứa phiên bản đã nghiệm thu.
 - Phát triển mỗi phiên bản trên một nhánh feature riêng từ `master`, ví dụ `feature/v0.8.12d`.
 - Chạy `git status --short --branch` trước khi sửa. Xem diff hiện có và bảo toàn mọi thay đổi của người dùng.
-- Chạy đầy đủ bốn bộ kiểm thử ở mục Lệnh kiểm thử trước và sau khi nâng cấp. Ghi kết quả thực tế vào `CHANGELOG.md`.
+- Chạy đầy đủ các bộ kiểm thử ở mục Lệnh kiểm thử trước và sau khi nâng cấp. Ghi kết quả thực tế vào `CHANGELOG.md`.
 - Trước khi commit, kiểm tra `git status`, `git diff` và `git diff --cached` để xác nhận đúng phạm vi.
 - Không tự merge vào `master`. Chỉ push lên GitHub khi người dùng cho phép. Không force push.
 - Không xóa hoặc viết lại lịch sử commit, không xóa tag và không tự công khai repository.
@@ -123,3 +124,8 @@ node clinical-tests.js
 - Đã nghiệm thu phần mềm 860 PASS, 0 FAIL. Giữ clinical:'unvalidated'. Chờ kiểm toán chuyên môn và nghiệm thu trên Safari/iPhone thật.
 - Giữ nguyên engine khí máu và trạng thái khóa renal-dose. Không lưu đầu vào tính thuốc khi điều hướng.
 - Chờ yêu cầu riêng cho v0.8.13c. Không phát hành lên GitHub Pages khi thay đổi chuyên môn chưa được kiểm toán.
+
+## Phạm vi đã triển khai trong v0.8.13b1
+- Đọc DRUG-DATA-SPEC.md và DRUG-ROADMAP.md trước khi thay đổi danh mục Thuốc. Chạy thêm `node drug-tests.js` cùng bốn bộ hồi quy.
+- Chỉ tích hợp hạ tầng và danh mục ứng viên. Không nhập liều chưa xác minh, không chuyển liều sang công cụ tính. Giữ clinical:'unvalidated'.
+- Nghiệm thu phần mềm 881 PASS, 0 FAIL. Chưa nghiệm thu Safari/iPhone thật. Dừng ở b1 để kiểm toán trước khi tiến hành b2.

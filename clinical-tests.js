@@ -24,7 +24,9 @@ const files = [
   'protocol-engine.js',
   'calculation-engine.js',
   'blood-gas-engine.js',
-  'data-tinhlieu.js'
+  'data-tinhlieu.js',
+  'drug-engine.js',
+  'data-thuoc.js'
 
 ];
 
@@ -4917,7 +4919,7 @@ assert.match(detailHtml, /Chưa kiểm định lâm sàng/,
   );
 
     const versionMatch = config.match(
-    /const\s+APP_VERSION\s*=\s*['"](\d+\.\d+\.\d+(?:\.\d+)?[a-z]?)['"]/
+    /const\s+APP_VERSION\s*=\s*['"](\d+\.\d+\.\d+(?:\.\d+)?(?:[a-z][0-9]*)?)['"]/
   );
 
   assert.ok(
@@ -4935,6 +4937,8 @@ assert.match(detailHtml, /Chưa kiểm định lâm sàng/,
   );
 
   const version = versionMatch[1];
+
+  assert.match(sw, new RegExp("const APP_VERSION = '"+version.replaceAll(".","[.]")+"';"));
 
   const expectedCache =
     'lam-sang-v' + version.replace(/\./g, '-');
@@ -5637,7 +5641,7 @@ function libraryTestStorage() {
 test('Library keeps legacy favorites from all four projects and restores them on reload', () => {
   const storage = libraryTestStorage();
   const initial = openLibraryTestApp(storage);
-  const legacy = initial.evaluate('JSON.stringify(Object.entries(getSearchSources()).map(([project, items]) => favoriteKey(project, items[0].id)))');
+  const legacy = initial.evaluate('JSON.stringify(Object.entries(getSearchSources()).filter(([project])=>project!=="thuoc").map(([project, items]) => favoriteKey(project, items[0].id)))');
   storage.setItem('lam-sang-favorites', legacy);
   const reopened = openLibraryTestApp(storage);
   reopened.evaluate("toggleLibraryView('favorites')");
@@ -5703,7 +5707,7 @@ test('Library stays usable with malformed data and denied storage reads and writ
   assert.equal(denied.warnings.length, 2);
 });
 
-test('List grouping covers four tabs, unique IDs, and all eight calculation groups', () => {
+test('List grouping covers five tabs, unique IDs, and all eight calculation groups', () => {
   const app = openLibraryTestApp(libraryTestStorage());
   const result = JSON.parse(app.evaluate('JSON.stringify(Object.entries(getSearchSources()).map(([project, items]) => ({project, ids: items.map(item => item.id), groups: groupListItems(project, items).map(group => ({id: group.id, ids: group.items.map(item => item.id)}))})))'));
   for (const {project, ids, groups} of result) {
@@ -6464,6 +6468,25 @@ test('Medication navigation never snapshots input values and reset disables copy
   app.main.querySelectorAll = () => [];
   app.get('calcReset').onclick();
   assert.equal(app.get('calcCopy').disabled,true);
+});
+
+test('Five-tab library finds drugs and keeps favorites and recent items', () => {
+  const storage = libraryTestStorage();
+  const app = openLibraryTestApp(storage);
+  const run = app.evaluate;
+  assert.equal(run('LIST_PROJECTS.length'),5);
+  run("switchProject('thuoc')");
+  assert.match(app.main.innerHTML,/250 thuốc/);
+  const result = run("searchAllProjects('rocephin',getSearchSources())[0]");
+  assert.equal(result.project,'thuoc');
+  assert.equal(result.item.id,'ceftriaxone');
+  run("toggleFavorite('thuoc','ceftriaxone'); openItem('ceftriaxone','thuoc')");
+  assert.match(app.main.innerHTML,/Đang biên soạn/);
+  assert.doesNotMatch(app.main.innerHTML,/calc_|mg\/kg/);
+  const reloaded = openLibraryTestApp(storage).evaluate;
+  assert.equal(reloaded("isFavorite('thuoc','ceftriaxone')"),true);
+  assert.equal(reloaded('recentItems[0].project'), 'thuoc');
+  assert.equal(reloaded('recentItems[0].id'), 'ceftriaxone');
 });
 
 // ==========================================

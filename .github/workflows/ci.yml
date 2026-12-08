@@ -40,7 +40,7 @@ jobs:
         run: |
           log="$(mktemp)"
           trap 'rm -f "$log"' EXIT
-          for suite in blood-gas-tests.js calculation-tests.js protocol-tests.js clinical-tests.js; do
+          for suite in blood-gas-tests.js calculation-tests.js protocol-tests.js clinical-tests.js drug-tests.js; do
             status=0
             node "$suite" >"$log" 2>&1 || status=$?
             cat "$log"

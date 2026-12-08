@@ -1262,7 +1262,7 @@ main, #pwaStatus { padding-left: max(14px, var(--safe-left)); padding-right: max
   min-height: var(--tab-space);
   padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
 }
-.nav-btn { min-width: 44px; min-height: 44px; justify-content: center; padding: 6px 2px; }
+.nav-btn { flex: 1 1 0; min-width: 44px; min-height: 44px; justify-content: center; padding: 6px 2px; }
 html[data-keyboard="open"] .bottom-nav { visibility: hidden; }
 html[data-keyboard="open"] body { padding-bottom: calc(var(--keyboard-inset) + 12px); }
 html[data-keyboard="open"] header { position: static; }
@@ -1379,7 +1379,7 @@ html[data-keyboard="open"] #appHeader[data-global-search="true"] .header-row { d
 <div class="search-scope-row">
   <label class="global-search-toggle">
     <input type="checkbox" id="globalSearchMode" onchange="setGlobalSearchScope()">
-    <span>Tìm trong tất cả 4 tab</span>
+    <span>Tìm trong tất cả 5 tab</span>
   </label>
   <button type="button" id="globalFilterToggle" class="compact-control"
     aria-expanded="false" aria-controls="globalSearchFilters" onclick="toggleGlobalFilters()" hidden>Bộ lọc</button>
@@ -1416,6 +1416,7 @@ html[data-keyboard="open"] #appHeader[data-global-search="true"] .header-row { d
       <option value="chandoan">Chẩn đoán</option>
       <option value="phacdo">Phác đồ</option>
       <option value="tinhlieu">Tính toán</option>
+      <option value="thuoc">Thuốc</option>
     </select>
   </label>
   <label class="global-filter-label">
@@ -1527,9 +1528,13 @@ html[data-keyboard="open"] #appHeader[data-global-search="true"] .header-row { d
       <span class="nav-icon">💊</span>
       <span>Tính liều</span>
   </button>
+  <button class="nav-btn" data-tab="thuoc" onclick="switchProject('thuoc')">
+    <span class="nav-icon" aria-hidden="true">🧴</span>
+    <span>Thuốc</span>
+  </button>
 </nav>
 
-<!-- Nạp 3 dự án dữ liệu tách biệt -->
+<!-- Nạp dữ liệu và engine -->
 <script src="config.js"></script>
 <script src="data-bangdiem.js"></script>
 <script src="score-engine.js"></script>
@@ -1543,6 +1548,8 @@ html[data-keyboard="open"] #appHeader[data-global-search="true"] .header-row { d
 <script src="calculation-engine.js"></script>
 <script src="blood-gas-engine.js"></script>
 <script src="data-tinhlieu.js"></script>
+<script src="drug-engine.js"></script>
+<script src="data-thuoc.js"></script>
 
 <script>
   let currentProject = 'bangdiem'; // 'bangdiem' | 'chandoan' | 'phacdo'
@@ -1552,7 +1559,8 @@ html[data-keyboard="open"] #appHeader[data-global-search="true"] .header-row { d
   bangdiem: 'Bảng điểm lâm sàng',
   chandoan: 'Tiêu chuẩn chẩn đoán',
   phacdo: 'Phác đồ điều trị',
-  tinhlieu: 'Tính toán lâm sàng'
+  tinhlieu: 'Tính toán lâm sàng',
+  thuoc: 'Thư viện thuốc'
 };
 
  
@@ -1566,6 +1574,8 @@ let libraryView = '';
 
 
 // Lấy dữ liệu của tab hiện tại
+
+const drugItems = drugLibraryItems(DRUG_CANDIDATES, DRUG_GROUPS);
 
 function getCurrentList() {
 
@@ -1582,6 +1592,9 @@ function getCurrentList() {
 
     case 'tinhlieu':
       return DATA_TINH_LIEU;
+
+    case 'thuoc':
+      return drugItems;
 
     default:
       return [];
@@ -1645,7 +1658,7 @@ function renderSpecialtyOptions() {
   const container =
     document.getElementById('specialtyOptions');
 
-  container.innerHTML = Object.entries(SPECIALTIES)
+  container.innerHTML = Object.entries(getCategoryTitles(currentProject))
 
     .filter(([id]) => available.has(id))
 
@@ -1777,13 +1790,13 @@ function updateFilterUI() {
   if (selectedCategories.length === 1) {
 
     labels.push(
-      SPECIALTIES[selectedCategories[0]]
+      getCategoryTitles(currentProject)[selectedCategories[0]]
     );
 
   } else if (selectedCategories.length > 1) {
 
     labels.push(
-      selectedCategories.length + ' chuyên khoa'
+      selectedCategories.length + (currentProject==='thuoc' ? ' nhóm thuốc' : ' chuyên khoa')
     );
 
   }
@@ -1918,7 +1931,8 @@ function getSearchSources(){
     bangdiem:DATA_BANG_DIEM,
     chandoan:DATA_CHAN_DOAN,
     phacdo:DATA_PHAC_DO,
-    tinhlieu:DATA_TINH_LIEU
+    tinhlieu:DATA_TINH_LIEU,
+    thuoc:drugItems
   };
 }
 function openGlobalSearchResult(project,id){
@@ -2001,7 +2015,7 @@ function createLibraryResult(project, item, subtitle) {
   for (const category of getItemCategories(project, item)) {
     const tag = document.createElement('span');
     tag.className = 'category-tag';
-    tag.textContent = SPECIALTIES[category];
+    tag.textContent = getCategoryTitles(project)[category];
     tags.appendChild(tag);
   }
   content.append(title, description, status, tags);
@@ -2106,6 +2120,8 @@ function setListDensity(value) {
   document.getElementById('appMain').setAttribute('data-density', listSettings.density);
 }
 
+let lastRenderedSearch = '';
+
 function renderList() {
 
   const main =
@@ -2123,11 +2139,10 @@ function renderList() {
   document.getElementById('headerTitle')
     .innerText = PROJECT_TITLES[currentProject];
 
-  const q = normalizeSearch(
-    document.getElementById('searchInput').value
-  );
+  lastRenderedSearch = document.getElementById('searchInput').value;
+  const q = normalizeSearch(lastRenderedSearch);
 
-  document.getElementById('clearSearch').hidden = !document.getElementById('searchInput').value;
+  document.getElementById('clearSearch').hidden = !lastRenderedSearch;
   syncGlobalFilters();
   document.getElementById('libraryFavorites').setAttribute('aria-pressed', String(libraryView === 'favorites'));
   document.getElementById('libraryRecent').setAttribute('aria-pressed', String(libraryView === 'recent'));
@@ -2235,7 +2250,7 @@ const list = getCurrentList();
 
       <span class="category-tag">
 
-        ${SPECIALTIES[c]}
+        ${getCategoryTitles(currentProject)[c]}
 
       </span>
 
@@ -2295,7 +2310,7 @@ const list = getCurrentList();
   const plannedCount = filtered.filter(item => getItemQuality(currentProject, item).development === 'planned').length;
   const label = currentProject === 'tinhlieu'
     ? `${filtered.length - plannedCount} công cụ`
-    : `${filtered.length} nội dung`;
+    : currentProject === 'thuoc' ? `${filtered.length} thuốc` : `${filtered.length} nội dung`;
   main.innerHTML = `
     <div class="list-count">${label}${plannedCount ? ` · ${plannedCount} đang phát triển` : ''} </div>
     <div class="list-display-controls">
@@ -2416,13 +2431,33 @@ const navigationStack = [];
 const detailResetButtons = {bangdiem: 'scoreV6Reset', chandoan: 'dxReset', tinhlieu: 'calcReset'};
 const detailRenderers = {
   bangdiem: renderScoreV6, chandoan: renderDiagnosisV7,
-  phacdo: renderProtocolDetail, tinhlieu: renderCalcDetail
+  phacdo: renderProtocolDetail, tinhlieu: renderCalcDetail, thuoc: renderDrugDetail
 };
 
 function findDetailItem(project, id) {
   return LIST_PROJECTS.includes(project)
     ? getSearchSources()[project].find(item => item.id === id)
     : undefined;
+}
+
+function renderDrugDetail(id) {
+  const drug = drugItems.find(item=>item.id===id);
+  const groups = getItemCategories('thuoc',drug).map(group=>getCategoryTitles('thuoc')[group]);
+  const details = [
+    ['Tên Việt hóa',drug.nameVi],
+    ['Tên khác',drug.aliases.join(', ')],
+    ['Biệt dược',drug.brands.join(', ')],
+    ['Nhóm tra cứu',groups.join(', ')],
+    ['Phân loại dược lý',drug.pharmacologicalClass]
+  ].filter(([,value])=>value);
+  document.getElementById('appMain').innerHTML =
+    '<div class="card"><h3 class="card-title">Đang biên soạn</h3>'+
+    '<p>Chưa có dữ liệu liều điều trị đã được thẩm định.</p>'+
+    '<dl>'+details.map(([label,value])=>'<dt>'+scoreEscape(label)+'</dt><dd>'+scoreEscape(value)+'</dd>').join('')+'</dl>'+
+    (drug.formulations.length ? '<h3 class="card-title">Dạng và đường dùng cần đối chiếu</h3><ul>'+
+      drug.formulations.map(form=>'<li>'+scoreEscape(form.name)+
+        (form.brands?.length ? ' · '+scoreEscape(form.brands.join(', ')) : '')+'</li>').join('')+'</ul>' : '')+
+    '</div>'+renderItemQuality('thuoc',drug);
 }
 
 function getDetailFields() {
@@ -2529,7 +2564,7 @@ function renderDetailContents(item) {
   for (const category of getItemCategories(project, item)) {
     const tag = document.createElement('span');
     tag.className = 'category-tag';
-    tag.textContent = SPECIALTIES[category];
+    tag.textContent = getCategoryTitles(project)[category];
     tags.appendChild(tag);
   }
   const safety = document.createElement('p');
@@ -3149,7 +3184,6 @@ renderList();
 
   const clear = document.getElementById('clearSearch');
   let composing = false;
-  let lastValue = input.value;
   let frame = null;
   let watcher = null;
 
@@ -3165,9 +3199,8 @@ renderList();
 
       const value = input.value;
 
-      if (currentItemId !== null || (force !== true && value === lastValue)) return;
+      if (currentItemId !== null || (force !== true && value === lastRenderedSearch)) return;
 
-      lastValue = value;
       libraryView = '';
 
       renderList();
@@ -3209,7 +3242,6 @@ renderList();
   // Dự phòng khi bàn phím không phát sự kiện
   input.addEventListener('focus', () => {
 
-    lastValue = input.value;
     if (globalFiltersOpen) {
       globalFiltersOpen = false;
       syncGlobalFilters();
@@ -3221,7 +3253,7 @@ renderList();
 
     watcher = setInterval(() => {
 
-      if (input.value !== lastValue) {
+      if (input.value !== lastRenderedSearch) {
         updateSearch();
       }
 

@@ -1,5 +1,28 @@
 # Nhật ký thay đổi
 
+## v0.8.13b1 · 09/12/2026
+
+**Mục tiêu.** Tách hạ tầng dược thư và tích hợp Thuốc làm tab thứ năm. Bản nền được xác nhận là `766b782336af0d39bc28442916c3d403e3198f26`.
+
+**Thay đổi.** Danh mục có 250 ID và 250 danh tính chuẩn hóa duy nhất, gồm 94 kháng sinh và 15 mục chống lao có nhóm chính riêng. Một mục có thể thuộc thêm nhóm phụ. Thêm tìm kiếm tên quốc tế, tên Việt hóa, biệt dược, từ đồng nghĩa, nhóm và dạng có dữ liệu. Tích hợp yêu thích, xem gần đây, điều hướng, tìm kiếm toàn thư viện và ngoại tuyến. Các mục hiển thị đang biên soạn. Hai tài nguyên Thuốc được đưa vào precache SHA-256.
+
+**Lỗi đã khắc phục.** Trạng thái tìm kiếm giờ đồng bộ với từ khóa thực sự được render. Nhập lại cùng một từ khóa sau khi đổi tab cho kết quả ngay cả khi trước đó đã dùng từ khóa ấy ở tab khác.
+
+| Bộ kiểm thử | v0.8.13b PASS/FAIL | v0.8.13b1 PASS/FAIL |
+|---|---:|---:|
+| Khí máu | 41/0 | 41/0 |
+| Tính toán | 262/0 | 262/0 |
+| Phác đồ | 182/0 | 182/0 |
+| Clinical | 375/0 | 376/0 |
+| Thuốc | — | 20/0 |
+| **Tổng** | **860/0** | **881/0** |
+
+**Giao diện.** Edge mô phỏng 320, 375, 390, 414 và 430 px qua cả năm tab. Kiểm tra vùng chạm, tràn ngang, tìm biệt dược, bộ lọc thu gọn, yêu thích, lịch sử và quay lại. Sau khi worker hoạt động, mô phỏng ngắt mạng, tải lại tab Thuốc và mở chi tiết Amphotericin B.
+
+**File.** Thêm `data-thuoc.js`, `drug-engine.js`, `drug-tests.js`, `DRUG-DATA-SPEC.md`, `DRUG-ROADMAP.md`. Sửa `index.html`, `config.js`, `sw.js`, `clinical-tests.js`, `.github/workflows/ci.yml`, `agents.md`, `CHANGELOG.md`.
+
+**Giới hạn và bước tiếp theo.** Danh mục danh tính đang biên soạn. Tên Việt hóa, biệt dược và tên đồng nghĩa hiện chỉ có ở một số mục. Các trường tra cứu theo liều, tuổi, cân nặng và phác đồ mới có đặc tả, không có dữ liệu điều trị để hiển thị. Giữ `clinical:'unvalidated'`. Chưa nghiệm thu iPhone thật hoặc Safari. Dừng ở b1 để kiểm toán, chờ yêu cầu riêng cho b2.
+
 ## v0.8.13b · 09/12/2026
 
 **Mục tiêu.** Chuẩn hóa phép quy đổi cho tám công cụ tính liều và truyền thuốc nhi khoa, giảm lỗi đơn vị và giữ quy trình kiểm tra độc lập.
