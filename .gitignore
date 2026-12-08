@@ -1,0 +1,30 @@
+
+# Dependencies
+node_modules/
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Temporary files
+*.tmp
+*.log
+# Local backups
+backup/
+backups/
+*.bak
+*.zip
+# Test access files
+CODEX_ACCESS_TEST.txt
+CODEX_WRITE_TEST.txt
+# Operating system
+.DS_Store
+Thumbs.db
+# Test artifacts
+coverage/
+test-results/
+playwright-report/
+# Private data
+patient-data/
+private/

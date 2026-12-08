@@ -1,0 +1,85 @@
+
+# DỰ ÁN SỔ TAY LÂM SÀNG - APP IP
+## Thông tin dự án
+- Ứng dụng PWA hỗ trợ tra cứu lâm sàng nhi khoa.
+- Thư mục: D:\du_an\app_ip_bangdiem
+- Phiên bản hiện tại: v0.8.12d.
+- Kiểm tra config.js và sw.js để xác nhận phiên bản thực tế.
+- Công nghệ: HTML, CSS, JavaScript thuần, Service Worker, Node.js.
+- Tối ưu sử dụng trên iPhone và hoạt động ngoại tuyến.
+- Giao diện và báo cáo bằng tiếng Việt.
+## Cấu trúc chức năng
+- Tab Bảng điểm.
+- Tab Chẩn đoán.
+- Tab Phác đồ.
+- Tab Tính toán.
+- Tab Tính toán có 37 công cụ hoạt động và 1 mục đang phát triển theo roadmap; xác minh bằng mã nguồn thực tế.
+## Quy tắc làm việc
+1. Đọc AGENTS.md và CHANGELOG.md trước mỗi nhiệm vụ. Đọc mã nguồn thực tế trước khi sửa.
+2. Không giả định file, hàm hoặc biến đã tồn tại.
+3. Chỉ sửa các file liên quan đến nhiệm vụ.
+4. Bảo toàn các chức năng đang hoạt động.
+5. Được phép tạo và sửa file trực tiếp trong thư mục dự án.
+6. Không xóa file hoặc ghi đè ngoài phạm vi nhiệm vụ.
+7. Không thêm thư viện phụ thuộc nếu không cần thiết.
+8. Không thêm dòng trống thừa.
+9. Không yêu cầu người dùng sao chép code thủ công nếu có thể tự ghi file.
+10. Không tự triển khai lên môi trường công khai.
+11. Chỉ chuyển sang phiên bản tiếp theo khi có yêu cầu riêng và theo roadmap.
+12. Không đọc hoặc ghi dữ liệu bệnh nhân.
+## An toàn lâm sàng
+- Không biến công thức tính toán thành chỉ định điều trị.
+- Kiểm chứng công thức và đơn vị bằng nguồn chuyên môn.
+- Giữ clinical:'unvalidated' khi chưa kiểm định lâm sàng.
+- Không coi kiểm thử phần mềm là kiểm định lâm sàng.
+- Không tự sửa công thức chuyên môn trong các nhiệm vụ tối ưu giao diện.
+- Không bịa tài liệu tham khảo hoặc kết quả kiểm thử.
+## Quy trình mỗi phiên bản
+1. Đọc AGENTS.md và mã nguồn liên quan.
+2. Xác định phiên bản hiện tại.
+3. Kiểm tra trạng thái Git hoặc bản sao lưu nếu có.
+4. Chạy bộ kiểm thử trước khi sửa.
+5. Xác định phạm vi thay đổi.
+6. Sửa mã nguồn trực tiếp.
+7. Bổ sung kiểm thử phù hợp.
+8. Chạy lại toàn bộ bộ kiểm thử.
+9. Kiểm tra lỗi cú pháp và tích hợp giao diện.
+10. Đồng bộ APP_VERSION trong config.js và CACHE_NAME trong sw.js.
+11. Kiểm tra tài nguyên PWA và khả năng hoạt động ngoại tuyến.
+12. Báo cáo file đã sửa, PASS/FAIL thực tế, lỗi còn tồn tại.
+13. Cập nhật CHANGELOG.md sau mỗi phiên bản. Ghi ngày, mục tiêu, chức năng, file tạo hoặc sửa, quyết định kỹ thuật, PASS/FAIL thực tế từng bộ, lỗi đã khắc phục, giới hạn, việc còn lại và phiên bản tiếp theo theo roadmap.
+## Lệnh kiểm thử
+node blood-gas-tests.js
+node calculation-tests.js
+node protocol-tests.js
+node clinical-tests.js
+## Quy tắc kiểm thử
+- Thêm test trước phần TỔNG KẾT.
+- Không xóa test cũ để làm cho bộ test PASS.
+- Không ghi số PASS/FAIL nếu chưa chạy thực tế.
+- Nếu gặp lỗi, tìm nguyên nhân và sửa trong phạm vi nhiệm vụ.
+- Phân biệt kiểm thử engine, giao diện và kiểm định lâm sàng.
+## ROADMAP v0.8.12
+- v0.8.12a: Tìm kiếm toàn bộ thư viện.
+- v0.8.12b: Bộ lọc và sắp xếp kết quả.
+- v0.8.12c: Yêu thích và xem gần đây.
+- v0.8.12d: Giao diện danh sách và phân nhóm.
+- v0.8.12e: Giao diện chi tiết và điều hướng.
+- v0.8.12f: Tối ưu iPhone.
+- v0.8.12g: Hiệu năng và PWA.
+- v0.8.12h: Kiểm thử hồi quy và đóng phiên bản.
+## Phạm vi đã triển khai trong v0.8.12c
+- Danh sách yêu thích toàn ứng dụng.
+- Thêm hoặc bỏ yêu thích trực tiếp từ kết quả tìm kiếm.
+- Lịch sử 20 nội dung mở gần nhất.
+- Loại bỏ lịch sử trùng lặp.
+- Xóa lịch sử xem gần đây sau khi xác nhận. Dữ liệu yêu thích được giữ lại.
+- Truy cập nhanh nội dung thường dùng.
+- Chỉ lưu project, ID nội dung và thời điểm truy cập.
+- Không lưu dữ liệu bệnh nhân hoặc thông số tính toán.
+- Giữ nguyên công thức và nội dung chuyên môn.
+## Phạm vi đã triển khai trong v0.8.12d
+- Phân nhóm bốn tab, hiển thị số mục và trạng thái đang phát triển.
+- Lưu trạng thái mở nhóm theo tab và chế độ danh sách thường hoặc gọn.
+- Tự mở nhóm khi tìm hoặc lọc, giữ nguyên trạng thái đã lưu.
+- Dừng ở v0.8.12d. Nhiệm vụ tiếp theo là v0.8.12e, giao diện chi tiết và điều hướng, khi có yêu cầu riêng.

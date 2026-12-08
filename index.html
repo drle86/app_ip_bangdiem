@@ -1,0 +1,2843 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Lâm Sàng" />
+    <title>Sổ Tay Lâm Sàng</title>
+
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#0f62fe" />
+    <style>
+    :root {
+      --bg: #f2f4f7;
+      --card: #ffffff;
+      --primary: #0f62fe;
+      --primary-soft: #e8f0fe;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --ok-bg: #defbe6;
+      --ok-text: #0e6027;
+      --warn-bg: #fff1c2;
+      --warn-text: #734b00;
+      --danger-bg: #ffd7d9;
+      --danger-text: #a2191f;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    }
+
+    /* Top Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .back-btn {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 16px;
+      font-weight: 600;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+
+    .header-title {
+      font-size: 19px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .search-wrap {
+      margin-top: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+
+    /* List Cards */
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+
+    .item-card:active {
+      background: #f9fafb;
+      transform: scale(0.99);
+    }
+
+    .item-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 4px 0;
+    }
+
+    .item-sub {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .chevron {
+      color: #9ca3af;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    /* Detail View Cards */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 4px 0;
+    }
+
+    .card-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .opt-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+
+    .opt-btn.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .opt-pt {
+      flex: 0 0 auto;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #eef1f5;
+      color: var(--muted);
+    }
+
+    .opt-btn.selected .opt-pt {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .check-item.checked {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .check-item input {
+      margin-top: 2px;
+      width: 19px;
+      height: 19px;
+      accent-color: var(--primary);
+    }
+
+    .result-box {
+      border-radius: 14px;
+      padding: 15px;
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .result-box.ok { background: var(--ok-bg); color: var(--ok-text); border-color: #a7f0ba; }
+    .result-box.warn { background: var(--warn-bg); color: var(--warn-text); border-color: #fddc69; }
+    .result-box.danger { background: var(--danger-bg); color: var(--danger-text); border-color: #ffb3b8; }
+
+    .res-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .res-detail {
+      font-size: 14px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-action {
+      flex: 1;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(0,0,0,0.15);
+      background: rgba(255,255,255,0.9);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 6px 0;
+    }
+
+    .step-body {
+      font-size: 14.5px;
+      line-height: 1.5;
+      white-space: pre-line;
+      margin: 0;
+    }
+
+    .ref-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+
+    /* iOS Bottom Tab Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: none;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+  
+/* Công cụ tính liều */
+
+.calc-field {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.calc-field input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: 400;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #f9fafb;
+}
+
+.calc-field input:focus {
+  border-color: var(--primary);
+  background: #ffffff;
+  outline: none;
+}
+
+.calc-output {
+  font-size: 25px;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 14px;
+  line-height: 1.3;
+}
+
+.btn-action:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+
+/* ==========================================
+   BỘ LỌC CHUYÊN KHOA v0.5
+   ========================================== */
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-row .search-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+}
+
+.filter-btn {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #eef1f5;
+  color: var(--text);
+  font-size: 21px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.filter-btn.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.filter-panel {
+  display: none;
+  margin-top: 10px;
+  padding: 12px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.filter-panel.open {
+  display: block;
+}
+
+.filter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.filter-clear {
+  border: none;
+  background: none;
+  color: var(--primary);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 6px;
+}
+
+.filter-options {
+  max-height: 35vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.filter-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.filter-option input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+}
+
+.filter-done {
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px;
+  border: none;
+  border-radius: 10px;
+  background: var(--primary);
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-summary {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--primary);
+  font-size: 13px;
+}
+
+.category-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.category-tag {
+  display: inline-block;
+  max-width: 100%;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: #eef2f7;
+  color: #526174;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.favorite-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.favorite-btn.active {
+  color: #d4a017;
+}
+
+.list-count {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 10px 2px;
+}
+
+
+/* ==========================================
+   DIAGNOSIS ENGINE v0.7
+   ========================================== */
+
+.dx-field {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.dx-field:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.dx-label {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.dx-note {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.dx-segment {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #eef1f5;
+  border-radius: 10px;
+}
+
+.dx-segment label {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  cursor: pointer;
+}
+
+.dx-segment input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.dx-segment span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 3px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.dx-segment input:checked + span {
+  background: white;
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.dx-segment input[value="yes"]:checked + span {
+  background: #e8f0fe;
+  color: #0f62fe;
+  border-color: #0f62fe;
+}
+
+.dx-segment input[value="no"]:checked + span {
+  background: #f9fafb;
+  color: #374151;
+  border-color: #9ca3af;
+}
+
+.dx-segment input:focus-visible + span {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.ref-note a {
+  overflow-wrap: anywhere;
+}
+/* ==========================================
+   PWA STATUS - v0.7.5.5
+   ========================================== */
+
+#pwaStatus {
+  max-width: 600px;
+  margin: 8px auto 0;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  background: #fff1c2;
+  color: #734b00;
+}
+
+#pwaStatus[hidden] {
+  display: none;
+}
+
+/* ==========================================
+   PROTOCOL ENGINE - v0.8.1e
+   ========================================== */
+
+.pt-paragraph {
+  font-size: 14px;
+  line-height: 1.75;
+  margin: 8px 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.pt-heading {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 16px 0 8px;
+  color: var(--text);
+}
+
+.pt-list {
+  padding-left: 22px;
+  margin: 8px 0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.pt-list li {
+  margin-bottom: 6px;
+}
+
+.pt-group {
+  border-left: 2px solid #dbeafe;
+  padding-left: 12px;
+  margin: 14px 0;
+}
+
+.pt-note,
+.pt-warning {
+  padding: 12px;
+  border-radius: 8px;
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.pt-note {
+  background: #eff6ff;
+  color: #1e40af;
+}
+
+.pt-warning {
+  background: #fff1f2;
+  color: #991b1b;
+}
+
+.pt-algorithm {
+  padding-left: 22px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.pt-algorithm li {
+  padding: 8px;
+  margin-bottom: 8px;
+}
+
+.pt-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+
+.pt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pt-table th,
+.pt-table td {
+  border: 1px solid #d1d5db;
+  padding: 9px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.pt-table th {
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+
+/* ==========================================
+   PROTOCOL READING - v0.8.2a
+   ========================================== */
+
+.pt-chapter {
+  padding: 0;
+  overflow: hidden;
+}
+
+.pt-chapter-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 12px;
+  min-height: 48px;
+  box-sizing: border-box;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pt-chapter-summary::-webkit-details-marker {
+  display: none;
+}
+
+.pt-chapter-summary::marker {
+  content: '';
+}
+
+.pt-chapter-summary:focus-visible {
+  outline: 2px solid #0f62fe;
+  outline-offset: -3px;
+}
+
+.pt-chapter-number {
+  min-width: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f62fe;
+}
+
+.pt-chapter-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.pt-chevron {
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  flex-shrink: 0;
+  border-right: 2px solid #64748b;
+  border-bottom: 2px solid #64748b;
+  transform: rotate(45deg);
+}
+
+.pt-chapter[open] > .pt-chapter-summary
+.pt-chevron {
+  transform: rotate(225deg);
+}
+
+.pt-chapter[open] > .pt-chapter-summary {
+  border-bottom: 1px solid #dbeafe;
+}
+
+.pt-chapter-content {
+  padding: 12px 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pt-toolbar-btn {
+  flex: 1 1 110px;
+  min-height: 44px;
+  padding: 9px 12px;
+  background: #eff6ff;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Tối ưu đọc trên màn hình nhỏ */
+
+@media (max-width: 480px) {
+
+  .pt-chapter-content {
+    padding: 10px 12px;
+  }
+
+  .pt-paragraph,
+  .pt-list,
+  .pt-algorithm {
+    font-size: 15px;
+    line-height: 1.75;
+  }
+
+  .pt-group {
+    padding-left: 8px;
+  }
+
+}
+
+/* ==========================================
+   PROTOCOL TOC - v0.8.2b
+   ========================================== */
+
+.pt-toc {
+  padding: 0;
+  overflow: hidden;
+}
+
+.pt-toc-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 650;
+  color: #0f62fe;
+  list-style: none;
+}
+
+.pt-toc-summary::-webkit-details-marker {
+  display: none;
+}
+
+.pt-toc-summary::marker {
+  content: '';
+}
+
+.pt-toc[open] > .pt-toc-summary {
+  border-bottom: 1px solid #dbeafe;
+}
+
+.pt-toc[open] > .pt-toc-summary .pt-chevron {
+  transform: rotate(225deg);
+}
+
+.pt-toc-content {
+  padding: 5px 12px;
+}
+
+.pt-toc-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 4px;
+  border: 0;
+  border-bottom: 1px solid #e5e7eb;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.pt-toc-item:last-child {
+  border-bottom: 0;
+}
+
+.pt-toc-number {
+  min-width: 26px;
+  color: #0f62fe;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pt-toc-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.pt-toc-arrow {
+  font-size: 20px;
+  color: #64748b;
+}
+
+.pt-toc-item:active {
+  background: #eff6ff;
+  color: #1e40af;
+}
+
+.pt-chapter-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.pt-back-toc {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #0f62fe;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pt-toc-summary:focus-visible,
+.pt-toc-item:focus-visible,
+.pt-back-toc:focus-visible {
+  outline: 2px solid #0f62fe;
+  outline-offset: -2px;
+}
+
+/* Tránh tiêu đề bị che bởi header cố định */
+
+.pt-chapter,
+.pt-toc,
+#pt-references {
+  scroll-margin-top:
+    calc(140px + env(safe-area-inset-top, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .pt-chevron {
+    transition: none;
+  }
+
+}
+
+/* ==========================================
+   PROTOCOL CROSS-LINK - v0.8.2c
+   ========================================== */
+
+.pt-related {
+  margin-top: 14px;
+}
+
+.pt-related-description {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted, #64748b);
+  margin: 8px 0 12px;
+}
+
+.pt-related-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  margin-top: 8px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  color: #1e40af;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.pt-related-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.pt-related-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.pt-related-arrow {
+  flex-shrink: 0;
+  font-size: 23px;
+  color: #0f62fe;
+}
+
+.pt-related-link:active {
+  background: #dbeafe;
+}
+
+.pt-related-link:focus-visible {
+  outline: 2px solid #0f62fe;
+  outline-offset: 2px;
+}
+/* v0.8.11l - Calculation groups */
+.calc-group {
+  margin: 18px 0 22px;
+}
+.calc-group-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 4px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.calc-group-count {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.list-display-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; }
+.list-display-controls button, .list-density-select, .list-group-toggle {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+}
+.list-density-select { font-size: 16px; }
+.list-group-toggle { display: flex; flex: 1; align-items: center; gap: 8px; text-align: left; font: inherit; min-width: 0; }
+.list-group-toggle span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.list-group-toggle[aria-expanded="true"] .list-group-arrow { transform: rotate(90deg); }
+.list-group-title { margin-inline: 0; }
+#appMain .item-card { min-height: 44px; overflow-wrap: anywhere; }
+#appMain .favorite-btn { min-width: 44px; min-height: 44px; }
+#appMain[data-density="compact"] .item-card { padding: 4px 10px; margin-bottom: 4px; }
+#appMain[data-density="compact"] .category-tags,
+#appMain[data-density="compact"] .list-secondary { display: none; }
+#appMain[data-density="compact"] .calc-group { margin-block: 10px; }
+#appMain[data-density="compact"] .library-result-row { margin-bottom: 4px; }
+.list-development { color: var(--text); }
+#appMain[data-density="compact"] .list-development.implemented { display: none; }
+/* v0.8.12a - Global search */
+.global-search-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.global-search-toggle input {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.global-result-card {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.global-result-card .item-content {
+  min-width: 0;
+  flex: 1;
+}
+
+/* v0.8.12b - Global search filters */
+.global-search-filters {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  margin: 4px 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.global-search-filters[hidden] {
+  display: none !important;
+}
+.global-filter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+.global-filter-label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.global-filter-label select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  box-sizing: border-box;
+  font-size: 16px;
+}
+.library-shortcuts {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+.library-shortcuts button {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+}
+.library-shortcuts button[aria-pressed="true"] {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.library-result-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.library-result-row .global-result-card {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.library-result-row .favorite-btn {
+  flex-shrink: 0;
+}
+
+</style>
+
+
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <button id="backBtn" class="back-btn" onclick="goBack()">‹ Danh sách</button>
+    <div style="flex:1;min-width:0">
+
+  <h1 id="headerTitle"
+      class="header-title">
+    Bảng điểm lâm sàng
+  </h1>
+
+  <div id="appVersion"
+       style="
+         font-size:11px;
+         color:var(--muted);
+         margin-top:3px;
+         line-height:1.4;
+       ">
+  </div>
+
+</div>
+    <div style="width: 60px;"></div>
+  </div>
+  
+<div id="searchWrap" class="search-wrap">
+
+  <div class="search-row">
+
+    <input
+  type="search"
+  id="searchInput"
+  class="search-input"
+  placeholder="Tìm kiếm nội dung..."
+  autocomplete="off"
+  autocorrect="off"
+  autocapitalize="off"
+  spellcheck="false"
+  enterkeyhint="search"
+/>
+
+    <button
+      type="button"
+      id="filterBtn"
+      class="filter-btn"
+      onclick="toggleFilterPanel()"
+      aria-label="Lọc chuyên khoa"
+      aria-expanded="false"
+      aria-controls="filterPanel"
+    >
+      •••
+    </button>
+
+  </div>
+<label class="global-search-toggle">
+  <input type="checkbox"
+    id="globalSearchMode"
+    onchange="setGlobalSearchScope()">
+  <span>Tìm trong tất cả 4 tab</span>
+</label>
+
+<div class="library-shortcuts" aria-label="Truy cập nhanh">
+  <button type="button" id="libraryFavorites" aria-pressed="false"
+    onclick="toggleLibraryView('favorites')">★ Yêu thích</button>
+  <button type="button" id="libraryRecent" aria-pressed="false"
+    onclick="toggleLibraryView('recent')">Xem gần đây</button>
+</div>
+
+<div class="list-display-controls">
+  <label>Hiển thị
+    <select id="listDensity" class="list-density-select" onchange="setListDensity(this.value)">
+      <option value="regular">Danh sách thường</option>
+      <option value="compact">Danh sách gọn</option>
+    </select>
+  </label>
+</div>
+
+<!-- v0.8.12b - Global search filters -->
+<div id="globalSearchFilters" class="global-search-filters" hidden>
+  <div class="global-filter-heading">
+    <strong>Bộ lọc toàn thư viện</strong>
+    <button type="button" class="filter-clear"
+      onclick="resetGlobalFilters()">Bỏ lọc</button>
+  </div>
+  <label class="global-filter-label">
+    <span>Loại nội dung</span>
+    <select id="globalProject" class="search-input" onchange="renderList()">
+      <option value="">Tất cả nội dung</option>
+      <option value="bangdiem">Bảng điểm</option>
+      <option value="chandoan">Chẩn đoán</option>
+      <option value="phacdo">Phác đồ</option>
+      <option value="tinhlieu">Tính toán</option>
+    </select>
+  </label>
+  <label class="global-filter-label">
+    <span>Chuyên khoa</span>
+    <select id="globalSpecialty" class="search-input" onchange="renderList()">
+      <option value="">Tất cả chuyên khoa</option>
+    </select>
+  </label>
+  <label class="global-filter-label">
+    <span>Sắp xếp</span>
+    <select id="globalSort" class="search-input" onchange="renderList()">
+      <option value="relevance">Độ phù hợp</option>
+      <option value="title">Tên A–Z</option>
+      <option value="favorite">Ưu tiên yêu thích</option>
+    </select>
+  </label>
+  <label class="filter-option">
+    <input type="checkbox" id="globalFavoriteOnly" onchange="renderList()">
+    <span>★ Chỉ hiện nội dung yêu thích</span>
+  </label>
+</div>
+
+  <div id="filterPanel" class="filter-panel">
+
+    <div class="filter-heading">
+
+      <span>Lọc chuyên khoa</span>
+
+      <button
+        class="filter-clear"
+        onclick="clearFilters()"
+      >
+        Bỏ lọc
+      </button>
+
+    </div>
+
+    <label class="filter-option">
+
+      <input
+        type="checkbox"
+        id="favoriteFilter"
+        onchange="setFavoriteFilter(this.checked)"
+      />
+
+      <span>★ Chỉ hiện yêu thích</span>
+
+    </label>
+
+    <div
+      id="specialtyOptions"
+      class="filter-options"
+    >
+    </div>
+
+    <button
+      class="filter-done"
+      onclick="closeFilterPanel()"
+    >
+      Hoàn tất
+    </button>
+
+  </div>
+
+  <div
+    id="filterSummary"
+    class="filter-summary"
+  >
+
+    <span id="filterSummaryText"></span>
+
+    <button
+      class="filter-clear"
+      onclick="clearFilters()"
+    >
+      ✕ Bỏ lọc
+    </button>
+
+  </div>
+
+</div>
+
+</header>
+
+<div id="pwaStatus"
+     role="status"
+     aria-live="polite"
+     hidden>
+</div>
+
+<main id="appMain"></main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="bangdiem" onclick="switchProject('bangdiem')">
+    <span class="nav-icon">🧮</span>
+    <span>Bảng điểm</span>
+  </button>
+  <button class="nav-btn" data-tab="chandoan" onclick="switchProject('chandoan')">
+    <span class="nav-icon">🩺</span>
+    <span>Chẩn đoán</span>
+  </button>
+  <button class="nav-btn" data-tab="phacdo" onclick="switchProject('phacdo')">
+    <span class="nav-icon">📋</span>
+    <span>Phác đồ</span>
+  </button>
+  <button class="nav-btn"
+        data-tab="tinhlieu"
+        onclick="switchProject('tinhlieu')">
+      <span class="nav-icon">💊</span>
+      <span>Tính liều</span>
+  </button>
+</nav>
+
+<!-- Nạp 3 dự án dữ liệu tách biệt -->
+<script src="config.js"></script>
+<script src="data-bangdiem.js"></script>
+<script src="score-engine.js"></script>
+<script src="diagnosis-engine.js"></script>
+<script src="data-chandoan.js"></script>
+<script src="protocol-schema.js"></script>
+<script src="protocol-validator.js"></script>
+<script src="protocol-catalog.js"></script>
+<script src="data-phacdo.js"></script>
+<script src="protocol-engine.js"></script>
+<script src="calculation-engine.js"></script>
+<script src="blood-gas-engine.js"></script>
+<script src="data-tinhlieu.js"></script>
+
+<script>
+  let currentProject = 'bangdiem'; // 'bangdiem' | 'chandoan' | 'phacdo'
+  let currentItemId = null;
+  
+  const PROJECT_TITLES = {
+  bangdiem: 'Bảng điểm lâm sàng',
+  chandoan: 'Tiêu chuẩn chẩn đoán',
+  phacdo: 'Phác đồ điều trị',
+  tinhlieu: 'Tính toán lâm sàng'
+};
+
+ 
+// ==========================================
+// BỘ LỌC CHUYÊN KHOA v0.5
+// ==========================================
+
+let selectedCategories = [];
+let favoriteOnly = false;
+let libraryView = '';
+
+
+// Lấy dữ liệu của tab hiện tại
+
+function getCurrentList() {
+
+  switch (currentProject) {
+
+    case 'bangdiem':
+      return DATA_BANG_DIEM;
+
+    case 'chandoan':
+      return DATA_CHAN_DOAN;
+
+    case 'phacdo':
+      return DATA_PHAC_DO;
+
+    case 'tinhlieu':
+      return DATA_TINH_LIEU;
+
+    default:
+      return [];
+
+  }
+
+}
+
+
+// Mở hoặc đóng bảng lọc
+
+function toggleFilterPanel() {
+
+  const panel =
+    document.getElementById('filterPanel');
+
+  const opened =
+    panel.classList.toggle('open');
+
+  document.getElementById('filterBtn')
+    .setAttribute('aria-expanded', opened);
+
+  if (opened) {
+
+    renderSpecialtyOptions();
+
+  }
+
+  updateFilterUI();
+
+}
+
+
+// Đóng bảng lọc
+
+function closeFilterPanel() {
+
+  document.getElementById('filterPanel')
+    .classList.remove('open');
+
+  document.getElementById('filterBtn')
+    .setAttribute('aria-expanded', 'false');
+
+  updateFilterUI();
+
+}
+
+
+// Tạo danh sách chuyên khoa có dữ liệu
+
+function renderSpecialtyOptions() {
+
+  const list = getCurrentList();
+
+  const available = new Set(
+    list.flatMap(item =>
+      getItemCategories(currentProject, item)
+    )
+  );
+
+  const container =
+    document.getElementById('specialtyOptions');
+
+  container.innerHTML = Object.entries(SPECIALTIES)
+
+    .filter(([id]) => available.has(id))
+
+    .map(([id, name]) => {
+
+      const checked =
+        selectedCategories.includes(id)
+          ? 'checked'
+          : '';
+
+      const count = list.filter(item =>
+        getItemCategories(
+          currentProject, item
+        ).includes(id)
+      ).length;
+
+      return `
+
+        <label class="filter-option">
+
+          <input
+            type="checkbox"
+            ${checked}
+            onchange="toggleCategory(
+              '${id}', this.checked
+            )"
+          />
+
+          <span style="flex:1">
+            ${name}
+          </span>
+
+          <span style="
+            color:var(--muted);
+            font-size:12px
+          ">
+            ${count}
+          </span>
+
+        </label>
+
+      `;
+
+    }).join('');
+
+  document.getElementById('favoriteFilter')
+    .checked = favoriteOnly;
+
+}
+
+
+// Chọn hoặc bỏ chọn một chuyên khoa
+
+function toggleCategory(id, checked) {
+
+  if (checked) {
+
+    if (!selectedCategories.includes(id)) {
+
+      selectedCategories.push(id);
+
+    }
+
+  } else {
+
+    selectedCategories =
+      selectedCategories.filter(x => x !== id);
+
+  }
+
+  renderList();
+
+}
+
+
+// Lọc nội dung yêu thích
+
+function setFavoriteFilter(checked) {
+
+  favoriteOnly = checked;
+
+  renderList();
+
+}
+
+
+// Xóa toàn bộ bộ lọc
+
+function clearFilters() {
+
+  selectedCategories = [];
+  favoriteOnly = false;
+
+  renderSpecialtyOptions();
+  renderList();
+
+}
+
+
+// Cập nhật trạng thái nút lọc
+
+function updateFilterUI() {
+
+  const active =
+    selectedCategories.length > 0 ||
+    favoriteOnly;
+
+  const panelOpen =
+    document.getElementById('filterPanel')
+      .classList.contains('open');
+
+  document.getElementById('filterBtn')
+    .classList.toggle(
+      'active',
+      active || panelOpen
+    );
+
+  document.getElementById('filterSummary')
+    .style.display = active ? 'flex' : 'none';
+
+  const labels = [];
+
+  if (favoriteOnly) {
+
+    labels.push('★ Yêu thích');
+
+  }
+
+  if (selectedCategories.length === 1) {
+
+    labels.push(
+      SPECIALTIES[selectedCategories[0]]
+    );
+
+  } else if (selectedCategories.length > 1) {
+
+    labels.push(
+      selectedCategories.length + ' chuyên khoa'
+    );
+
+  }
+
+  document.getElementById('filterSummaryText')
+    .textContent = labels.join(' · ');
+
+}
+
+
+// Thêm hoặc bỏ nội dung yêu thích
+
+function handleFavorite(event, id) {
+
+  event.stopPropagation();
+
+  toggleFavorite(currentProject, id);
+
+  renderList();
+
+}
+
+
+// ==========================================
+// CHUYỂN TAB
+// ==========================================
+
+
+function switchProject(proj) {
+  getClosedGroups('');
+  libraryView = '';
+  document.getElementById('globalSearchMode').checked=false;
+  currentProject = proj;
+  currentItemId = null;
+
+  // Đặt lại bộ lọc khi chuyển tab
+  selectedCategories = [];
+  favoriteOnly = false;
+
+  document.getElementById('searchInput')
+    .value = '';
+
+  document.querySelectorAll('.nav-btn')
+    .forEach(b => {
+
+      b.classList.toggle(
+        'active',
+        b.dataset.tab === proj
+      );
+
+    });
+
+  closeFilterPanel();
+
+  renderSpecialtyOptions();
+
+  renderList();
+
+  window.scrollTo(0, 0);
+
+}
+
+// v0.8.12b - Global filter UI
+function initGlobalFilters(){
+  const select=document.getElementById('globalSpecialty');
+  if(select.options.length>1) return;
+  for(const [id,title] of Object.entries(SPECIALTIES)){
+    const option=document.createElement('option');
+    option.value=id;
+    option.textContent=title;
+    select.appendChild(option);
+  }
+}
+function getGlobalFilterOptions(){
+  return {
+    project:document.getElementById('globalProject').value,
+    specialty:document.getElementById('globalSpecialty').value,
+    favoriteOnly:document.getElementById('globalFavoriteOnly').checked,
+    sort:document.getElementById('globalSort').value
+  };
+}
+function resetGlobalFilters(){
+  document.getElementById('globalProject').value='';
+  document.getElementById('globalSpecialty').value='';
+  document.getElementById('globalSort').value='relevance';
+  document.getElementById('globalFavoriteOnly').checked=false;
+  renderList();
+}
+function syncGlobalFilters(){
+  const active=document.getElementById('globalSearchMode').checked;
+  document.getElementById('globalSearchFilters').hidden=!active;
+  if(active) initGlobalFilters();
+}
+
+
+// v0.8.12a - Global search UI
+function setGlobalSearchScope(){
+  getClosedGroups('');
+  libraryView = '';
+  closeFilterPanel();
+  renderList();
+}
+function getSearchSources(){
+  return {
+    bangdiem:DATA_BANG_DIEM,
+    chandoan:DATA_CHAN_DOAN,
+    phacdo:DATA_PHAC_DO,
+    tinhlieu:DATA_TINH_LIEU
+  };
+}
+function openGlobalSearchResult(project,id){
+  const previousView = libraryView;
+  switchProject(project);
+  libraryView = previousView;
+  openItem(id);
+}
+function renderGlobalSearch(main,query){
+  main.replaceChildren();
+  
+  
+const sources=getSearchSources();
+const options=getGlobalFilterOptions();
+const hasFilters=Boolean(
+  options.project||options.specialty||options.favoriteOnly
+);
+if(!query.trim()&&!hasFilters){
+  const hint=document.createElement('div');
+  hint.className='card';
+  hint.textContent='Nhập từ khóa hoặc chọn bộ lọc để tìm trong toàn thư viện.';
+  main.appendChild(hint);
+  return;
+}
+const matches=query.trim()
+  ?searchAllProjects(query,sources)
+  :Object.entries(sources).flatMap(([project,items])=>
+    items.map(item=>({project,item,rank:0}))
+  );
+  const results=filterGlobalResults(matches,options);
+  const count=document.createElement('div');
+  count.className='list-count';
+  count.textContent=results.length+'/'+matches.length+' kết quả phù hợp';
+  main.appendChild(count);
+  if(!results.length){
+    const empty=document.createElement('div');
+    empty.className='card';
+    empty.textContent='Không tìm thấy nội dung phù hợp.';
+    main.appendChild(empty);
+    return;
+  }
+  const projectOrder=[...new Set(results.map(r=>r.project))];
+  for(const project of projectOrder){
+    const group=results.filter(r=>r.project===project);
+    if(!group.length) continue;
+    const section=document.createElement('section');
+    section.className='calc-group';
+    const heading=document.createElement('h2');
+    heading.className='calc-group-title';
+    heading.textContent=PROJECT_TITLES[project]+' ('+group.length+')';
+    section.appendChild(heading);
+    for (const {item} of group) {
+      section.appendChild(createLibraryResult(project, item, item.subtitle));
+    }
+    main.appendChild(section);
+  }
+}
+
+  
+function createLibraryResult(project, item, subtitle) {
+  const row = document.createElement('div');
+  row.className = 'library-result-row';
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'item-card global-result-card';
+  const content = document.createElement('div');
+  content.className = 'item-content';
+  const title = document.createElement('div');
+  title.className = 'item-title';
+  title.textContent = item.title;
+  const description = document.createElement('div');
+  description.className = 'item-sub';
+  const quality = getItemQuality(project, item);
+  description.className = 'item-sub list-secondary';
+  description.textContent = subtitle || '';
+  const status = document.createElement('div');
+  status.className = 'item-sub list-development ' + quality.development;
+  status.textContent = QUALITY_LABELS.development[quality.development];
+  const tags = document.createElement('div');
+  tags.className = 'category-tags';
+  for (const category of getItemCategories(project, item)) {
+    const tag = document.createElement('span');
+    tag.className = 'category-tag';
+    tag.textContent = SPECIALTIES[category];
+    tags.appendChild(tag);
+  }
+  content.append(title, description, status, tags);
+  const arrow = document.createElement('span');
+  arrow.className = 'chevron';
+  arrow.textContent = '›';
+  card.append(content, arrow);
+  card.addEventListener('click', () => openGlobalSearchResult(project, item.id));
+  const favorite = document.createElement('button');
+  const active = isFavorite(project, item.id);
+  favorite.type = 'button';
+  favorite.className = active ? 'favorite-btn active' : 'favorite-btn';
+  favorite.textContent = active ? '★' : '☆';
+  favorite.setAttribute('aria-pressed', String(active));
+  favorite.setAttribute('aria-label', 'Yêu thích: ' + item.title);
+  favorite.addEventListener('click', () => {
+    toggleFavorite(project, item.id);
+    renderList();
+  });
+  row.append(card, favorite);
+  return row;
+}
+
+function toggleLibraryView(view) {
+  libraryView = libraryView === view ? '' : view;
+  closeFilterPanel();
+  renderList();
+  window.scrollTo(0, 0);
+}
+
+function renderLibraryView(main) {
+  main.replaceChildren();
+  const sources = getSearchSources();
+  const showingRecent = libraryView === 'recent';
+  const rows = showingRecent
+    ? recentItems.flatMap(({project, id}) => {
+      const item = Object.prototype.hasOwnProperty.call(sources, project)
+        ? sources[project].find(entry => entry.id === id) : null;
+      return item ? [{project, item}] : [];
+    })
+    : filterGlobalResults(Object.entries(sources).flatMap(([project, items]) =>
+      items.filter(item => isFavorite(project, item.id)).map(item => ({project, item}))
+    ), {sort: 'title'});
+  if (showingRecent && recentItems.length) {
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'filter-clear';
+    clear.textContent = 'Xóa lịch sử';
+    clear.addEventListener('click', () => {
+      if (!window.confirm('Xóa toàn bộ lịch sử xem gần đây?')) return;
+      clearRecentItems();
+      renderList();
+    });
+    main.appendChild(clear);
+  }
+  if (!rows.length) {
+    const empty = document.createElement('div');
+    empty.className = 'card';
+    empty.textContent = showingRecent ? 'Chưa có nội dung xem gần đây.' : 'Chưa có nội dung yêu thích.';
+    main.appendChild(empty);
+  }
+  for (const {project, item} of rows) {
+    main.appendChild(createLibraryResult(project, item, PROJECT_TITLES[project]));
+  }
+}
+
+let filteredGroupKey = '';
+let filteredClosedGroups = [];
+
+function getClosedGroups(filterKey) {
+  if (filterKey !== filteredGroupKey) {
+    filteredGroupKey = filterKey;
+    filteredClosedGroups = [];
+  }
+  return filterKey ? filteredClosedGroups : listSettings.closed[currentProject];
+}
+
+function setClosedGroups(ids) {
+  if (filteredGroupKey) {
+    filteredClosedGroups = ids;
+  } else {
+    listSettings.closed[currentProject] = ids;
+    saveListSettings();
+  }
+  renderList();
+}
+
+function toggleListGroup(id) {
+  const closed = getClosedGroups(filteredGroupKey);
+  setClosedGroups(closed.includes(id) ? closed.filter(group => group !== id) : [...closed, id]);
+  document.getElementById('list-group-' + id)?.focus?.();
+}
+
+function setAllListGroups(closed) {
+  setClosedGroups(closed ? groupListItems(currentProject, getCurrentList()).map(group => group.id) : []);
+  document.getElementById(closed ? 'closeAllListGroups' : 'openAllListGroups')?.focus?.();
+}
+
+function setListDensity(value) {
+  listSettings.density = value === 'compact' ? 'compact' : 'regular';
+  saveListSettings();
+  document.getElementById('appMain').setAttribute('data-density', listSettings.density);
+}
+
+function renderList() {
+
+  const main =
+    document.getElementById('appMain');
+  main.setAttribute('data-density', listSettings.density);
+  document.getElementById('listDensity').value = listSettings.density;
+
+  document.getElementById('backBtn')
+    .style.display = 'none';
+
+  document.getElementById('searchWrap')
+    .style.display = 'block';
+
+  document.getElementById('headerTitle')
+    .innerText = PROJECT_TITLES[currentProject];
+
+  const q = normalizeSearch(
+    document.getElementById('searchInput').value
+  );
+
+  document.getElementById('libraryFavorites').setAttribute('aria-pressed', String(libraryView === 'favorites'));
+  document.getElementById('libraryRecent').setAttribute('aria-pressed', String(libraryView === 'recent'));
+  if (libraryView) {
+    document.getElementById('headerTitle').innerText = libraryView === 'recent' ? 'Xem gần đây' : 'Yêu thích';
+    document.getElementById('globalSearchFilters').hidden = true;
+    document.getElementById('filterBtn').style.display = 'none';
+    document.getElementById('filterSummary').style.display = 'none';
+    renderLibraryView(main);
+    return;
+  }
+  syncGlobalFilters();
+const globalMode=document.getElementById('globalSearchMode').checked;
+document.getElementById('filterBtn').style.display=globalMode?'none':'';
+document.getElementById('searchInput').placeholder=globalMode
+  ?'Tìm trong toàn thư viện...'
+  :'Tìm kiếm nội dung...';
+if(globalMode){
+  document.getElementById('headerTitle').innerText='Tìm kiếm toàn thư viện';
+  document.getElementById('filterSummary').style.display='none';
+  renderGlobalSearch(main,q);
+  return;
+}
+const list = getCurrentList();
+
+  // Lọc nội dung
+
+  const filtered = list.filter(item => {
+
+    const categories =
+      getItemCategories(currentProject, item);
+
+    const categoryNames = categories.map(
+      c => SPECIALTIES[c]
+    ).join(' ');
+
+    // Tìm kiếm không dấu
+
+    const hay = normalizeSearch([
+  item.title,
+  item.subtitle,
+  item.keywords,
+  categoryNames,
+  item.calcGroupTitle || '',
+  currentProject==='tinhlieu' ? item.id : ''
+].join(' '));
+
+    const matchesSearch = q
+      .split(/\s+/)
+      .every(word => hay.includes(word));
+
+    // Không chọn chuyên khoa = tất cả
+
+    const matchesCategory =
+      selectedCategories.length === 0 ||
+      categories.some(c =>
+        selectedCategories.includes(c)
+      );
+
+    // Lọc yêu thích
+
+    const matchesFavorite =
+      !favoriteOnly ||
+      isFavorite(currentProject, item.id);
+
+    return (
+      matchesSearch &&
+      matchesCategory &&
+      matchesFavorite
+    );
+
+  });
+
+
+  // Đưa nội dung yêu thích lên đầu
+
+  filtered.sort((a, b) =>
+
+    Number(isFavorite(currentProject, b.id)) -
+    Number(isFavorite(currentProject, a.id))
+
+  );
+
+
+  updateFilterUI();
+  const filterKey = q || selectedCategories.length || favoriteOnly
+    ? JSON.stringify([q, [...selectedCategories].sort(), favoriteOnly]) : '';
+  const closedGroups = getClosedGroups(filterKey);
+
+  // Không có kết quả
+
+  if (filtered.length === 0) {
+
+    main.innerHTML = `
+
+      <div class="card"
+           style="
+             text-align:center;
+             color:var(--muted)
+           ">
+
+        Không tìm thấy nội dung phù hợp.
+
+      </div>
+
+    `;
+
+    return;
+
+  }
+
+
+  // Hiển thị thẻ nội dung
+    const renderCard = item => {
+
+    const categories =
+      getItemCategories(currentProject, item);
+
+    const starred =
+      isFavorite(currentProject, item.id);
+    const development = getItemQuality(currentProject, item).development;
+
+    const tags = categories.map(c => `
+
+      <span class="category-tag">
+
+        ${SPECIALTIES[c]}
+
+      </span>
+
+    `).join('');
+
+    return `
+
+      <div class="item-card"
+           onclick="openItem('${item.id}')">
+
+        <div class="item-content">
+
+          <h2 class="item-title">
+
+            ${item.title}
+
+          </h2>
+
+          <div class="item-sub">
+
+            <div class="list-secondary">${item.subtitle || ''}</div>
+            <div class="list-development ${development}">${scoreEscape(QUALITY_LABELS.development[development])}</div>
+          </div>
+
+          <div class="category-tags">
+
+            ${tags}
+
+          </div>
+
+        </div>
+
+        <div class="item-actions">
+
+          <button
+            type="button"
+            class="favorite-btn
+              ${starred ? 'active' : ''}"
+            onclick="handleFavorite(
+              event, '${item.id}'
+            )"
+            aria-label="Yêu thích"
+            aria-pressed="${starred}"
+          >
+
+            ${starred ? '★' : '☆'}
+
+          </button>
+
+          <span class="chevron">›</span>
+        </div>
+      </div>
+    `;
+  
+  };
+  const groups = groupListItems(currentProject, filtered);
+  const plannedCount = filtered.filter(item => getItemQuality(currentProject, item).development === 'planned').length;
+  const label = currentProject === 'tinhlieu'
+    ? `${filtered.length - plannedCount} công cụ`
+    : `${filtered.length} nội dung`;
+  main.innerHTML = `
+    <div class="list-count">${label}${plannedCount ? ` · ${plannedCount} đang phát triển` : ''} </div>
+    <div class="list-display-controls">
+      <button type="button" id="openAllListGroups" onclick="setAllListGroups(false)">Mở tất cả</button>
+      <button type="button" id="closeAllListGroups" onclick="setAllListGroups(true)">Thu gọn tất cả</button>
+    </div>
+  ` + groups.map(group => {
+    const open = !closedGroups.includes(group.id);
+    return `
+      <section class="calc-group">
+        <h2 class="calc-group-title list-group-title">
+          <button type="button" class="list-group-toggle" id="list-group-${group.id}"
+            aria-expanded="${open}" aria-controls="list-items-${group.id}" onclick="toggleListGroup('${group.id}')">
+            <span>${scoreEscape(group.title)}</span>
+            <span class="calc-group-count">${group.items.length}</span>
+            <span class="list-group-arrow" aria-hidden="true">›</span>
+          </button>
+        </h2>
+        <div id="list-items-${group.id}"${open ? '' : ' hidden'}>${open ? group.items.map(renderCard).join('') : ''}</div>
+      </section>`;
+  }).join('');
+}
+
+
+// ==========================================
+// LIÊN KẾT THƯ VIỆN - v0.8.2c
+// ==========================================
+
+function renderRelatedKnowledge(project, id) {
+
+  const main =
+    document.getElementById('appMain');
+
+  if (!main) return;
+
+
+  let relatedHtml = '';
+
+
+  // Chẩn đoán -> Phác đồ
+
+  if (project === 'chandoan') {
+
+    relatedHtml = ptRenderRelatedArticles(
+
+      id,
+
+      DATA_PHAC_DO
+
+    );
+
+  }
+
+
+  // Phác đồ -> Chẩn đoán
+
+  else if (project === 'phacdo') {
+
+    const article = ptFindArticle(
+
+      id,
+
+      DATA_PHAC_DO
+
+    );
+
+
+    relatedHtml = ptRenderRelatedDiagnosis(
+
+      article,
+
+      DATA_CHAN_DOAN
+
+    );
+
+  }
+
+
+  if (!relatedHtml) return;
+
+
+  main.insertAdjacentHTML(
+
+    'beforeend',
+
+    relatedHtml
+
+  );
+
+
+  ptBindCrossLinks(main, {
+
+    getItems(project) {
+
+      if (project === 'phacdo') {
+
+        return DATA_PHAC_DO;
+
+      }
+
+      if (project === 'chandoan') {
+
+        return DATA_CHAN_DOAN;
+
+      }
+
+      return [];
+
+    },
+
+    switchProject,
+
+    openItem
+
+  });
+
+}
+
+  function openItem(id) {
+  if (!getCurrentList().some(item => item.id === id)) return;
+  closeFilterPanel();
+  currentItemId = id;
+    document.getElementById('backBtn').style.display = 'flex';
+    document.getElementById('searchWrap').style.display = 'none';
+    document.getElementById('appMain').setAttribute('data-density', 'regular');
+    window.scrollTo(0, 0);
+
+    if (currentProject === 'bangdiem') renderScoreV6(id);
+    if (currentProject === 'chandoan') renderDiagnosisV7(id);
+    if (currentProject === 'phacdo') renderProtocolDetail(id);
+    if (currentProject === 'tinhlieu') renderCalcDetail(id);
+    renderRelatedKnowledge(currentProject, id);
+    recordRecentItem(currentProject, id);
+  }
+
+ // ==========================================
+// QUAY VỀ DANH SÁCH - v0.7.5.1
+// ==========================================
+
+function goBack() {
+
+  currentItemId = null;
+
+  closeFilterPanel();
+
+  renderList();
+
+  window.scrollTo(0, 0);
+
+}
+  // ---- 3. CHI TIẾT PHÁC ĐỒ ----
+  function renderProtocolDetail(id) {
+
+  renderProtocolV8(id);
+
+}
+ 
+// ==========================================
+// 4. CÔNG CỤ TÍNH LIỀU
+// ==========================================
+
+function renderCalcDetail(id) {
+
+  const item = DATA_TINH_LIEU.find(x => x.id === id);
+
+  document.getElementById('headerTitle').innerText = item.title;
+
+  const main = document.getElementById('appMain');
+
+  // Công cụ đang phát triển
+  if (item.planned) {
+
+    main.innerHTML = `
+      <div class="card">
+        <h3 class="card-title">Chưa triển khai</h3>
+        <p class="step-body">${item.note}</p>
+      </div>
+    ` + renderItemQuality('tinhlieu', item) + renderItemReferences(item);
+
+    return;
+  }
+
+  // Tự động tạo các trường nhập liệu
+  main.innerHTML = `
+
+    <div class="card">
+
+      <h3 class="card-title">
+        Thông số đầu vào
+      </h3>
+
+      ${item.fields.map(f => `
+
+        <label class="calc-field"
+               for="calc_${f.id}">
+
+          ${f.label}${f.unit ? ` (${f.unit})` : ''}${f.optional ? ' – không bắt buộc' : ''}
+
+          ${f.type === 'select' ? `
+  <select class="search-input" id="calc_${f.id}">
+    <option value="">Chọn đơn vị / phương án</option>
+    ${f.options.map(o => `
+      <option value="${o.value}">${o.label}</option>
+    `).join('')}
+  </select>
+` : `
+  <input class="search-input" id="calc_${f.id}"
+    type="text" inputmode="decimal"
+    autocomplete="off" placeholder="Nhập số liệu" />
+`}
+
+        </label>
+
+      `).join('')}
+
+      <div class="card-sub">
+        ${item.formula || ''}
+      </div>
+
+      ${item.note ? `
+        <p class="step-body">
+          ${item.note}
+        </p>
+      ` : ''}
+
+    </div>
+
+    <div id="calcResult"
+         class="result-box"
+         aria-live="polite">
+    </div>
+
+    <div class="action-row"
+         style="margin-top:10px">
+
+      <button
+        class="btn-action"
+        id="calcCopy"
+        disabled>
+        Sao chép kết quả
+      </button>
+
+      <button
+        class="btn-action"
+        id="calcReset">
+        Đặt lại
+      </button>
+
+    </div>
+
+    ${renderItemQuality('tinhlieu', item)}
+    ${renderItemReferences(item)}
+    <div class="ref-note">
+      ${item.analysis==='blood-gas'
+    ?'Công cụ hỗ trợ diễn giải khí máu; chưa kiểm định lâm sàng. Không thay thế đánh giá của bác sĩ.'
+    :'Công cụ quy đổi số học; kiểm tra đơn vị, chỉ định và kết quả trước khi sử dụng.'}
+    </div>
+
+  `;
+
+  // Tự động tính lại khi nhập thông số
+  item.fields.forEach(f => {
+
+    document
+      .getElementById('calc_' + f.id)
+      .addEventListener('input', () => {
+        updateCalcResult(item);
+      });
+
+  });
+
+  // Nút đặt lại
+  document.getElementById('calcReset').onclick = () => {
+    renderCalcDetail(id);
+  };
+
+  updateCalcResult(item);
+}
+
+
+function renderBloodGasResult(item,rawValues,box,copy){
+  copy.disabled=true;
+  copy.onclick=null;
+  copy.innerText='Sao chép kết quả';
+  box.style.whiteSpace='pre-wrap';
+  const r=bgAnalyze(rawValues);
+  if(r.status==='missing'||r.status==='invalid'){
+    box.textContent=(r.status==='missing'
+      ?'Cần nhập: '
+      :'Thông số không hợp lệ: ')+r.field;
+    return;
+  }
+  box.textContent=bgReportText(r);
+  if(r.status!=='ok') return;
+  const text=[
+    'SỔ TAY LÂM SÀNG v'+APP_VERSION,
+    ...qualityLines('tinhlieu',item),
+    item.title,
+    bgReportText(r),
+    ...getItemReferences(item).map(x=>
+      [x.text,x.url].filter(Boolean).join('\n')
+    )
+  ].join('\n');
+  copy.disabled=false;
+  copy.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(text);
+      copy.innerText='Đã sao chép ✓';
+    }catch{
+      copy.innerText='Không sao chép được';
+    }
+  };
+}
+
+
+
+// ==========================================
+// XỬ LÝ VÀ HIỂN THỊ KẾT QUẢ
+// ==========================================
+
+function updateCalcResult(item) {
+
+  const box = document.getElementById('calcResult');
+  const copy = document.getElementById('calcCopy');
+
+  copy.disabled = true;
+  copy.onclick = null;
+
+  box.className = 'result-box';
+
+  const rawValues = Object.fromEntries(
+    item.fields.map(f => [
+      f.id,
+      document.getElementById('calc_' + f.id).value
+    ])
+  );
+
+  if (item.analysis === 'blood-gas') {
+  renderBloodGasResult(item, rawValues, box, copy);
+  return;
+}
+const report = calcRun(item, rawValues);
+
+  if (report.status !== 'ok') {
+
+    box.textContent =
+      report.status === 'missing'
+        ? 'Nhập đầy đủ thông số để tính kết quả.'
+        : report.status === 'invalid'
+          ? 'Thông số không hợp lệ: ' + report.field
+          : 'Không tính được kết quả. Kiểm tra thông số.';
+
+    return;
+
+  }
+
+  const { values, results } = report;
+
+  try {
+
+    // Định dạng số theo tiếng Việt
+    const format = n =>
+      new Intl.NumberFormat('vi-VN', {
+        maximumSignificantDigits: 6
+      }).format(n);
+
+    // Hiển thị kết quả
+    box.innerHTML = results.map(r => `
+
+      <div class="card-sub">
+        ${r.label}
+      </div>
+
+      <div class="calc-output">
+        ${format(r.value)} ${r.unit}
+      </div>
+
+    `).join('');
+
+    // Tạo nội dung sao chép
+    const text = [
+      'SỔ TAY LÂM SÀNG v' + APP_VERSION,
+      ...qualityLines('tinhlieu', item),
+      'Thời điểm: ' + new Date().toLocaleString('vi-VN'),
+      item.title,
+
+      ...item.fields.map(f =>
+        `${f.label}: ${f.type === 'select'
+  ? f.options.find(o => o.value === values[f.id]).label
+  : format(values[f.id])} ${f.unit}`
+      ),
+
+      ...results.map(r =>
+        `${r.label}: ${format(r.value)} ${r.unit}`
+      ),
+      item.note || '',
+      ...getItemReferences(item).map(r => [r.text,r.url].filter(Boolean).join('\n'))
+    ].filter(Boolean).join('\n');
+
+    copy.disabled = false;
+
+    // Sao chép vào clipboard
+    copy.onclick = async () => {
+
+      try {
+
+        await navigator.clipboard.writeText(text);
+
+        copy.innerText = 'Đã sao chép ✓';
+
+        setTimeout(() => {
+          copy.innerText = 'Sao chép kết quả';
+        }, 1500);
+
+      } catch {
+
+        copy.innerText = 'Không sao chép được';
+
+      }
+
+    };
+
+  } catch {
+
+    box.textContent =
+      'Không tính được kết quả. Kiểm tra thông số.';
+
+  }
+}
+
+
+// ==========================================
+// KHỞI CHẠY ỨNG DỤNG
+// ==========================================
+
+document.getElementById('appVersion')
+  .textContent =
+    'v' + APP_VERSION +
+    ' · Chưa kiểm định lâm sàng';
+
+renderList();
+
+
+  // Đăng ký Service Worker để chạy offline trên iPhone / Android / PC
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', {
+  updateViaCache: 'none'
+}).catch((err) => {
+        console.log('SW register failed:', err);
+      });
+    });
+  }
+</script>
+
+<script>
+// ==========================================
+// PWA STATUS - v0.7.5.5c
+// ==========================================
+
+(() => {
+
+  const status =
+    document.getElementById('pwaStatus');
+
+  if (!status) return;
+
+  let updateAvailable = false;
+  let cacheReady = false;
+
+  function renderStatus() {
+
+    const messages = [];
+
+    if (!navigator.onLine) {
+
+      messages.push(
+        cacheReady
+          ? 'Đang offline — sử dụng dữ liệu đã lưu.'
+          : 'Đang offline — chưa xác nhận bộ nhớ đệm.'
+      );
+
+    }
+
+    if (updateAvailable) {
+
+      messages.push(
+        'Có phiên bản mới. Hãy đóng toàn bộ cửa sổ ứng dụng rồi mở lại để cập nhật.'
+      );
+
+    }
+
+    status.textContent = messages.join(' | ');
+    status.hidden = messages.length === 0;
+
+  }
+
+  window.addEventListener('online', renderStatus);
+  window.addEventListener('offline', renderStatus);
+
+  renderStatus();
+
+  if (!('serviceWorker' in navigator)) return;
+
+  navigator.serviceWorker.ready.then(registration => {
+
+    cacheReady = Boolean(
+      navigator.serviceWorker.controller
+    );
+
+    function checkWaiting() {
+
+      updateAvailable = Boolean(
+        registration.waiting &&
+        navigator.serviceWorker.controller
+      );
+
+      renderStatus();
+
+    }
+
+    function watchWorker(worker) {
+
+      if (!worker) return;
+
+      worker.addEventListener(
+        'statechange',
+        checkWaiting
+      );
+
+      checkWaiting();
+
+    }
+
+    registration.addEventListener(
+      'updatefound',
+      () => watchWorker(registration.installing)
+    );
+
+    watchWorker(registration.installing);
+
+    navigator.serviceWorker.addEventListener(
+      'controllerchange',
+      () => {
+
+        cacheReady = Boolean(
+          navigator.serviceWorker.controller
+        );
+
+        checkWaiting();
+
+      }
+    );
+
+    checkWaiting();
+
+    if (navigator.onLine) {
+
+      registration.update().catch(error => {
+        console.warn('PWA update check:', error);
+      });
+
+    }
+
+  }).catch(error => {
+    console.warn('PWA status:', error);
+  });
+
+})();
+</script>
+
+<script>
+// ==========================================
+// LIVE SEARCH - v0.7.5.6
+// ==========================================
+
+(() => {
+
+  const input =
+    document.getElementById('searchInput');
+
+  if (!input) return;
+
+  let lastValue = input.value;
+  let frame = null;
+  let watcher = null;
+
+  function updateSearch() {
+
+    if (frame !== null) {
+      cancelAnimationFrame(frame);
+    }
+
+    frame = requestAnimationFrame(() => {
+
+      frame = null;
+
+      const value = input.value;
+
+      if (value === lastValue) return;
+
+      lastValue = value;
+      libraryView = '';
+
+      renderList();
+
+    });
+
+  }
+
+  // Nhập hoặc xóa từng ký tự
+  input.addEventListener('input', updateSearch);
+
+  // Bàn phím và nút xóa của Safari
+  input.addEventListener('search', updateSearch);
+  input.addEventListener('change', updateSearch);
+  input.addEventListener('keyup', updateSearch);
+
+  // Hỗ trợ bộ gõ tiếng Việt
+  input.addEventListener(
+    'compositionupdate',
+    updateSearch
+  );
+
+  input.addEventListener(
+    'compositionend',
+    updateSearch
+  );
+
+  // Dự phòng khi bàn phím không phát sự kiện
+  input.addEventListener('focus', () => {
+
+    lastValue = input.value;
+
+    if (watcher !== null) {
+      clearInterval(watcher);
+    }
+
+    watcher = setInterval(() => {
+
+      if (input.value !== lastValue) {
+        updateSearch();
+      }
+
+    }, 100);
+
+  });
+
+  input.addEventListener('blur', () => {
+
+    if (watcher !== null) {
+
+      clearInterval(watcher);
+      watcher = null;
+
+    }
+
+    updateSearch();
+
+  });
+
+  input.addEventListener('keydown', event => {
+
+    if (event.key === 'Enter' &&
+        !event.isComposing) {
+
+      event.preventDefault();
+      updateSearch();
+
+    }
+
+  });
+
+})();
+</script>
+
+</body>
+</html>
