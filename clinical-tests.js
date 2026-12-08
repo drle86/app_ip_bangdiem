@@ -5937,12 +5937,12 @@ test('Mobile keyboard mode follows integer, decimal and signed input rules', () 
   const mode = run('numericInputMode');
   assert.equal(mode({integer:true, min:0}), 'numeric');
   assert.equal(mode({min:0.1}), 'decimal');
-  assert.equal(mode({allowNegative:true}), 'text');
-  assert.equal(mode({integer:true}, true), 'text');
+  assert.equal(mode({allowNegative:true}), 'decimal');
+  assert.equal(mode({integer:true,allowNegative:true}), 'numeric');
   assert.equal(mode({allowNegative:true,min:0}), 'decimal');
   const calc = openLibraryTestApp(libraryTestStorage());
   calc.evaluate("openItem('blood-gas-interpretation','tinhlieu')");
-  assert.match(calc.main.innerHTML, /id="calc_be"\s+type="text" inputmode="text"/);
+  assert.match(calc.main.innerHTML, /id="calc_be"\s+type="text" inputmode="decimal"/);
 });
 
 test('Mobile keyboard inset requires an editing field and ignores zoom', () => {
@@ -6360,6 +6360,62 @@ test('Back restores both collapsed and expanded global filters as well as query 
     assert.equal(app.get('globalSort').value,'favorite');
     assert.match(app.get('globalFilterToggle').textContent,/\(1\)$/);
   }
+});
+
+test('Sign buttons appear only on the two existing negative-capable numeric fields', () => {
+  const app = openLibraryTestApp(libraryTestStorage());
+  const rendered = [];
+  for (const item of run('DATA_TINH_LIEU')) {
+    app.evaluate('openItem(' + JSON.stringify(item.id) + ', "tinhlieu")');
+    const ids = Array.from(app.main.innerHTML.matchAll(/class="sign-toggle" id="calc_sign_([^"]+)"/g), match => match[1]);
+    if (ids.length) rendered.push([item.id,ids]);
+    app.evaluate('goBack()');
+  }
+  assert.deepEqual(rendered, [
+    ['cerebral-perfusion-pressure',['icp']], ['blood-gas-interpretation',['be']]
+  ]);
+});
+
+test('Sign toggle preserves the literal magnitude and decimal separator', () => {
+  const toggle = run('toggleNumericSign');
+  for (const [input, expected] of [
+    ['-15','15'], ['-5.5','5.5'], ['-2','2'], ['0','-0'], ['+2','-2'],
+    ['+5.5','-5.5'], ['', ''], ['−5,50','5,50'], ['+0,20','-0,20'],
+    ['invalid','invalid'], ['-','-']
+  ]) assert.equal(toggle(input),expected,input);
+});
+
+test('Base Excess keeps negative, positive, zero and blank distinct after parsing and reporting', () => {
+  const analyze = run('bgAnalyze');
+  const report = run('bgReportText');
+  const input = {sample:'Động mạch',age:'28 ngày đến dưới 18 tuổi',ph:7.4,hco3:24,pco2:40};
+  for (const [be, value] of [
+    ['-15',-15],['-5.5',-5.5],['-2',-2],['0',0],['+2',2],['+5.5',5.5],['−5,5',-5.5],['＋5.5',undefined],['',undefined]
+  ]) {
+    const outcome = analyze({...input,be});
+    if (be.startsWith('＋')) {
+      assert.equal(outcome.status,'invalid');
+      continue;
+    }
+    assert.equal(outcome.status,'ok');
+    assert.equal(outcome.values.be,value);
+    if (be) assert.ok(report(outcome).includes('BE: ' + value + ' mmol/L'), be);
+    else assert.doesNotMatch(report(outcome),/\bBE:\s*0\s+mmol\/L/);
+  }
+  assert.equal(analyze({...input,pco2:'−2'}).status,'invalid');
+});
+
+test('Cerebral perfusion pressure preserves signed ICP and rejects a negative arterial pressure', () => {
+  const item = run('DATA_TINH_LIEU.find(item=>item.id==="cerebral-perfusion-pressure")');
+  const compute = run('calcRun');
+  for (const [icp, value] of [['-15',-15],['-5.5',-5.5],['-2',-2],['0',0],['+2',2],['+5.5',5.5],['−5,5',-5.5]]) {
+    const result = compute(item,{map:'70',icp});
+    assert.equal(result.status,'ok');
+    assert.equal(result.values.icp,value);
+    assert.equal(result.results[0].value,70-value);
+  }
+  assert.equal(compute(item,{map:'70',icp:''}).status,'missing');
+  assert.equal(compute(item,{map:'−2',icp:'0'}).status,'invalid');
 });
 
 // ==========================================

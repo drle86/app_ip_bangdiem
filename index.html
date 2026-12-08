@@ -356,6 +356,30 @@
   background: #f9fafb;
 }
 
+.signed-number-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 6px;
+}
+.signed-number-row input {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+}
+.sign-toggle {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--primary);
+  font-size: 20px;
+  cursor: pointer;
+}
+
 .calc-field input:focus {
   border-color: var(--primary);
   background: #ffffff;
@@ -2618,10 +2642,10 @@ function renderCalcDetail(id) {
 
       ${item.fields.map(f => `
 
-        <label class="calc-field"
-               for="calc_${f.id}">
-
-          ${f.label}${f.unit ? ` (${f.unit})` : ''}${f.optional ? ' – không bắt buộc' : ''}
+        <div class="calc-field">
+          <label for="calc_${f.id}">
+            ${f.label}${f.unit ? ` (${f.unit})` : ''}${f.optional ? ' – không bắt buộc' : ''}
+          </label>
 
           ${f.type === 'select' ? `
   <select class="search-input" id="calc_${f.id}">
@@ -2631,12 +2655,17 @@ function renderCalcDetail(id) {
     `).join('')}
   </select>
 ` : `
+  ${allowsNegativeInput(f) ? '<div class="signed-number-row">' : ''}
   <input class="search-input" id="calc_${f.id}"
     type="text" inputmode="${numericInputMode(f)}"
     autocomplete="off" placeholder="Nhập số liệu" />
+  ${allowsNegativeInput(f) ? `
+    <button type="button" class="sign-toggle" id="calc_sign_${f.id}"
+      aria-label="Đổi dấu: ${scoreEscape(f.label)}" aria-controls="calc_${f.id}">±</button>
+    </div>` : ''}
 `}
 
-        </label>
+        </div>
 
       `).join('')}
 
@@ -2686,14 +2715,32 @@ function renderCalcDetail(id) {
   `;
 
   // Tự động tính lại khi nhập thông số
-  item.fields.forEach(f => {
-
-    document
-      .getElementById('calc_' + f.id)
-      .addEventListener('input', () => {
-        updateCalcResult(item);
+  item.fields.forEach(field => {
+    const input = document.getElementById('calc_' + field.id);
+    const signed = field.type !== 'select' && allowsNegativeInput(field);
+    input.addEventListener('input', () => {
+      if (signed) {
+        const normalized = normalizeNumericSign(input.value);
+        if (normalized !== input.value) {
+          const {selectionStart, selectionEnd} = input;
+          input.value = normalized;
+          if (selectionStart !== null) input.setSelectionRange(selectionStart, selectionEnd);
+        }
+      }
+      updateCalcResult(item);
+    });
+    if (signed) {
+      const toggle = document.getElementById('calc_sign_' + field.id);
+      toggle.addEventListener('pointerdown', event => {
+        if (document.activeElement === input) event.preventDefault();
       });
-
+      toggle.addEventListener('click', () => {
+        const value = toggleNumericSign(input.value);
+        if (input.value === value) return;
+        input.value = value;
+        input.dispatchEvent(new Event('input', {bubbles: true}));
+      });
+    }
   });
 
   // Nút đặt lại

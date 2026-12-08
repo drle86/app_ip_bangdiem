@@ -293,7 +293,7 @@ function renderDxField(f) {
         id="dx_${dxEscape(f.id)}"
         class="search-input"
         type="text"
-        inputmode="${numericInputMode(f, f.min === undefined || f.min < 0)}"
+        inputmode="${numericInputMode(f)}"
         autocomplete="off"
         placeholder="Nhập số liệu"
         style="font-size:16px"

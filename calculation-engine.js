@@ -1,5 +1,9 @@
 
 // v0.8.11d - Calculation Engine
+function normalizeNumericSign(text) {
+  return text.replace(/^(\s*)[\u2212\uFE63\uFF0D\u2010-\u2013]/, '$1-');
+}
+
 function calcParse(raw, field) {
   if (raw === null || raw === undefined ||
       (typeof raw === 'string' && !raw.trim())) {
@@ -15,7 +19,7 @@ function calcParse(raw, field) {
   if (typeof raw !== 'string' && typeof raw !== 'number') {
     return {status:'invalid'};
   }
-  const text = String(raw).trim().replace(',', '.');
+  const text = normalizeNumericSign(String(raw).trim()).replace(',', '.');
   const value = Number(text);
   if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text) ||
       !Number.isFinite(value) ||

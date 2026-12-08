@@ -20,6 +20,10 @@
 
 **Giới hạn.** Chưa nghiệm thu bản i bằng bàn phím Safari trên iPhone thật. Chỉ cập nhật môi trường chạy thử sau khi CI của nhánh này đạt. Giữ URL GitHub Pages hiện tại.
 
+**Bổ sung đang kiểm thử cục bộ.** Thêm nút ± cho Base Excess và Áp lực nội sọ, giữ bàn phím thập phân, bảo toàn độ lớn khi đổi dấu và chuẩn hóa dấu âm Unicode ở đầu giá trị. Trường rỗng vẫn rỗng và quy tắc kiểm tra số âm giữ nguyên.
+
+**Kiểm thử bổ sung.** 31/0 khí máu, 204/0 tính toán, 182/0 phác đồ, 372/0 clinical. Tổng 789 PASS, 0 FAIL. Edge kiểm tra vùng chạm 44×44 px, tính lại, sao chép mô phỏng, đặt lại và khôi phục giá trị. Chưa thử bằng bàn phím Safari trên iPhone thật.
+
 ## v0.8.12h · 08/12/2026
 
 **Mục tiêu.** Kiểm thử hồi quy phần mềm v0.8.12, xử lý lỗi cache đã xác minh và chuẩn bị tài liệu nghiệm thu.
