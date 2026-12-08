@@ -3,7 +3,7 @@
 // CẤU HÌNH CHUNG - SỔ TAY LÂM SÀNG v0.8.11e
 // ==========================================
 
-const APP_VERSION = '0.8.12f';
+const APP_VERSION = '0.8.12g';
 
 // ==========================================
 // DANH MỤC CHUYÊN KHOA
@@ -326,28 +326,51 @@ function renderItemReferences(item) {
 }
 
 // v0.8.12a - Tìm kiếm toàn thư viện
-function searchAllProjects(query,sources){
-  const words=normalizeSearch(query).split(/\s+/).filter(Boolean);
-  if(!words.length) return [];
-  const results=[];
-  for(const [project,items] of Object.entries(sources)){
-    for(const item of items){
-      const categories=getItemCategories(project,item).map(c=>SPECIALTIES[c]);
-      const title=normalizeSearch(item.title);
-      const hay=normalizeSearch([
-        item.title,item.subtitle,item.keywords,item.id,
-        item.calcGroupTitle,...categories
-      ].join(' '));
-      if(!words.every(word=>hay.includes(word))) continue;
-      const rank=words.every(word=>title.includes(word))?2:1;
-      results.push({project,item,rank});
+const appSearchIndex = new WeakMap();
+
+function prepareSearchItem(project, item, index) {
+  let entries = index?.get(item);
+  if (entries?.has(project)) return entries.get(project);
+  const categories = getItemCategories(project, item);
+  const names = categories.map(id => SPECIALTIES[id]);
+  const prepared = {
+    categories,
+    title: normalizeSearch(item.title),
+    global: normalizeSearch([
+      item.title, item.subtitle, item.keywords, item.id, item.calcGroupTitle, ...names
+    ].join(' ')),
+    local: normalizeSearch([
+      item.title, item.subtitle, item.keywords, names.join(' '), item.calcGroupTitle || '',
+      project === 'tinhlieu' ? item.id : ''
+    ].join(' '))
+  };
+  if (index) {
+    if (!entries) index.set(item, entries = new Map());
+    entries.set(project, prepared);
+  }
+  return prepared;
+}
+
+function searchAllProjects(query, sources, index) {
+  const words = normalizeSearch(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const results = [];
+  for (const [project, items] of Object.entries(sources)) {
+    for (const item of items) {
+      const {global, title} = prepareSearchItem(project, item, index);
+      if (!words.every(word => global.includes(word))) continue;
+      const rank = words.every(word => title.includes(word)) ? 2 : 1;
+      results.push({project, item, rank});
     }
   }
-  return results.sort((a,b)=>b.rank-a.rank);
+  return results.sort((a, b) => b.rank - a.rank);
 }
 
 // v0.8.12b - Bộ lọc và sắp xếp toàn thư viện
+let compareSearchTitles;
+
 function filterGlobalResults(results,options={}){
+  compareSearchTitles ||= new Intl.Collator('vi', {sensitivity: 'base'}).compare;
   const {project='',specialty='',favoriteOnly=false,sort='relevance'}=options;
   const rows=results.filter(({project:p,item})=>
     (!project||p===project)&&
@@ -355,7 +378,7 @@ function filterGlobalResults(results,options={}){
     (!favoriteOnly||isFavorite(p,item.id))
   );
   const byTitle=(a,b)=>
-    a.item.title.localeCompare(b.item.title,'vi',{sensitivity:'base'})||
+    compareSearchTitles(a.item.title,b.item.title)||
     a.project.localeCompare(b.project)||
     a.item.id.localeCompare(b.item.id);
   const byRank=(a,b)=>b.rank-a.rank||byTitle(a,b);

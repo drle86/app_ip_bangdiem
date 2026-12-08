@@ -1,5 +1,52 @@
 # Nhật ký thay đổi
 
+## v0.8.12g · 08/12/2026
+
+**Mục tiêu.** Rút ngắn tìm kiếm, kiểm tra cache ngoại tuyến và phục hồi tài nguyên an toàn khi bộ đệm bị thiếu.
+
+**Chức năng.** Dùng chỉ mục chuỗi đã chuẩn hóa trong bộ nhớ và tái sử dụng bộ so sánh tiếng Việt. Giữ nguyên thứ tự tìm kiếm, bộ lọc, xếp hạng, yêu thích và phân nhóm. Hiển thị trạng thái xác minh cache, ngoại tuyến, phiên bản chờ và lỗi. Cho phép kiểm tra lại hoặc phục hồi chủ động, kể cả khi thiếu tài nguyên trang chính. Hiển thị ước tính dung lượng toàn origin nếu trình duyệt hỗ trợ.
+
+**File tạo.** `update-precache.js`.
+
+**File sửa.** `config.js`, `index.html`, `sw.js`, `clinical-tests.js`, `agents.md` và `CHANGELOG.md`.
+
+**Quyết định kỹ thuật.** Định danh cache theo scope, phiên bản và SHA-256 của manifest. Xác minh tất cả tài nguyên trước khi ghi bản cài. Không ép kích hoạt. Khi kiểm tra, đối chiếu cache với manifest qua MessageChannel có timeout. Phục hồi chỉ tải tài nguyên thiếu hoặc lỗi của đúng bản hoạt động rồi xác minh hash trước khi ghi. Không tự tải lại. Dọn cache cũ theo namespace và scope, giữ cache v0.8.12f kiểu cũ vì tên không ghi scope. Nguồn phiên bản trên máy chủ cần phát hành theo bộ cùng commit. Triển khai lệch bộ sẽ bị từ chối khi cài hoặc phục hồi. Không thay đổi dữ liệu y khoa, thuật toán chuyên môn hoặc `clinical:'unvalidated'`.
+
+### Hiệu năng
+
+Microsoft Edge 158 chạy ẩn trên Windows, Intel Core i5-1245U, viewport 390×844 và máy chủ loopback. Tắt HTTP cache khi đo. Thời gian khởi động là thời gian tới DOMContentLoaded sau khi danh sách đã dựng, năm lần mới và năm lần qua Service Worker mỗi bản, bỏ một lượt làm nóng. Các thao tác lấy trung vị 30 mẫu bằng performance.now(), bỏ sáu mẫu làm nóng. Lọc và sắp xếp đo theo lô 40 lần rồi chia trung bình mỗi lần. Đo mở chi tiết Kawasaki riêng, phần quay lại nằm ngoài khoảng đo.
+
+| Phép đo | v0.8.12f | v0.8.12g |
+|---|---:|---:|
+| Khởi động tải mới | 241,7 ms | 236,1 ms |
+| Khởi động qua Service Worker | 122,2 ms | 104,5 ms |
+| Tìm Bảng điểm | 0,50 ms | 0,35 ms |
+| Tìm Chẩn đoán | 0,45 ms | 0,20 ms |
+| Tìm Phác đồ | 1,30 ms | 1,05 ms |
+| Tìm Tính toán | 1,40 ms | 0,80 ms |
+| Tìm toàn thư viện | 3,25 ms | 0,90 ms |
+| Lọc và sắp xếp | 0,270 ms | 0,046 ms |
+| Mở chi tiết | 9,55 ms | 9,00 ms |
+| Cache bản đang hoạt động | 19 mục, 2.095.985 byte | 19 mục, 2.105.517 byte |
+
+Thời gian thao tác đo phần JavaScript và dựng DOM đồng bộ, chưa gồm vẽ màn hình. Dung lượng là tổng thân phản hồi chưa nén, gồm hai đường vào trang chính. Phép đo không đại diện cho thiết bị iPhone, mạng ngoài máy hoặc dung lượng vật lý do trình duyệt quản lý.
+
+### Kiểm thử
+
+| Bộ kiểm thử | PASS/FAIL bản nền | PASS/FAIL nghiệm thu |
+|---|---:|---:|
+| `node blood-gas-tests.js` | 31/0 | 31/0 |
+| `node calculation-tests.js` | 204/0 | 204/0 |
+| `node protocol-tests.js` | 182/0 | 182/0 |
+| `node clinical-tests.js` | 352/0 | 358/0 |
+| **Tổng** | **769/0** | **775/0** |
+
+**Lỗi đã khắc phục.** Trạng thái ngoại tuyến dựa vào controller có thể báo sẵn sàng khi cache thiếu. Vòng đời cũ dọn cache theo tên chung của origin. Kiểm tra Edge đạt khi nâng cấp từ f với hai cửa sổ, cài g thất bại do thiếu tài nguyên, chờ kích hoạt, tải lại ngoại tuyến, phục hồi sau khi mạng trở lại và giữ tùy chọn, yêu thích, lịch sử. Không tải lại cửa sổ đang nhập liệu.
+
+**Giới hạn và việc còn lại.** Chưa nghiệm thu trên Safari hoặc iPhone thật. Cần thử PWA đã cài, nâng cấp trên máy chủ thực tế, lỗi mạng chập chờn, chính sách iOS dọn dung lượng và hiển thị trạng thái cache. Sau khi xác minh quyền sở hữu và phạm vi cache kiểu cũ, có thể lập quy trình dọn riêng cho môi trường triển khai.
+
+**Tiếp theo theo roadmap.** v0.8.12h, kiểm thử hồi quy và đóng phiên bản, khi có yêu cầu riêng.
+
 ## v0.8.12f · 08/12/2026
 
 **Mục tiêu.** Cải thiện thao tác trên iPhone và màn hình nhỏ, gồm nhập liệu, chạm, sao chép và sử dụng PWA.

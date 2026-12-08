@@ -5983,22 +5983,200 @@ test('Mobile PWA touch and standalone icons exist at their declared sizes and ar
     const png = fs.readFileSync(icon.src);
     assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
     assert.equal(png.readUInt32BE(16)+'x'+png.readUInt32BE(20),icon.sizes);
-    assert.ok(sw.includes("'" + icon.src + "'"));
+    assert.ok(sw.includes(JSON.stringify(icon.src)) || sw.includes("\x27" + icon.src + "\x27"));
   }
+});
+
+test('Indexed search preserves baseline ranking, ties, accents, IDs and literal punctuation', () => {
+  const sources = {
+    bangdiem: run('DATA_BANG_DIEM'), chandoan: run('DATA_CHAN_DOAN'),
+    phacdo: run('DATA_PHAC_DO'), tinhlieu: run('DATA_TINH_LIEU'),
+    fixture: [{id:'test+x',title:'Đồng hạng [A]',keywords:'x+y?'},
+      {id:'test-y',title:'Đồng hạng [A]',keywords:'x+y?'}]
+  };
+  const index = new WeakMap();
+  const normalize = run('normalizeSearch');
+  const categories = run('getItemCategories');
+  const specialties = run('SPECIALTIES');
+  function baseline(query) {
+    const words = normalize(query).split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    return Object.entries(sources).flatMap(([project, items]) => items.flatMap(item => {
+      const title = normalize(item.title);
+      const hay = normalize([item.title, item.subtitle, item.keywords, item.id, item.calcGroupTitle,
+        ...categories(project, item).map(c => specialties[c])].join(' '));
+      return words.every(word => hay.includes(word)) ?
+        [[project,item.id,words.every(word => title.includes(word)) ? 2 : 1]] : [];
+    })).sort((a,b) => b[2]-a[2]);
+  }
+  for (const query of ['','Kawasaki','Hồi sức','hoi suc','ban diem','nhi','khí máu','paO2',
+    'máu toàn diện','blood-gas-interpretation','suy hô hấp','dieu tri','dinh duong','x+y?','[a]','test+x']) {
+    const actual = Array.from(run('searchAllProjects')(query,sources,index), row => [row.project,row.item.id,row.rank]);
+    assert.deepEqual(actual, baseline(query), query);
+  }
+});
+
+test('Optimized global filter and sort preserve specialty and favorite ordering', () => {
+  const sources = {chandoan:run('DATA_CHAN_DOAN'),phacdo:run('DATA_PHAC_DO')};
+  const rows = Array.from(run('searchAllProjects')('nhi',sources,new WeakMap()));
+  const settings = {specialty:'infectious',sort:'favorite'};
+  const oldFavorites = run('favorites');
+  try {
+    const eligible = rows.filter(row => run('getItemCategories')(row.project,row.item).includes(settings.specialty));
+    assert.ok(eligible.length > 1);
+    const item = eligible.at(-1);
+    ctx.sortFixture = [item.project+':'+item.item.id];
+    run('favorites = sortFixture');
+    const expected = eligible.sort((a,b) =>
+      Number(b===item)-Number(a===item) || b.rank-a.rank ||
+      a.item.title.localeCompare(b.item.title,'vi',{sensitivity:'base'}) ||
+      a.project.localeCompare(b.project) || a.item.id.localeCompare(b.item.id));
+    assert.deepEqual(Array.from(run('filterGlobalResults')(rows,settings)),expected);
+  } finally {
+    ctx.sortFixture = oldFavorites;
+    run('favorites = sortFixture');
+    delete ctx.sortFixture;
+  }
+});
+
+test('Precache manifest matches all release files and HTML entry resources', () => {
+  const sw = fs.readFileSync('sw.js','utf8');
+  const assets = JSON.parse(sw.match(/const RELEASE_ASSETS = (\{[\s\S]*?\n\});/)[1]);
+  const sha = require('node:crypto').createHash;
+  const html = fs.readFileSync('index.html','utf8');
+  const names = [...html.matchAll(/<script src="([^"]+)"/g)].map(x=>'./'+x[1]);
+  for (const asset of [...names,'./','./index.html','./manifest.webmanifest','./icon-180.png']) {
+    assert.ok(Object.prototype.hasOwnProperty.call(assets,asset),asset);
+  }
+  for (const [asset,hash] of Object.entries(assets)) {
+    const bytes = fs.readFileSync(asset==='./'?'index.html':asset);
+    const canonical = asset.endsWith('.png') ? bytes : new TextDecoder().decode(bytes).replace(/\r\n/g,'\n');
+    assert.equal(sha('sha256').update(canonical).digest('hex'),hash,asset);
+  }
+});
+
+function workerFixture() {
+  const scope = 'https://example.test/handbook/';
+  const events = {};
+  const stores = new Map();
+  const network = {fail:'',different:'',calls:0};
+  const caches = {
+    has: async name => stores.has(name),
+    open: async name => {
+      if (!stores.has(name)) stores.set(name,new Map());
+      return {put:async (url,response) => stores.get(name).set(url,response.clone())};
+    },
+    delete: async name => stores.delete(name),
+    keys: async () => [...stores.keys()],
+    match: async (url,{cacheName}) => stores.get(cacheName)?.get(url)?.clone()
+  };
+  const test = vm.createContext({
+    URL, Response, Headers, TextDecoder, TextEncoder, crypto:require('node:crypto').webcrypto,
+    caches,
+    fetch:async url => {
+      network.calls++;
+      const file = url.slice(scope.length) || 'index.html';
+      if(file===network.fail)return new Response('',{status:404});
+      if(file===network.different)return new Response('other release');
+      return new Response(fs.readFileSync(file));
+    },
+    self:{registration:{scope},location:{origin:new URL(scope).origin},addEventListener:(name,fn)=>events[name]=fn}
+  });
+  vm.runInContext(fs.readFileSync('sw.js','utf8'),test);
+  const evaluate = code => vm.runInContext(code,test);
+  const event = (name,props={}) => {
+    let pending;
+    events[name]({...props,waitUntil:promise=>{pending=promise;},respondWith:promise=>{pending=promise;}});
+    return pending;
+  };
+  return {scope,stores,network,caches,evaluate,event};
+}
+
+const asyncChecks = [];
+function testAsync(name, fn) {
+  asyncChecks.push(Promise.resolve().then(fn).then(() => {
+    pass++;
+    console.log('PASS',name);
+  }, error => {
+    fail++;
+    console.error('FAIL',name,error.message);
+  }));
+}
+
+testAsync('PWA full install validates release, and failed or mixed installs leave the old cache usable', async () => {
+  const w = workerFixture();
+  const old = new Map([['old',new Response('old release')]]);
+  w.stores.set('lam-sang-v0-8-12f',old);
+  const name = w.evaluate('STORAGE_NAME');
+  for(const setting of ['fail','different']){
+    w.network[setting] = 'config.js';
+    await assert.rejects(w.event('install'));
+    w.network[setting] = '';
+    assert.equal(w.stores.has(name),false);
+    assert.equal(w.stores.get('lam-sang-v0-8-12f'),old);
+  }
+  await w.event('install');
+  const report = await w.evaluate('checkRelease()');
+  assert.equal(report.state,'ready');
+  assert.equal(report.version,'0.8.12g');
+  assert.equal(report.required.length,w.stores.get(name).size);
+  assert.ok(report.bytes > 0);
+});
+
+testAsync('PWA reports missing/invalid/storage error and repairs only verified resources', async () => {
+  const w=workerFixture();
+  await w.event('install');
+  const cache=w.stores.get(w.evaluate('STORAGE_NAME'));
+  const config=w.scope+'config.js';
+  cache.delete(config);
+  cache.set(w.scope+'icon-180.png',new Response('bogus'));
+  const status = await w.evaluate('checkRelease()');
+  assert.deepEqual(Array.from(status.issues,row=>[row.path,row.problem]),
+    [['./icon-180.png','invalid'],['./config.js','missing']]);
+  const calls=w.network.calls;
+  const response=await w.event('fetch',{request:{url:config,method:'GET',mode:'cors'}});
+  assert.equal(response.status,503);
+  assert.equal(w.network.calls,calls);
+  w.network.different='config.js';
+  assert.equal((await w.evaluate('repairRelease()')).repairFailed,true);
+  assert.equal(cache.has(config),false);
+  w.network.different='';
+  assert.equal((await w.evaluate('repairRelease()')).state,'ready');
+  w.caches.match=async()=>{throw Error('Denied');};
+  assert.equal((await w.evaluate('checkRelease()')).state,'error');
+  assert.equal((await w.event('fetch',{request:{url:config,method:'GET',mode:'cors'}})).status,503);
+});
+
+testAsync('PWA activates with scope-specific cleanup and never caches arbitrary requests', async () => {
+  const w=workerFixture();
+  const active=w.evaluate('STORAGE_NAME'), prefix=w.evaluate('CACHE_PREFIX');
+  await w.event('install');
+  for(const name of [prefix+'obsolete','lam-sang-v0-8-12f','lam-sang:other:older','another-app']){
+    w.stores.set(name,new Map());
+  }
+  await w.event('activate');
+  assert.ok(w.stores.has(active));
+  assert.equal(w.stores.has(prefix+'obsolete'),false);
+  for(const name of ['lam-sang-v0-8-12f','lam-sang:other:older','another-app'])assert.ok(w.stores.has(name));
+  assert.equal(w.event('fetch',{request:{url:w.scope+'other.json',method:'GET'}}),undefined);
+  assert.equal(w.event('fetch',{request:{url:w.scope+'config.js',method:'POST'}}),undefined);
+  assert.equal((await w.event('fetch',{request:{url:w.scope+'?test=fixture',method:'GET',mode:'navigate'}})).status,400);
+  assert.equal(await (await w.event('fetch',{request:{url:w.scope+'config.js',method:'GET'}})).text(),fs.readFileSync('config.js','utf8'));
 });
 
 // ==========================================
 // TỔNG KẾT
 // ==========================================
+Promise.all(asyncChecks).then(() => {
+  console.log('\n==========================');
 
-console.log('\n==========================');
+  console.log('CLINICAL TEST SUMMARY');
 
-console.log('CLINICAL TEST SUMMARY');
+  console.log('PASS:', pass);
 
-console.log('PASS:', pass);
+  console.log('FAIL:', fail);
 
-console.log('FAIL:', fail);
+  console.log('==========================');
 
-console.log('==========================');
-
-process.exitCode = fail ? 1 : 0;
+  process.exitCode = fail ? 1 : 0;
+});

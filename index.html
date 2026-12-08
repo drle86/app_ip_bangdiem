@@ -657,6 +657,7 @@
   color: #734b00;
 }
 
+#pwaStatus button { min-height: 44px; margin: 4px 0 0 8px; padding: 4px 8px; }
 #pwaStatus[hidden] {
   display: none;
 }
@@ -1849,7 +1850,7 @@ if(!query.trim()&&!hasFilters){
   return;
 }
 const matches=query.trim()
-  ?searchAllProjects(query,sources)
+  ?searchAllProjects(query,sources,appSearchIndex)
   :Object.entries(sources).flatMap(([project,items])=>
     items.map(item=>({project,item,rank:0}))
   );
@@ -1865,10 +1866,12 @@ const matches=query.trim()
     main.appendChild(empty);
     return;
   }
-  const projectOrder=[...new Set(results.map(r=>r.project))];
-  for(const project of projectOrder){
-    const group=results.filter(r=>r.project===project);
-    if(!group.length) continue;
+  const groups = new Map();
+  for (const row of results) {
+    if (!groups.has(row.project)) groups.set(row.project, []);
+    groups.get(row.project).push(row);
+  }
+  for (const [project, group] of groups) {
     const section=document.createElement('section');
     section.className='calc-group';
     const heading=document.createElement('h2');
@@ -2059,29 +2062,11 @@ const list = getCurrentList();
 
   // Lọc nội dung
 
+  const words = q.split(/\s+/).filter(Boolean);
   const filtered = list.filter(item => {
-
-    const categories =
-      getItemCategories(currentProject, item);
-
-    const categoryNames = categories.map(
-      c => SPECIALTIES[c]
-    ).join(' ');
-
-    // Tìm kiếm không dấu
-
-    const hay = normalizeSearch([
-  item.title,
-  item.subtitle,
-  item.keywords,
-  categoryNames,
-  item.calcGroupTitle || '',
-  currentProject==='tinhlieu' ? item.id : ''
-].join(' '));
-
-    const matchesSearch = q
-      .split(/\s+/)
-      .every(word => hay.includes(word));
+    const prepared = words.length ? prepareSearchItem(currentProject, item, appSearchIndex) : null;
+    const matchesSearch = !prepared || words.every(word => prepared.local.includes(word));
+    const categories = prepared?.categories || getItemCategories(currentProject, item);
 
     // Không chọn chuyên khoa = tất cả
 
@@ -2796,131 +2781,169 @@ document.getElementById('appVersion')
 renderList();
 
 
-  // Đăng ký Service Worker để chạy offline trên iPhone / Android / PC
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js', {
-  updateViaCache: 'none'
-}).catch((err) => {
-        console.log('SW register failed:', err);
-      });
-    });
-  }
 </script>
 
 <script>
-// ==========================================
-// PWA STATUS - v0.7.5.5c
-// ==========================================
-
 (() => {
-
-  const status =
-    document.getElementById('pwaStatus');
-
+  const status = document.getElementById('pwaStatus');
   if (!status) return;
+  const serviceWorker = navigator.serviceWorker;
+  const watched = new WeakSet();
+  let registration;
+  let report;
+  let request = 0;
+  let busy = false;
+  let unavailable = !serviceWorker || typeof MessageChannel !== 'function';
+  let actionMessage = '';
+  const text = document.createElement('span');
+  const verify = document.createElement('button');
+  verify.type = 'button';
+  verify.textContent = 'Kiểm tra cache';
+  const repair = document.createElement('button');
+  repair.type = 'button';
+  repair.textContent = 'Phục hồi cache';
+  status.replaceChildren(text, verify, repair);
 
-  let updateAvailable = false;
-  let cacheReady = false;
-
-  function renderStatus() {
-
-    const messages = [];
-
-    if (!navigator.onLine) {
-
-      messages.push(
-        cacheReady
-          ? 'Đang offline — sử dụng dữ liệu đã lưu.'
-          : 'Đang offline — chưa xác nhận bộ nhớ đệm.'
-      );
-
-    }
-
-    if (updateAvailable) {
-
-      messages.push(
-        'Có phiên bản mới. Hãy đóng toàn bộ cửa sổ ứng dụng rồi mở lại để cập nhật.'
-      );
-
-    }
-
-    status.textContent = messages.join(' | ');
-    status.hidden = messages.length === 0;
-
+  function validReport(data) {
+    if (!data || typeof data.version !== 'string' || typeof data.cache !== 'string' ||
+        data.scope !== registration?.scope || !['ready', 'incomplete', 'error'].includes(data.state) ||
+        !Array.isArray(data.required) || !data.required.includes('./') ||
+        !data.required.includes('./index.html') || !data.required.includes('./config.js') ||
+        new Set(data.required).size !== data.required.length || !Array.isArray(data.issues) ||
+        !data.issues.every(row => row && data.required.includes(row.path) &&
+          ['missing', 'invalid'].includes(row.problem))) return false;
+    return data.state === 'error'
+      ? data.issues.length === 0 && data.bytes === null
+      : (data.state === 'ready') === (data.issues.length === 0) &&
+        Number.isSafeInteger(data.bytes) && data.bytes >= 0;
   }
 
-  window.addEventListener('online', renderStatus);
-  window.addEventListener('offline', renderStatus);
-
-  renderStatus();
-
-  if (!('serviceWorker' in navigator)) return;
-
-  navigator.serviceWorker.ready.then(registration => {
-
-    cacheReady = Boolean(
-      navigator.serviceWorker.controller
-    );
-
-    function checkWaiting() {
-
-      updateAvailable = Boolean(
-        registration.waiting &&
-        navigator.serviceWorker.controller
-      );
-
-      renderStatus();
-
+  function renderStatus() {
+    const offline = navigator.onLine === false;
+    const state = unavailable ? 'unavailable' : report?.state || 'pending';
+    const messages = {
+      unavailable: 'Service Worker không khả dụng.',
+      pending: offline ? 'Đang ngoại tuyến. Chưa xác nhận cache.'
+        : 'Chưa xác nhận cache. Nếu vừa cài, hãy mở lại ứng dụng sau khi cài xong.',
+      ready: offline ? 'Đang ngoại tuyến với cache đầy đủ.' : 'Sẵn sàng ngoại tuyến.',
+      incomplete: 'Cache thiếu hoặc không hợp lệ.',
+      error: 'Không kiểm tra được cache.',
+      mismatch: 'Phiên bản trang và cache khác nhau. Hoàn tất công việc rồi đóng và mở lại ứng dụng.'
+    };
+    let message = messages[state];
+    if (state === 'ready') message += ' v' + report.version + ' · ' + report.required.length + ' tài nguyên.';
+    if (state === 'incomplete' && report.issues?.length) {
+      message += ' ' + report.issues.map(row => row.path).join(', ') + '.';
     }
-
-    function watchWorker(worker) {
-
-      if (!worker) return;
-
-      worker.addEventListener(
-        'statechange',
-        checkWaiting
-      );
-
-      checkWaiting();
-
+    if (registration?.waiting) {
+      message += ' Phiên bản mới đang chờ. Hoàn tất công việc, đóng tất cả cửa sổ ứng dụng rồi mở lại.';
     }
+    if (actionMessage) message += ' ' + actionMessage;
+    text.textContent = message;
+    status.dataset.cacheState = state;
+    verify.hidden = unavailable || !serviceWorker?.controller;
+    repair.hidden = state !== 'incomplete' || offline;
+    verify.disabled = repair.disabled = busy;
+    status.hidden = false;
+  }
 
-    registration.addEventListener(
-      'updatefound',
-      () => watchWorker(registration.installing)
-    );
-
-    watchWorker(registration.installing);
-
-    navigator.serviceWorker.addEventListener(
-      'controllerchange',
-      () => {
-
-        cacheReady = Boolean(
-          navigator.serviceWorker.controller
-        );
-
-        checkWaiting();
-
+  function workerRequest(worker, type, timeoutMs) {
+    return new Promise((resolve, reject) => {
+      const channel = new MessageChannel();
+      const finish = (fn, value) => {
+        clearTimeout(timeout);
+        channel.port1.close();
+        fn(value);
+      };
+      const timeout = setTimeout(() => finish(reject, Error('Timeout')), timeoutMs);
+      channel.port1.onmessage = event => finish(resolve, event.data);
+      try {
+        worker.postMessage({type, version: APP_VERSION}, [channel.port2]);
+      } catch (error) {
+        channel.port2.close();
+        finish(reject, error);
       }
-    );
+    });
+  }
 
-    checkWaiting();
-
-    if (navigator.onLine) {
-
-      registration.update().catch(error => {
-        console.warn('PWA update check:', error);
-      });
-
+  async function refresh(type = 'cache-status') {
+    const worker = serviceWorker?.controller;
+    if (unavailable || !worker || !registration) {
+      renderStatus();
+      return;
     }
+    const id = ++request;
+    busy = true;
+    actionMessage = '';
+    renderStatus();
+    try {
+      const data = await workerRequest(worker, type, type === 'cache-repair' ? 15000 : 6000);
+      if (id !== request || worker !== serviceWorker.controller) return;
+      if (!validReport(data)) throw Error('Invalid worker response');
+      const matches = data.version === APP_VERSION && data.cache === 'lam-sang-v' + APP_VERSION.replace(/\./g, '-');
+      report = matches ? data : {state: 'mismatch'};
+      if (type === 'cache-repair' && matches) {
+        actionMessage = data.state === 'ready' ? 'Đã phục hồi. Màn hình hiện tại vẫn được giữ.'
+          : 'Phục hồi chưa hoàn tất. Kiểm tra kết nối và thử lại.';
+      }
+    } catch {
+      if (id === request) report = {state: 'error'};
+    } finally {
+      if (id === request) {
+        busy = false;
+        renderStatus();
+      }
+    }
+  }
 
-  }).catch(error => {
-    console.warn('PWA status:', error);
+  function updateStatus() {
+    const installing = registration?.installing;
+    if (installing && !watched.has(installing)) {
+      watched.add(installing);
+      installing.addEventListener('statechange', () => {
+        if (installing.state === 'redundant' && !serviceWorker.controller) report = {state: 'error'};
+        renderStatus();
+      });
+    }
+    renderStatus();
+  }
+
+  verify.addEventListener('click', () => refresh());
+  repair.addEventListener('click', () => {
+    if (!busy && report?.state === 'incomplete' && navigator.onLine !== false) refresh('cache-repair');
   });
-
+  window.addEventListener('online', () => { if (!busy) refresh(); else renderStatus(); });
+  window.addEventListener('offline', () => { if (!busy) refresh(); else renderStatus(); });
+  window.addEventListener('pageshow', event => { if (event.persisted && !busy) refresh(); });
+  renderStatus();
+  if (unavailable) return;
+  serviceWorker.addEventListener('controllerchange', () => {
+    report = undefined;
+    refresh();
+  });
+  window.addEventListener('load', async () => {
+    try {
+      registration = await serviceWorker.register('./sw.js', {updateViaCache: 'none'});
+      registration.addEventListener('updatefound', updateStatus);
+      updateStatus();
+      refresh();
+      if (registration.active && navigator.onLine !== false) registration.update().catch(() => {});
+      if (typeof navigator.storage?.estimate === 'function') {
+        try {
+          const {usage, quota} = await navigator.storage.estimate();
+          if (Number.isFinite(usage) && Number.isFinite(quota)) {
+            status.title = 'Dung lượng toàn origin: ' + Math.round(usage / 1024) + ' KiB trên ' +
+              Math.round(quota / 1024) + ' KiB.';
+          }
+        } catch {
+          // Một số trình duyệt hoặc chế độ riêng tư chặn ước tính dung lượng.
+        }
+      }
+    } catch {
+      unavailable = true;
+      renderStatus();
+    }
+  }, {once: true});
 })();
 </script>
 
