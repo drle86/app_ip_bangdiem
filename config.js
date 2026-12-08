@@ -3,7 +3,7 @@
 // CẤU HÌNH CHUNG - SỔ TAY LÂM SÀNG v0.8.11e
 // ==========================================
 
-const APP_VERSION = '0.8.12h';
+const APP_VERSION = '0.8.12i';
 
 // ==========================================
 // DANH MỤC CHUYÊN KHOA
@@ -488,4 +488,12 @@ function enableResultCopy(button, text) {
   };
   button.disabled = false;
   button.onclick = copy;
+}
+
+function pwaStatusPresentation(state, offline, waiting, actionMessage) {
+  return {
+    banner: state !== 'ready' || waiting || Boolean(actionMessage),
+    badge: state === 'ready' && offline,
+    repair: state === 'incomplete' && !offline
+  };
 }

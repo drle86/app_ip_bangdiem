@@ -1,14 +1,14 @@
-const APP_VERSION = '0.8.12h';
-const CACHE_NAME = 'lam-sang-v0-8-12h';
-const RELEASE_ID = '67f836d9835efa1d5e6289f655b6d5a0431f67f75bb4b43fd91695a67143dc39';
+const APP_VERSION = '0.8.12i';
+const CACHE_NAME = 'lam-sang-v0-8-12i';
+const RELEASE_ID = '910169a9eb186d1b2edf394172d0998a668f2905b6131ee00f80e72489d491f9';
 const RELEASE_ASSETS = {
-  "./": "ae47f15d72258b8ab7bcdbb093b80fc30a005a4b251a1af2054ca56edf63fc58",
-  "./index.html": "ae47f15d72258b8ab7bcdbb093b80fc30a005a4b251a1af2054ca56edf63fc58",
+  "./": "2575d1f936cc78457f8ed815af918702fa2a27629ee6b624665549718ba3d702",
+  "./index.html": "2575d1f936cc78457f8ed815af918702fa2a27629ee6b624665549718ba3d702",
   "./manifest.webmanifest": "52f2a872ee1b664f31d836c98e9b1bda4d1ae80fa74b9bdebb19d8bd8918e13c",
   "./icon-180.png": "519627f9942e00f716b0c493539d416b54a7b2b8402db9328ec4147c232af76b",
   "./icon-192.png": "b7e1a39bd8443459dab918a52d69527333f826864a9928fa25ca54ffbeab861d",
   "./icon-512.png": "118e4ea64c69d155adde3ee1b04850916afea213df5300634dab7de780e1ec6c",
-  "./config.js": "22d8cd004943941a964d309440a258fc3d61e5b50c264ef6579d888743b7612d",
+  "./config.js": "acdc78eb52288401d527117f1709ce189cf0a3db833233a635dfbff4415685bf",
   "./score-engine.js": "8f6ab95bd0d14f3ccba8b8501cb09df2efe7caef0574c5cce04d3f31b7374455",
   "./data-bangdiem.js": "f0eb315dffac335dc08c7323736d8a1b983a58b625ab39c93329f0d64685d07c",
   "./diagnosis-engine.js": "0431cc3b6d9e9d0f58bb3fe20adc0ea9c2b7dc32952a04d49e15f1aae511a5c6",
