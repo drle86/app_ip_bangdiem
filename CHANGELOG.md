@@ -1,5 +1,31 @@
 # Nhật ký thay đổi
 
+## v0.8.12f · 08/12/2026
+
+**Mục tiêu.** Cải thiện thao tác trên iPhone và màn hình nhỏ, gồm nhập liệu, chạm, sao chép và sử dụng PWA.
+
+**Chức năng.** Dùng Safe Area bốn cạnh và chiều cao viewport động với fallback. Tăng vùng chạm của các nút chính, giữ chữ ô nhập ít nhất 16 px, dùng chế độ bàn phím theo kiểu dữ liệu và cho phép nhập dấu âm ở trường hỗ trợ. Giữ đầu vào khi đổi viewport. Bảng rộng cuộn riêng, tiêu đề và tài liệu tham khảo xuống dòng. Bổ sung sao chép thủ công và biểu tượng cài PWA.
+
+**File tạo.** `icon-180.png`, `icon-192.png`, `icon-512.png`.
+
+**File sửa.** `index.html`, `config.js`, `score-engine.js`, `diagnosis-engine.js`, `clinical-tests.js`, `manifest.webmanifest`, `sw.js`, `agents.md` và `CHANGELOG.md`.
+
+**Quyết định kỹ thuật.** Dùng VisualViewport để xử lý che khuất khi trường nhập có focus, bỏ qua thay đổi do phóng to. Nút Quay lại nội bộ giữ luồng nhiều cấp. Dùng vùng văn bản chỉ đọc khi không thể ghi clipboard và xóa vùng này khi đầu vào thay đổi. Giữ nguyên cơ chế kiểm tra giá trị, công thức, dữ liệu, khóa lưu trữ và `clinical:'unvalidated'`.
+
+| Bộ kiểm thử | PASS/FAIL bản nền | PASS/FAIL nghiệm thu |
+|---|---:|---:|
+| `node blood-gas-tests.js` | 31/0 | 31/0 |
+| `node calculation-tests.js` | 204/0 | 204/0 |
+| `node protocol-tests.js` | 182/0 | 182/0 |
+| `node clinical-tests.js` | 348/0 | 352/0 |
+| **Tổng** | **765/0** | **769/0** |
+
+**Lỗi đã khắc phục.** Bổ sung khoảng tránh mép bên khi xoay ngang, xử lý bố cục khi bàn phím che trường nhập và bỏ yêu cầu Clipboard API cho thao tác sao chép thủ công.
+
+**Giới hạn và việc còn lại.** Microsoft Edge 158 chạy ẩn đã đạt ở các khổ 320×568, 375×667, 390×844, 414×896, 430×932 và 844×390. Mô phỏng Safe Area, bàn phím và Clipboard API trên Windows. Chưa nghiệm thu Safari, cử chỉ vuốt Back, cài PWA từ màn hình chính, bàn phím và clipboard hệ thống trên iPhone thật.
+
+**Tiếp theo theo roadmap.** v0.8.12g, hiệu năng và PWA, khi có yêu cầu riêng.
+
 ## v0.8.12e · 08/12/2026
 
 **Mục tiêu.** Chuẩn hóa màn hình chi tiết và quay lại đúng màn hình đã mở nội dung.

@@ -157,7 +157,7 @@ function renderScoreV6(id) {
             id="score_${f.id}"
             class="search-input"
             type="text"
-            inputmode="decimal"
+            inputmode="${numericInputMode(f, f.min === undefined || f.min < 0)}"
             autocomplete="off"
             placeholder="Nhập số liệu"
             style="margin-top:10px;font-size:16px"
@@ -226,9 +226,7 @@ function updateScoreV6(item, fields) {
   const copy =
     document.getElementById('scoreV6Copy');
 
-  copy.disabled = true;
-  copy.onclick = null;
-  copy.textContent = 'Sao chép kết quả';
+  disableResultCopy(copy);
 
   box.className = 'result-box';
 

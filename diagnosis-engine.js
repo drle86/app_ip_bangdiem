@@ -293,7 +293,7 @@ function renderDxField(f) {
         id="dx_${dxEscape(f.id)}"
         class="search-input"
         type="text"
-        inputmode="decimal"
+        inputmode="${numericInputMode(f, f.min === undefined || f.min < 0)}"
         autocomplete="off"
         placeholder="Nhập số liệu"
         style="font-size:16px"
@@ -484,9 +484,7 @@ function updateDiagnosisV7(item, fields) {
   const copy =
     document.getElementById('dxCopy');
 
-  copy.disabled = true;
-  copy.onclick = null;
-  copy.textContent = 'Sao chép kết quả';
+  disableResultCopy(copy);
 
   box.className = 'result-box';
 

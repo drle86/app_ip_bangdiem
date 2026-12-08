@@ -9,6 +9,7 @@
     <title>Sổ Tay Lâm Sàng</title>
 
 <link rel="manifest" href="./manifest.webmanifest" />
+<link rel="apple-touch-icon" href="./icon-180.png" />
 <meta name="theme-color" content="#0f62fe" />
     <style>
     :root {
@@ -1207,7 +1208,48 @@ header[data-detail="true"] { position: static; }
   flex-shrink: 0;
 }
 
-</style>
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --tab-height: 62px;
+  --tab-space: calc(var(--tab-height) + var(--safe-bottom));
+  --keyboard-inset: 0px;
+}
+body { min-height: 100vh; min-height: 100dvh; padding-bottom: calc(var(--tab-space) + 12px); }
+header { padding: calc(12px + var(--safe-top)) max(16px, var(--safe-right)) 12px max(16px, var(--safe-left)); }
+main, #pwaStatus { padding-left: max(14px, var(--safe-left)); padding-right: max(14px, var(--safe-right)); }
+.bottom-nav {
+  min-height: var(--tab-space);
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+.nav-btn { min-width: 44px; min-height: 44px; justify-content: center; padding: 6px 2px; }
+html[data-keyboard="open"] .bottom-nav { visibility: hidden; }
+html[data-keyboard="open"] body { padding-bottom: calc(var(--keyboard-inset) + 12px); }
+html[data-keyboard="open"] header { position: static; }
+.search-input, .calc-field input, .list-density-select { font-size: 16px; min-height: 44px; }
+.back-btn, .favorite-btn, .filter-btn, .filter-clear, .filter-done,
+.library-shortcuts button, .btn-action, .pt-toolbar-btn, .pt-toc-item,
+.pt-back-toc, .pt-related-link, .pt-chapter-summary, .pt-toc-summary,
+.detail-toc button, .list-display-controls button, .list-group-toggle { min-width: 44px; min-height: 44px; }
+.action-row { flex-wrap: wrap; }
+.action-row button { flex: 1 1 120px; }
+.dx-segment span { min-height: 44px; }
+.pt-table-wrap { overscroll-behavior-inline: contain; }
+.pt-table { min-width: max-content; }
+.pt-table th, .pt-table td { min-width: 88px; max-width: 28ch; overflow-wrap: anywhere; }
+.ref-note, .pt-chapter-title, .pt-related-title, .res-detail, .manual-copy { overflow-wrap: anywhere; }
+header[data-detail="true"] ~ main :is(.pt-chapter, .pt-toc, #pt-references) { scroll-margin-top: calc(12px + var(--safe-top)); }
+.detail-safety { font-size: 14px; }
+.manual-copy { display: block; margin: 12px 0; font-size: 14px; }
+.manual-copy textarea { display: block; width: 100%; margin-top: 6px; }
+@media (orientation: landscape) and (max-height: 500px) {
+  :root { --tab-height: 50px; }
+  header { position: static; }
+  .nav-btn { flex-direction: row; gap: 5px; }
+}
+  </style>
 
 
 </head>
@@ -2548,7 +2590,7 @@ function renderCalcDetail(id) {
   </select>
 ` : `
   <input class="search-input" id="calc_${f.id}"
-    type="text" inputmode="decimal"
+    type="text" inputmode="${numericInputMode(f)}"
     autocomplete="off" placeholder="Nhập số liệu" />
 `}
 
@@ -2622,9 +2664,7 @@ function renderCalcDetail(id) {
 
 
 function renderBloodGasResult(item,rawValues,box,copy){
-  copy.disabled=true;
-  copy.onclick=null;
-  copy.textContent='Sao chép kết quả';
+  disableResultCopy(copy);
   box.style.whiteSpace='pre-wrap';
   const r=bgAnalyze(rawValues);
   if(r.status==='missing'||r.status==='invalid'){
@@ -2660,9 +2700,7 @@ function updateCalcResult(item) {
   const box = document.getElementById('calcResult');
   const copy = document.getElementById('calcCopy');
 
-  copy.disabled = true;
-  copy.onclick = null;
-  copy.textContent = 'Sao chép kết quả';
+  disableResultCopy(copy);
 
   box.className = 'result-box';
 
@@ -2991,5 +3029,31 @@ renderList();
 })();
 </script>
 
+<script>
+(() => {
+  const viewport = window.visualViewport;
+  if (!viewport) return;
+  const root = document.documentElement;
+  let frame = 0;
+  function adjust() {
+    frame = 0;
+    const active = document.activeElement;
+    const editing = active?.matches('input[type="text"], input[type="search"], textarea:not([readonly])');
+    const inset = keyboardInset(root.clientHeight, viewport.height, viewport.scale, editing);
+    root.dataset.keyboard = inset ? 'open' : '';
+    root.style.setProperty('--keyboard-inset', inset + 'px');
+    if (!inset) return;
+    const rect = active.getBoundingClientRect();
+    const bottom = viewport.offsetTop + viewport.height - 12;
+    if (rect.bottom > bottom) window.scrollBy(0, Math.ceil(rect.bottom - bottom));
+  }
+  function schedule() {
+    if (!frame) frame = window.requestAnimationFrame(adjust);
+  }
+  viewport.addEventListener('resize', schedule);
+  document.addEventListener('focusin', schedule);
+  document.addEventListener('focusout', schedule);
+})();
+</script>
 </body>
 </html>

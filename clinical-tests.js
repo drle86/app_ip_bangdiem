@@ -4631,6 +4631,7 @@ test('PEWS vital sign boundaries', () => {
   test('Score engine empty input safety', () => {
     const elements = {scoreV6Result:{}, scoreV6Copy:{}, score_x:{value:''}};
     const ui = vm.createContext({console, document:{getElementById:id=>elements[id]}});
+    vm.runInContext(fs.readFileSync('config.js','utf8'),ui);
     vm.runInContext(fs.readFileSync('score-engine.js','utf8'),ui);
     vm.runInContext(`updateScoreV6({}, [{id:'x',label:'Test'}])`,ui);
     assert.match(elements.scoreV6Result.innerHTML,/Chưa đủ thông số/);
@@ -5930,6 +5931,60 @@ test('Protocol detail defaults to open chapters and deduplicates related article
   assert.equal(chapters.length, item.chapters.length);
   assert.ok(chapters.every(([markup]) => /\sopen\s*>$/.test(markup)));
   assert.equal(run('ptGetRelatedArticles')('kawasaki', [item, item]).length, 1);
+});
+
+test('Mobile keyboard mode follows integer, decimal and signed input rules', () => {
+  const mode = run('numericInputMode');
+  assert.equal(mode({integer:true, min:0}), 'numeric');
+  assert.equal(mode({min:0.1}), 'decimal');
+  assert.equal(mode({allowNegative:true}), 'text');
+  assert.equal(mode({integer:true}, true), 'text');
+  assert.equal(mode({allowNegative:true,min:0}), 'decimal');
+  const calc = openLibraryTestApp(libraryTestStorage());
+  calc.evaluate("openItem('blood-gas-interpretation','tinhlieu')");
+  assert.match(calc.main.innerHTML, /id="calc_be"\s+type="text" inputmode="text"/);
+});
+
+test('Mobile keyboard inset requires an editing field and ignores zoom', () => {
+  const inset = run('keyboardInset');
+  assert.equal(inset(844, 545, 1, true), 299);
+  assert.equal(inset(844, 745, 1, true), 0);
+  assert.equal(inset(844, 545, 1.3, true), 0);
+  assert.equal(inset(844, 545, 1, false), 0);
+  assert.equal(inset(390, 390, 1, true), 0);
+});
+
+test('Mobile invalidation removes manual copy and disables stale result actions', () => {
+  const button = {id:'calcCopy',disabled:false,onclick() {}};
+  let removed = false;
+  ctx.document = {getElementById(id) {
+    assert.equal(id, 'calcCopy-manual-copy');
+    return {remove(){removed=true;}};
+  }};
+  try {
+    run('disableResultCopy')(button);
+    assert.equal(button.disabled, true);
+    assert.equal(button.onclick, null);
+    assert.equal(removed, true);
+  } finally {
+    delete ctx.document;
+  }
+});
+
+test('Mobile PWA touch and standalone icons exist at their declared sizes and are precached', () => {
+  const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
+  assert.equal(manifest.display,'standalone');
+  const html = fs.readFileSync('index.html','utf8');
+  const touch = html.match(/rel="apple-touch-icon" href="([^"]+)"/)[1];
+  const sw = fs.readFileSync('sw.js','utf8');
+  const icons = [...manifest.icons,{src:touch,sizes:'180x180'}];
+  assert.deepEqual(icons.map(icon=>icon.sizes),['192x192','512x512','180x180']);
+  for (const icon of icons) {
+    const png = fs.readFileSync(icon.src);
+    assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+    assert.equal(png.readUInt32BE(16)+'x'+png.readUInt32BE(20),icon.sizes);
+    assert.ok(sw.includes("'" + icon.src + "'"));
+  }
 });
 
 // ==========================================

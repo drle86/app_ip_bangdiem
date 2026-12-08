@@ -3,7 +3,7 @@
 // CẤU HÌNH CHUNG - SỔ TAY LÂM SÀNG v0.8.11e
 // ==========================================
 
-const APP_VERSION = '0.8.12e';
+const APP_VERSION = '0.8.12f';
 
 // ==========================================
 // DANH MỤC CHUYÊN KHOA
@@ -409,20 +409,59 @@ function saveListSettings() {
   }
 }
 
+function numericInputMode(field, allowsNegative = field.allowNegative === true) {
+  if (allowsNegative && !(field.min >= 0)) return 'text';
+  return field.integer ? 'numeric' : 'decimal';
+}
+
+function keyboardInset(layoutHeight, viewportHeight, scale, editing) {
+  const gap = layoutHeight - viewportHeight;
+  return editing && Math.abs(scale - 1) < 0.02 && gap >= 120 ? Math.round(gap) : 0;
+}
+
+function disableResultCopy(button) {
+  button.disabled = true;
+  button.onclick = null;
+  button.textContent = 'Sao chép kết quả';
+  document.getElementById(button.id + '-manual-copy')?.remove?.();
+}
+
+function showManualCopy(button, text) {
+  let panel = document.getElementById(button.id + '-manual-copy');
+  if (!panel) {
+    panel = document.createElement('label');
+    panel.id = button.id + '-manual-copy';
+    panel.className = 'manual-copy';
+    const instructions = document.createElement('span');
+    instructions.textContent = 'Chạm giữ vào văn bản, chọn tất cả rồi chọn Sao chép.';
+    const field = document.createElement('textarea');
+    field.readOnly = true;
+    field.rows = 5;
+    field.className = 'search-input';
+    panel.append(instructions, field);
+    (button.closest('.action-row') || button).insertAdjacentElement('afterend', panel);
+  }
+  const field = panel.querySelector('textarea');
+  field.value = text;
+  field.focus();
+  field.select();
+}
+
 function enableResultCopy(button, text) {
   const copy = async () => {
-    let message;
+    let copied = false;
     try {
-      if (typeof navigator.clipboard?.writeText !== 'function') {
-        message = 'Trình duyệt không hỗ trợ sao chép';
-      } else {
+      if (typeof navigator.clipboard?.writeText === 'function') {
         await navigator.clipboard.writeText(text);
-        message = 'Đã sao chép ✓';
+        copied = true;
       }
     } catch {
-      message = 'Không sao chép được';
+      // Trình duyệt từ chối truy cập clipboard. Cho người dùng tự chọn văn bản.
     }
-    if (button.onclick === copy) button.textContent = message;
+    if (button.onclick !== copy || button.isConnected === false) return;
+    button.textContent = copied ? 'Đã sao chép ✓' : 'Sao chép thủ công';
+    if (copied) document.getElementById(button.id + '-manual-copy')?.remove?.();
+    else showManualCopy(button, text);
   };
   button.disabled = false;
   button.onclick = copy;

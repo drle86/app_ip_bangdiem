@@ -1,15 +1,18 @@
 
 // ==========================================
-// SERVICE WORKER - v0.8.12e
+// SERVICE WORKER - v0.8.12f
 // ==========================================
 
-const CACHE_NAME = 'lam-sang-v0-8-12e';
+const CACHE_NAME = 'lam-sang-v0-8-12f';
 
 const ASSETS = [
 
   './',
   './index.html',
   './manifest.webmanifest',
+  './icon-180.png',
+  './icon-192.png',
+  './icon-512.png',
   './config.js',
 
   './score-engine.js',
