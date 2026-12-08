@@ -27,6 +27,14 @@
 10. Không tự triển khai lên môi trường công khai.
 11. Chỉ chuyển sang phiên bản tiếp theo khi có yêu cầu riêng và theo roadmap.
 12. Không đọc hoặc ghi dữ liệu bệnh nhân.
+## Quy trình Git
+- `master` là nhánh ổn định, chỉ chứa phiên bản đã nghiệm thu.
+- Phát triển mỗi phiên bản trên một nhánh feature riêng từ `master`, ví dụ `feature/v0.8.12d`.
+- Chạy `git status --short --branch` trước khi sửa. Xem diff hiện có và bảo toàn mọi thay đổi của người dùng.
+- Chạy đầy đủ bốn bộ kiểm thử ở mục Lệnh kiểm thử trước và sau khi nâng cấp. Ghi kết quả thực tế vào `CHANGELOG.md`.
+- Trước khi commit, kiểm tra `git status`, `git diff` và `git diff --cached` để xác nhận đúng phạm vi.
+- Không tự merge vào `master`. Chỉ push lên GitHub khi người dùng cho phép. Không force push.
+- Không xóa hoặc viết lại lịch sử commit, không xóa tag và không tự công khai repository.
 ## An toàn lâm sàng
 - Không biến công thức tính toán thành chỉ định điều trị.
 - Kiểm chứng công thức và đơn vị bằng nguồn chuyên môn.
@@ -37,7 +45,7 @@
 ## Quy trình mỗi phiên bản
 1. Đọc AGENTS.md và mã nguồn liên quan.
 2. Xác định phiên bản hiện tại.
-3. Kiểm tra trạng thái Git hoặc bản sao lưu nếu có.
+3. Kiểm tra git status và bảo toàn thay đổi hiện có. Dùng nhánh feature riêng khi phát triển phiên bản.
 4. Chạy bộ kiểm thử trước khi sửa.
 5. Xác định phạm vi thay đổi.
 6. Sửa mã nguồn trực tiếp.
@@ -79,6 +87,8 @@ node clinical-tests.js
 - Không lưu dữ liệu bệnh nhân hoặc thông số tính toán.
 - Giữ nguyên công thức và nội dung chuyên môn.
 ## Phạm vi đã triển khai trong v0.8.12d
+- Kiểm toán và nghiệm thu phần mềm v0.8.12d đạt 758 PASS, 0 FAIL. Chưa nghiệm thu Safari trên iPhone thật. Giữ clinical:'unvalidated'.
+- Commit 07e8903 có thông điệp bản nền v0.8.12c và tag v0.8.12c trỏ tới commit này, trong khi mã tại commit đã có chức năng v0.8.12d. Giữ nguyên commit và tag lịch sử.
 - Phân nhóm bốn tab, hiển thị số mục và trạng thái đang phát triển.
 - Lưu trạng thái mở nhóm theo tab và chế độ danh sách thường hoặc gọn.
 - Tự mở nhóm khi tìm hoặc lọc, giữ nguyên trạng thái đã lưu.

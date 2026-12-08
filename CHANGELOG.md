@@ -18,6 +18,10 @@
 | `node clinical-tests.js` | 335/0 | 341/0 |
 | **Tổng** | **752/0** | **758/0** |
 
+**Đối chiếu lịch sử Git.** Commit 07e8903 có thông điệp bản nền v0.8.12c và tag v0.8.12c trỏ tới commit này, trong khi mã tại commit đã có chức năng v0.8.12d. Giữ nguyên commit và tag lịch sử.
+
+**Kiểm toán chốt phiên bản.** Chạy lại bốn bộ kiểm thử và xác nhận 758 PASS, 0 FAIL. Chưa nghiệm thu Safari trên iPhone thật. Giữ clinical:'unvalidated'.
+
 **Lỗi và giới hạn.** Không có lỗi kiểm thử từ bản nền. Khi trình duyệt chặn lưu trữ, tùy chọn chỉ có hiệu lực trong phiên. Cần nghiệm thu bố cục, thao tác cảm ứng và PWA ngoại tuyến trên Safari và iPhone thật.
 
 **Tiếp theo theo roadmap.** v0.8.12e, giao diện chi tiết và điều hướng. Chỉ triển khai khi có yêu cầu riêng.
