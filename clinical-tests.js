@@ -6296,6 +6296,72 @@ testAsync('H08 quota failure preserves old cache and supports retry for install 
   assert.equal((await w.evaluate('repairRelease()')).state,'ready');
 });
 
+test('PWA ready hides the banner, uses an offline badge, and keeps alerts and repair', () => {
+  const presentation = run('pwaStatusPresentation');
+  const check = (...args) => JSON.parse(JSON.stringify(presentation(...args)));
+  assert.deepEqual(check('ready',false,false,''),{banner:false,badge:false,repair:false});
+  assert.deepEqual(check('ready',true,false,''),{banner:false,badge:true,repair:false});
+  assert.deepEqual(check('ready',true,true,''),{banner:true,badge:true,repair:false});
+  assert.deepEqual(check('ready',false,false,'Đã phục hồi'),{banner:true,badge:false,repair:false});
+  assert.deepEqual(check('incomplete',false,false,''),{banner:true,badge:false,repair:true});
+  assert.deepEqual(check('incomplete',true,false,''),{banner:true,badge:false,repair:false});
+  for (const state of ['pending','error','mismatch','unavailable']) {
+    assert.deepEqual(check(state,false,false,''),{banner:true,badge:false,repair:false});
+  }
+});
+
+test('Global filters start collapsed, show only active filter count, and reset without removing query', () => {
+  const app = openLibraryTestApp(libraryTestStorage());
+  const run = app.evaluate;
+  const input = app.get('searchInput');
+  input.blur = () => {};
+  app.get('globalSearchMode').checked = true;
+  input.value = 'kawasaki';
+  run('setGlobalSearchScope()');
+  const toggle = app.get('globalFilterToggle');
+  const panel = app.get('globalSearchFilters');
+  assert.equal(toggle.hidden,false);
+  assert.equal(panel.hidden,true);
+  assert.equal(toggle.attributes['aria-expanded'],'false');
+  run('toggleGlobalFilters()');
+  assert.equal(panel.hidden,false);
+  app.get('globalProject').value = 'chandoan';
+  app.get('globalSpecialty').value = 'cardiology';
+  app.get('globalFavoriteOnly').checked = true;
+  app.get('globalSort').value = 'title';
+  run('renderList()');
+  assert.match(toggle.textContent, /\(3\)$/);
+  run('resetGlobalFilters()');
+  assert.equal(toggle.textContent,'Bộ lọc');
+  assert.equal(input.value,'kawasaki');
+  assert.equal(app.get('globalSort').value,'relevance');
+  app.get('globalSearchMode').checked = false;
+  run('setGlobalSearchScope()');
+  assert.equal(toggle.hidden,true);
+  assert.equal(panel.hidden,true);
+  assert.equal(app.get('appHeader').attributes['data-global-search'],'false');
+});
+
+test('Back restores both collapsed and expanded global filters as well as query and selection', () => {
+  const app = openLibraryTestApp(libraryTestStorage());
+  const run = app.evaluate;
+  app.get('searchInput').blur = () => {};
+  app.get('globalSearchMode').checked = true;
+  app.get('searchInput').value = 'kawasaki';
+  app.get('globalProject').value = 'chandoan';
+  app.get('globalSort').value = 'favorite';
+  run('setGlobalSearchScope()');
+  for (const open of [false,true]) {
+    if (open) run('toggleGlobalFilters()');
+    run("openGlobalSearchResult('chandoan','kawasaki'); goBack()");
+    assert.equal(app.get('globalSearchFilters').hidden,!open);
+    assert.equal(app.get('searchInput').value,'kawasaki');
+    assert.equal(app.get('globalProject').value,'chandoan');
+    assert.equal(app.get('globalSort').value,'favorite');
+    assert.match(app.get('globalFilterToggle').textContent,/\(1\)$/);
+  }
+});
+
 // ==========================================
 // TỔNG KẾT
 // ==========================================

@@ -1,5 +1,25 @@
 # Nhật ký thay đổi
 
+## v0.8.12i · 08/12/2026
+
+**Mục tiêu.** Giảm phần giao diện chiếm chỗ sau nghiệm thu bản h trên iPhone.
+
+**Thay đổi.** Ẩn banner khi cache đầy đủ, dùng chỉ báo nhỏ khi ngoại tuyến và chuyển Kiểm tra cache vào menu ba chấm. Giữ thông báo phiên bản chờ, lỗi và phục hồi cache. Tìm toàn thư viện mặc định thu gọn bộ lọc, hiển thị số bộ lọc, có nút xóa từ khóa và ưu tiên kết quả khi bàn phím mở. Nhấn Search đóng bàn phím và giữ kết quả. Quay lại từ chi tiết khôi phục từ khóa, bộ lọc, sắp xếp, vị trí cuộn và trạng thái thu gọn.
+
+**File sửa.** `index.html`, `config.js`, `sw.js`, `clinical-tests.js`, `agents.md` và `CHANGELOG.md`.
+
+**Quyết định kỹ thuật.** Giữ thuật toán tìm kiếm và dữ liệu chuyên môn. Thanh công cụ phụ được ẩn trong chế độ tìm toàn thư viện. Giữ cơ chế xác minh SHA-256, cài đặt, kích hoạt và phục hồi Service Worker. Đồng bộ phiên bản và tạo lại manifest precache. Giữ `clinical:'unvalidated'`.
+
+| Bộ kiểm thử | Bản h PASS/FAIL | Bản i PASS/FAIL |
+|---|---:|---:|
+| `node blood-gas-tests.js` | 31/0 | 31/0 |
+| `node calculation-tests.js` | 204/0 | 204/0 |
+| `node protocol-tests.js` | 182/0 | 182/0 |
+| `node clinical-tests.js` | 365/0 | 368/0 |
+| **Tổng** | **782/0** | **785/0** |
+
+**Giới hạn.** Chưa nghiệm thu bản i bằng bàn phím Safari trên iPhone thật. Chỉ cập nhật môi trường chạy thử sau khi CI của nhánh này đạt. Giữ URL GitHub Pages hiện tại.
+
 ## v0.8.12h · 08/12/2026
 
 **Mục tiêu.** Kiểm thử hồi quy phần mềm v0.8.12, xử lý lỗi cache đã xác minh và chuẩn bị tài liệu nghiệm thu.

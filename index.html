@@ -1250,7 +1250,36 @@ header[data-detail="true"] ~ main :is(.pt-chapter, .pt-toc, #pt-references) { sc
   header { position: static; }
   .nav-btn { flex-direction: row; gap: 5px; }
 }
-  </style>
+  [hidden] { display: none !important; }
+.version-line { margin-top: 3px; font-size: 11px; line-height: 1.4; color: var(--muted); }
+.offline-badge { margin-inline-start: 5px; color: var(--ok-text); font-weight: 700; }
+.pwa-menu { position: relative; flex-shrink: 0; }
+.pwa-menu summary, .compact-control {
+  min-width: 44px; min-height: 44px; padding: 6px 9px;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--card); color: var(--text); cursor: pointer;
+}
+.pwa-menu summary { display: grid; place-items: center; font-size: 20px; list-style: none; }
+.pwa-menu summary::-webkit-details-marker { display: none; }
+.pwa-menu-panel {
+  position: absolute; inset-inline-end: 0; top: calc(100% + 4px); z-index: 1;
+  width: min(250px, calc(100vw - 32px)); padding: 8px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+}
+.pwa-menu-panel button { width: 100%; }
+.pwa-menu-message { margin: 6px 0 0; font-size: 12px; overflow-wrap: anywhere; }
+.search-scope-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
+.global-search-toggle { min-height: 44px; }
+#searchInput::-webkit-search-cancel-button { display: none; }
+#appHeader[data-global-search="true"] { position: static; }
+#appHeader[data-global-search="true"] .library-shortcuts,
+#appHeader[data-global-search="true"] #listDensityControls { display: none; }
+html[data-keyboard="open"] #appHeader[data-global-search="true"] {
+  padding-top: max(6px, var(--safe-top));
+  padding-bottom: 4px;
+}
+html[data-keyboard="open"] #appHeader[data-global-search="true"] .header-row { display: none; }
+</style>
 
 
 </head>
@@ -1266,17 +1295,18 @@ header[data-detail="true"] ~ main :is(.pt-chapter, .pt-toc, #pt-references) { sc
     Bảng điểm lâm sàng
   </h1>
 
-  <div id="appVersion"
-       style="
-         font-size:11px;
-         color:var(--muted);
-         margin-top:3px;
-         line-height:1.4;
-       ">
+  <div class="version-line">
+    <span id="appVersion"></span>
+    <span id="pwaOffline" class="offline-badge" role="status" hidden>Ngoại tuyến</span>
   </div>
-
 </div>
-    <div style="width: 60px;"></div>
+    <details id="pwaMenu" class="pwa-menu" hidden>
+      <summary aria-label="Tùy chọn ứng dụng" title="Tùy chọn ứng dụng">⋯</summary>
+      <div class="pwa-menu-panel">
+        <button type="button" id="pwaVerify" class="compact-control">Kiểm tra cache</button>
+        <p id="pwaMenuMessage" class="pwa-menu-message" role="status"></p>
+      </div>
+    </details>
   </div>
   
 <div id="searchWrap" class="search-wrap">
@@ -1294,6 +1324,7 @@ header[data-detail="true"] ~ main :is(.pt-chapter, .pt-toc, #pt-references) { sc
   spellcheck="false"
   enterkeyhint="search"
 />
+    <button type="button" id="clearSearch" class="compact-control" aria-label="Xóa từ khóa" hidden>×</button>
 
     <button
       type="button"
@@ -1308,12 +1339,14 @@ header[data-detail="true"] ~ main :is(.pt-chapter, .pt-toc, #pt-references) { sc
     </button>
 
   </div>
-<label class="global-search-toggle">
-  <input type="checkbox"
-    id="globalSearchMode"
-    onchange="setGlobalSearchScope()">
-  <span>Tìm trong tất cả 4 tab</span>
-</label>
+<div class="search-scope-row">
+  <label class="global-search-toggle">
+    <input type="checkbox" id="globalSearchMode" onchange="setGlobalSearchScope()">
+    <span>Tìm trong tất cả 4 tab</span>
+  </label>
+  <button type="button" id="globalFilterToggle" class="compact-control"
+    aria-expanded="false" aria-controls="globalSearchFilters" onclick="toggleGlobalFilters()" hidden>Bộ lọc</button>
+</div>
 
 <div class="library-shortcuts" aria-label="Truy cập nhanh">
   <button type="button" id="libraryFavorites" aria-pressed="false"
@@ -1322,7 +1355,7 @@ header[data-detail="true"] ~ main :is(.pt-chapter, .pt-toc, #pt-references) { sc
     onclick="toggleLibraryView('recent')">Xem gần đây</button>
 </div>
 
-<div class="list-display-controls">
+<div id="listDensityControls" class="list-display-controls">
   <label>Hiển thị
     <select id="listDensity" class="list-density-select" onchange="setListDensity(this.value)">
       <option value="regular">Danh sách thường</option>
@@ -1748,6 +1781,7 @@ function switchProject(proj) {
   getClosedGroups('');
   libraryView = '';
   document.getElementById('globalSearchMode').checked=false;
+  globalFiltersOpen = false;
   currentProject = proj;
   currentItemId = null;
 
@@ -1808,15 +1842,35 @@ function resetGlobalFilters(){
   document.getElementById('globalFavoriteOnly').checked=false;
   renderList();
 }
-function syncGlobalFilters(){
-  const active=document.getElementById('globalSearchMode').checked;
-  document.getElementById('globalSearchFilters').hidden=!active;
-  if(active) initGlobalFilters();
+let globalFiltersOpen = false;
+
+function toggleGlobalFilters() {
+  if (!document.getElementById('globalSearchMode').checked || libraryView) return;
+  globalFiltersOpen = !globalFiltersOpen;
+  if (globalFiltersOpen) document.getElementById('searchInput').blur();
+  syncGlobalFilters();
+}
+
+function syncGlobalFilters() {
+  const active = document.getElementById('globalSearchMode').checked && !libraryView;
+  const expanded = active && globalFiltersOpen;
+  const toggle = document.getElementById('globalFilterToggle');
+  toggle.hidden = !active;
+  toggle.setAttribute('aria-expanded', String(Boolean(expanded)));
+  document.getElementById('appHeader').setAttribute('data-global-search', String(Boolean(active)));
+  document.getElementById('globalSearchFilters').hidden = !expanded;
+  if (active) {
+    initGlobalFilters();
+    const {project, specialty, favoriteOnly} = getGlobalFilterOptions();
+    const count = Number(Boolean(project)) + Number(Boolean(specialty)) + Number(Boolean(favoriteOnly));
+    toggle.textContent = count ? 'Bộ lọc (' + count + ')' : 'Bộ lọc';
+  }
 }
 
 
 // v0.8.12a - Global search UI
 function setGlobalSearchScope(){
+  globalFiltersOpen = false;
   getClosedGroups('');
   libraryView = '';
   closeFilterPanel();
@@ -2036,6 +2090,8 @@ function renderList() {
     document.getElementById('searchInput').value
   );
 
+  document.getElementById('clearSearch').hidden = !document.getElementById('searchInput').value;
+  syncGlobalFilters();
   document.getElementById('libraryFavorites').setAttribute('aria-pressed', String(libraryView === 'favorites'));
   document.getElementById('libraryRecent').setAttribute('aria-pressed', String(libraryView === 'recent'));
   if (libraryView) {
@@ -2046,7 +2102,6 @@ function renderList() {
     renderLibraryView(main);
     return;
   }
-  syncGlobalFilters();
 const globalMode=document.getElementById('globalSearchMode').checked;
 document.getElementById('filterBtn').style.display=globalMode?'none':'';
 document.getElementById('searchInput').placeholder=globalMode
@@ -2356,7 +2411,7 @@ function captureNavigation(source) {
     project: currentProject, id: null, source, scroll, libraryView,
     query: document.getElementById('searchInput').value,
     global: document.getElementById('globalSearchMode').checked,
-    globalFilters: getGlobalFilterOptions(),
+    globalFilters: getGlobalFilterOptions(), globalFiltersOpen,
     categories: [...selectedCategories], favoriteOnly,
     filterKey: filteredGroupKey, closed: [...getClosedGroups(filteredGroupKey)],
     filterOpen: document.getElementById('filterPanel').classList.contains('open')
@@ -2371,6 +2426,7 @@ function restoreListState(frame) {
   favoriteOnly = frame.favoriteOnly;
   document.getElementById('searchInput').value = frame.query;
   document.getElementById('globalSearchMode').checked = frame.global;
+  globalFiltersOpen = frame.globalFiltersOpen;
   initGlobalFilters();
   document.getElementById('globalProject').value = frame.globalFilters.project;
   document.getElementById('globalSpecialty').value = frame.globalFilters.specialty;
@@ -2482,6 +2538,7 @@ function showDetail(project, item, frame) {
   document.getElementById('backBtn').style.display = 'flex';
   document.getElementById('searchWrap').style.display = 'none';
   document.getElementById('appHeader').setAttribute('data-detail', 'true');
+  document.getElementById('appHeader').setAttribute('data-global-search', 'false');
   document.getElementById('appMain').setAttribute('data-density', 'regular');
   renderDetailContents(item);
   if (frame) restoreDetailState(frame);
@@ -2796,13 +2853,15 @@ renderList();
   let unavailable = !serviceWorker || typeof MessageChannel !== 'function';
   let actionMessage = '';
   const text = document.createElement('span');
-  const verify = document.createElement('button');
-  verify.type = 'button';
-  verify.textContent = 'Kiểm tra cache';
+  const verify = document.getElementById('pwaVerify');
+  const menu = document.getElementById('pwaMenu');
+  const menuMessage = document.getElementById('pwaMenuMessage');
+  const badge = document.getElementById('pwaOffline');
+  let feedbackTimer;
   const repair = document.createElement('button');
   repair.type = 'button';
   repair.textContent = 'Phục hồi cache';
-  status.replaceChildren(text, verify, repair);
+  status.replaceChildren(text, repair);
 
   function validReport(data) {
     if (!data || typeof data.version !== 'string' || typeof data.cache !== 'string' ||
@@ -2835,16 +2894,19 @@ renderList();
     if (state === 'incomplete' && report.issues?.length) {
       message += ' ' + report.issues.map(row => row.path).join(', ') + '.';
     }
-    if (registration?.waiting) {
+    const waiting = Boolean(registration?.waiting);
+    if (waiting) {
       message += ' Phiên bản mới đang chờ. Hoàn tất công việc, đóng tất cả cửa sổ ứng dụng rồi mở lại.';
     }
-    if (actionMessage) message += ' ' + actionMessage;
-    text.textContent = message;
+    const visibility = pwaStatusPresentation(state, offline, waiting, actionMessage);
+    text.textContent = actionMessage ? message + ' ' + actionMessage : message;
+    menuMessage.textContent = busy ? 'Đang kiểm tra cache…' : message;
     status.dataset.cacheState = state;
-    verify.hidden = unavailable || !serviceWorker?.controller;
-    repair.hidden = state !== 'incomplete' || offline;
+    menu.hidden = unavailable || !serviceWorker?.controller;
+    badge.hidden = !visibility.badge;
+    repair.hidden = !visibility.repair;
     verify.disabled = repair.disabled = busy;
-    status.hidden = false;
+    status.hidden = !visibility.banner;
   }
 
   function workerRequest(worker, type, timeoutMs) {
@@ -2873,6 +2935,7 @@ renderList();
       return;
     }
     const id = ++request;
+    clearTimeout(feedbackTimer);
     busy = true;
     actionMessage = '';
     renderStatus();
@@ -2885,6 +2948,7 @@ renderList();
       if (type === 'cache-repair' && matches) {
         if (data.state === 'ready') {
           actionMessage = 'Đã phục hồi. Màn hình hiện tại vẫn được giữ.';
+          feedbackTimer = setTimeout(() => { actionMessage = ''; renderStatus(); }, 5000);
         } else if (data.repairReason === 'release-mismatch') {
           actionMessage = 'Máy chủ không còn cung cấp đúng bộ tài nguyên cho bản này. Hoàn tất công việc, đóng tất cả cửa sổ ứng dụng rồi mở lại khi có mạng để cập nhật.';
         } else if (data.repairReason === 'storage' || data.state === 'error') {
@@ -2966,11 +3030,13 @@ renderList();
 
   if (!input) return;
 
+  const clear = document.getElementById('clearSearch');
+  let composing = false;
   let lastValue = input.value;
   let frame = null;
   let watcher = null;
 
-  function updateSearch() {
+  function updateSearch(force = false) {
 
     if (frame !== null) {
       cancelAnimationFrame(frame);
@@ -2982,7 +3048,7 @@ renderList();
 
       const value = input.value;
 
-      if (currentItemId !== null || value === lastValue) return;
+      if (currentItemId !== null || (force !== true && value === lastValue)) return;
 
       lastValue = value;
       libraryView = '';
@@ -2997,7 +3063,17 @@ renderList();
   input.addEventListener('input', updateSearch);
 
   // Bàn phím và nút xóa của Safari
-  input.addEventListener('search', updateSearch);
+  input.addEventListener('search', () => {
+    updateSearch();
+    if (input.value && !composing) input.blur();
+  });
+  clear.addEventListener('pointerdown', event => {
+    if (document.activeElement === input) event.preventDefault();
+  });
+  clear.addEventListener('click', () => {
+    input.value = '';
+    updateSearch(true);
+  });
   input.addEventListener('change', updateSearch);
   input.addEventListener('keyup', updateSearch);
 
@@ -3007,15 +3083,20 @@ renderList();
     updateSearch
   );
 
-  input.addEventListener(
-    'compositionend',
-    updateSearch
-  );
+  input.addEventListener('compositionstart', () => { composing = true; });
+  input.addEventListener('compositionend', () => {
+    composing = false;
+    updateSearch();
+  });
 
   // Dự phòng khi bàn phím không phát sự kiện
   input.addEventListener('focus', () => {
 
     lastValue = input.value;
+    if (globalFiltersOpen) {
+      globalFiltersOpen = false;
+      syncGlobalFilters();
+    }
 
     if (watcher !== null) {
       clearInterval(watcher);
@@ -3047,10 +3128,11 @@ renderList();
   input.addEventListener('keydown', event => {
 
     if (event.key === 'Enter' &&
-        !event.isComposing) {
+        !event.isComposing && !composing && event.keyCode !== 229) {
 
       event.preventDefault();
-      updateSearch();
+      updateSearch(true);
+      input.blur();
 
     }
 
