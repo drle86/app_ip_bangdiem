@@ -3,7 +3,7 @@
 ## Thông tin dự án
 - Ứng dụng PWA hỗ trợ tra cứu lâm sàng nhi khoa.
 - Thư mục: D:\du_an\app_ip_bangdiem
-- Phiên bản hiện tại: v0.8.12g.
+- Phiên bản hiện tại: v0.8.12h.
 - Kiểm tra config.js và sw.js để xác nhận phiên bản thực tế.
 - Công nghệ: HTML, CSS, JavaScript thuần, Service Worker, Node.js.
 - Tối ưu sử dụng trên iPhone và hoạt động ngoại tuyến.
@@ -104,4 +104,8 @@ node clinical-tests.js
 - Dùng chỉ mục tìm kiếm trong bộ nhớ, giữ nguyên xếp hạng và dữ liệu chuyên môn.
 - Xác minh tài nguyên theo bản phát hành và scope, phục hồi cache theo thao tác chủ động.
 - Nghiệm thu phần mềm 775 PASS, 0 FAIL. Giữ clinical:'unvalidated'. Chưa nghiệm thu trên Safari hoặc iPhone thật.
-- Dừng ở v0.8.12g. Nhiệm vụ tiếp theo là v0.8.12h, kiểm thử hồi quy và đóng phiên bản, khi có yêu cầu riêng.
+## Phạm vi đã triển khai trong v0.8.12h
+- Kiểm toán thư viện, giao diện và vòng đời Service Worker. Nghiệm thu phần mềm 782 PASS, 0 FAIL.
+- Chạy CI chỉ đọc và dùng RELEASE-CHECKLIST.md, IPHONE-TEST-CHECKLIST.md để nghiệm thu phát hành.
+- Giữ clinical:'unvalidated'. Chưa nghiệm thu Safari/PWA trên iPhone thật.
+- Dừng ở v0.8.12h, chờ kiểm toán và quyết định đóng dòng v0.8.12. Không tự bắt đầu v0.8.13.

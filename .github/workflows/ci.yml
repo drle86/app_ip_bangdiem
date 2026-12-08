@@ -1,0 +1,53 @@
+name: Regression checks
+
+on:
+  push:
+    branches:
+      - master
+      - 'feature/**'
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check JavaScript syntax
+        run: |
+          git ls-files -z -- '*.js' | xargs -0 -r -n 1 node --check
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html = fs.readFileSync('index.html', 'utf8');
+          for (const [, script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+            new vm.Script(script);
+          }
+          NODE
+      - name: Verify precache manifest
+        run: node update-precache.js --check
+      - name: Run regression suites
+        run: |
+          log="$(mktemp)"
+          trap 'rm -f "$log"' EXIT
+          for suite in blood-gas-tests.js calculation-tests.js protocol-tests.js clinical-tests.js; do
+            status=0
+            node "$suite" >"$log" 2>&1 || status=$?
+            cat "$log"
+            if [ "$status" -ne 0 ] || ! awk '
+              /^FAIL/ { if ($0 ~ /^FAIL:[[:space:]]*0[[:space:]]*$/) summary++; else failed=1 }
+              END { exit (failed || summary != 1) }
+            ' "$log"; then
+              exit 1
+            fi
+          done

@@ -2883,8 +2883,15 @@ renderList();
       const matches = data.version === APP_VERSION && data.cache === 'lam-sang-v' + APP_VERSION.replace(/\./g, '-');
       report = matches ? data : {state: 'mismatch'};
       if (type === 'cache-repair' && matches) {
-        actionMessage = data.state === 'ready' ? 'Đã phục hồi. Màn hình hiện tại vẫn được giữ.'
-          : 'Phục hồi chưa hoàn tất. Kiểm tra kết nối và thử lại.';
+        if (data.state === 'ready') {
+          actionMessage = 'Đã phục hồi. Màn hình hiện tại vẫn được giữ.';
+        } else if (data.repairReason === 'release-mismatch') {
+          actionMessage = 'Máy chủ không còn cung cấp đúng bộ tài nguyên cho bản này. Hoàn tất công việc, đóng tất cả cửa sổ ứng dụng rồi mở lại khi có mạng để cập nhật.';
+        } else if (data.repairReason === 'storage' || data.state === 'error') {
+          actionMessage = 'Không ghi hoặc đọc được bộ đệm. Kiểm tra dung lượng và quyền lưu trữ rồi thử lại.';
+        } else {
+          actionMessage = 'Phục hồi chưa hoàn tất. Kiểm tra kết nối và thử lại.';
+        }
       }
     } catch {
       if (id === request) report = {state: 'error'};

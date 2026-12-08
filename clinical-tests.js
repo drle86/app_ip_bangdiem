@@ -6059,7 +6059,7 @@ function workerFixture() {
   const scope = 'https://example.test/handbook/';
   const events = {};
   const stores = new Map();
-  const network = {fail:'',different:'',calls:0};
+  const network = {fail:'',different:'',wrongMime:'',calls:0};
   const caches = {
     has: async name => stores.has(name),
     open: async name => {
@@ -6073,12 +6073,15 @@ function workerFixture() {
   const test = vm.createContext({
     URL, Response, Headers, TextDecoder, TextEncoder, crypto:require('node:crypto').webcrypto,
     caches,
-    fetch:async url => {
+    fetch:async (url, options) => {
       network.calls++;
+      assert.equal(options.redirect,'error');
       const file = url.slice(scope.length) || 'index.html';
       if(file===network.fail)return new Response('',{status:404});
-      if(file===network.different)return new Response('other release');
-      return new Response(fs.readFileSync(file));
+      const types = {html:'text/html',js:'text/javascript',png:'image/png',webmanifest:'application/manifest+json'};
+      const headers = {'Content-Type': file===network.wrongMime ? 'text/plain' : types[file.split('.').at(-1)]};
+      const bytes = file===network.different ? 'other release' : fs.readFileSync(file);
+      return new Response(bytes,{headers});
     },
     self:{registration:{scope},location:{origin:new URL(scope).origin},addEventListener:(name,fn)=>events[name]=fn}
   });
@@ -6118,7 +6121,7 @@ testAsync('PWA full install validates release, and failed or mixed installs leav
   await w.event('install');
   const report = await w.evaluate('checkRelease()');
   assert.equal(report.state,'ready');
-  assert.equal(report.version,'0.8.12g');
+  assert.equal(report.version,run('APP_VERSION'));
   assert.equal(report.required.length,w.stores.get(name).size);
   assert.ok(report.bytes > 0);
 });
@@ -6162,6 +6165,135 @@ testAsync('PWA activates with scope-specific cleanup and never caches arbitrary 
   assert.equal(w.event('fetch',{request:{url:w.scope+'config.js',method:'POST'}}),undefined);
   assert.equal((await w.event('fetch',{request:{url:w.scope+'?test=fixture',method:'GET',mode:'navigate'}})).status,400);
   assert.equal(await (await w.event('fetch',{request:{url:w.scope+'config.js',method:'GET'}})).text(),fs.readFileSync('config.js','utf8'));
+});
+
+test('Release inventory includes unique, categorized and unvalidated content and valid library links', () => {
+  const totals = run(`JSON.stringify((() => {
+    const catalog = {bangdiem:DATA_BANG_DIEM,chandoan:DATA_CHAN_DOAN,
+      phacdo:DATA_PHAC_DO,tinhlieu:DATA_TINH_LIEU};
+    const groups = Object.entries(catalog).map(([project, items]) => {
+      const ids = items.map(item=>item.id);
+      const valid = new Set(ids).size === ids.length && items.every(item => item.quality &&
+        getItemQuality(project,item).clinical === 'unvalidated' &&
+        (!Array.isArray(item.categories) || item.categories.every(c => Object.hasOwn(SPECIALTIES,c))) &&
+        getItemCategories(project,item).every(c => Object.hasOwn(SPECIALTIES,c)));
+      const planned = items.filter(item=>getItemQuality(project,item).development==='planned').length;
+      return {count:items.length,planned,valid};
+    });
+    const edges = DATA_CHAN_DOAN.flatMap(dx =>
+      ptGetRelatedArticles(dx.id,DATA_PHAC_DO).map(article=>[dx.id,article.id]));
+    return {groups, edges:edges.length, unique:new Set(edges.map(JSON.stringify)).size,
+      reverse:DATA_PHAC_DO.filter(article=>ptFindDiagnosis(article,DATA_CHAN_DOAN)).length,
+      valid:DATA_PHAC_DO.every(article=>ptValidateArticle(article).valid) &&
+        edges.every(([dx,article])=>ptFindDiagnosis(ptFindArticle(article,DATA_PHAC_DO),DATA_CHAN_DOAN)?.id===dx)};
+  })())`);
+  assert.deepEqual(JSON.parse(totals), {groups:[
+    {count:16,planned:2,valid:true},{count:24,planned:0,valid:true},
+    {count:24,planned:0,valid:true},{count:38,planned:1,valid:true}
+  ],edges:24,unique:24,reverse:24,valid:true});
+});
+
+testAsync('H01 navigation returns a recovery page while the shell exists but an engine is absent', async () => {
+  const w=workerFixture();
+  await w.event('install');
+  const cache=w.stores.get(w.evaluate('STORAGE_NAME'));
+  cache.delete(w.scope+'config.js');
+  for (const name of ['', 'index.html']) {
+    assert.ok(cache.has(w.scope+name));
+    const response=await w.event('fetch',{request:{url:w.scope+name,method:'GET',mode:'navigate'}});
+    assert.equal(response.status,503);
+    assert.match(await response.text(), /id="repair"/);
+  }
+  assert.equal((await w.evaluate('repairRelease()')).state,'ready');
+  assert.equal((await w.event('fetch',{request:{url:w.scope,method:'GET',mode:'navigate'}})).status,200);
+});
+
+testAsync('H02 corrupted body with intact hash header is detected and never served', async () => {
+  const w=workerFixture();
+  await w.event('install');
+  const url=w.scope+'score-engine.js';
+  const cache=w.stores.get(w.evaluate('STORAGE_NAME'));
+  const original=cache.get(url);
+  const networkCalls=w.network.calls;
+  cache.set(url,new Response('different body',{headers:original.headers}));
+  const result=await w.evaluate('checkRelease()');
+  assert.equal(result.state,'incomplete');
+  assert.equal(result.issues.find(row=>row.path==='./score-engine.js').problem,'invalid');
+  assert.equal((await w.event('fetch',{request:{url,method:'GET',mode:'cors'}})).status,503);
+  assert.equal(w.network.calls,networkCalls);
+});
+
+testAsync('H03 same-version repair rejects a newer asset and gives a distinct reason', async () => {
+  const w=workerFixture();
+  await w.event('install');
+  const cache=w.stores.get(w.evaluate('STORAGE_NAME'));
+  cache.delete(w.scope+'config.js');
+  w.network.different='config.js';
+  const result=await w.evaluate('repairRelease()');
+  assert.equal(result.repairReason,'release-mismatch');
+  assert.equal(result.state,'incomplete');
+  assert.equal(cache.has(w.scope+'config.js'),false);
+});
+
+testAsync('H04 release accepts CRLF/LF and rejects incorrect MIME even with correct bytes', async () => {
+  const w=workerFixture();
+  const canonical=w.evaluate('canonicalBytes');
+  const decode=new TextDecoder();
+  assert.equal(decode.decode(canonical('./config.js',new TextEncoder().encode('a\r\nb\r\n'))),'a\nb\n');
+  assert.equal(decode.decode(canonical('./icon-180.png',new TextEncoder().encode('a\r\n'))),'a\r\n');
+  w.network.wrongMime='config.js';
+  await assert.rejects(w.event('install'));
+  assert.equal(w.stores.has(w.evaluate('STORAGE_NAME')),false);
+  w.network.wrongMime='';
+  await w.event('install');
+  const home=await w.event('fetch',{request:{url:w.scope,method:'GET',mode:'navigate'}});
+  const index=await w.event('fetch',{request:{url:w.scope+'index.html',method:'GET',mode:'navigate'}});
+  assert.equal(home.headers.get('content-type'),'text/html');
+  assert.equal(home.headers.get('x-lam-sang-sha256'),index.headers.get('x-lam-sang-sha256'));
+  assert.equal(await home.text(),await index.text());
+});
+
+testAsync('H06 revoked cache does not report ready and can be rebuilt after network returns', async () => {
+  const w=workerFixture();
+  await w.event('install');
+  w.stores.delete(w.evaluate('STORAGE_NAME'));
+  const status=await w.evaluate('checkRelease()');
+  assert.equal(status.state,'incomplete');
+  assert.equal(status.issues.length,status.required.length);
+  w.network.fail='index.html';
+  assert.equal((await w.evaluate('repairRelease()')).repairReason,'network');
+  assert.equal((await w.event('fetch',{request:{url:w.scope,method:'GET',mode:'navigate'}})).status,503);
+  w.network.fail='';
+  assert.equal((await w.evaluate('repairRelease()')).state,'ready');
+});
+
+testAsync('H08 quota failure preserves old cache and supports retry for install and repair', async () => {
+  const w=workerFixture();
+  const old=new Map([['old',new Response('old')]]);
+  w.stores.set('lam-sang-v0-8-12g',old);
+  const open=w.caches.open;
+  let writes=0;
+  w.caches.open=async name=>{
+    const cache=await open(name);
+    return {put:async (url,response)=>{
+      if (++writes===2) throw Object.assign(Error('Quota exceeded'),{name:'QuotaExceededError'});
+      await cache.put(url,response);
+    }};
+  };
+  const next=w.evaluate('STORAGE_NAME');
+  await assert.rejects(w.event('install'),{name:'QuotaExceededError'});
+  assert.equal(w.stores.has(next),false);
+  assert.equal(w.stores.get('lam-sang-v0-8-12g'),old);
+  w.caches.open=open;
+  await w.event('install');
+  const cache=w.stores.get(next), missing=w.scope+'config.js', untouched=cache.get(w.scope);
+  cache.delete(missing);
+  w.caches.open=async()=>({put:async()=>{throw Error('Quota exceeded');}});
+  assert.equal((await w.evaluate('repairRelease()')).repairReason,'storage');
+  assert.equal(cache.get(w.scope),untouched);
+  assert.equal(cache.has(missing),false);
+  w.caches.open=open;
+  assert.equal((await w.evaluate('repairRelease()')).state,'ready');
 });
 
 // ==========================================

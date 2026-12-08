@@ -1,5 +1,31 @@
 # Nhật ký thay đổi
 
+## v0.8.12h · 08/12/2026
+
+**Mục tiêu.** Kiểm thử hồi quy phần mềm v0.8.12, xử lý lỗi cache đã xác minh và chuẩn bị tài liệu nghiệm thu.
+
+**Kiểm kê.** 16 bảng điểm (14 hoạt động, 2 đang phát triển), 24 chẩn đoán, 24 phác đồ và 38 mục tính toán (37 hoạt động, 1 đang phát triển). Tổng 102 mục, 16 nhãn chuyên khoa gồm Khác, 48 liên kết có hướng giữa Chẩn đoán và Phác đồ và 19 mục precache. Mỗi tab có ID duy nhất. Toàn bộ 102 mục có metadata chất lượng và `clinical:'unvalidated'`. Có tài liệu tham khảo ở 98 mục. Bốn mục tính toán cần thẩm định tài liệu riêng là `dose-bsa`, `dose-weight`, `fluid-rate` và `renal-dose`.
+
+**Lỗi đã xử lý.** Cổng xác minh cache chạy trước khi phục vụ HTML để tránh khởi động thiếu engine. Service Worker băm lại thân phản hồi trước khi phục vụ tài nguyên, dù header hash vẫn khớp. Cài đặt và phục hồi từ chối redirect, MIME sai và byte sai bản phát hành. Phục hồi phân biệt máy chủ đã đổi bản, lỗi mạng và lỗi lưu trữ, giữ cache đang dùng và dữ liệu cá nhân hóa.
+
+**Quyết định kỹ thuật.** Xác minh đầy đủ khi mở trang và xác minh tài nguyên theo nhu cầu. Chi phí tăng ở thời điểm tải, không quét cache liên tục. Giữ nguyên phạm vi cache và vòng đời chờ, không sửa công thức hoặc nội dung y khoa. Cache kiểu cũ thiếu scope được giữ lại. Văn bản dùng UTF-8 chuẩn hóa CRLF/LF khi băm, PNG dùng byte gốc.
+
+**File tạo hoặc sửa.** Tạo `.github/workflows/ci.yml`, `README.md`, `RELEASE-CHECKLIST.md` và `IPHONE-TEST-CHECKLIST.md`. Sửa `index.html`, `config.js`, `sw.js`, `clinical-tests.js`, `agents.md` và `CHANGELOG.md`.
+
+| Bộ kiểm thử | Bản nền g PASS/FAIL | Bản h PASS/FAIL |
+|---|---:|---:|
+| `node blood-gas-tests.js` | 31/0 | 31/0 |
+| `node calculation-tests.js` | 204/0 | 204/0 |
+| `node protocol-tests.js` | 182/0 | 182/0 |
+| `node clinical-tests.js` | 358/0 | 365/0 |
+| **Tổng** | **775/0** | **782/0** |
+
+**Kiểm thử trình duyệt.** Edge 158 trên Windows mở đủ 102 mục và chạy các luồng hồi quy giao diện. Kiểm tra nâng cấp g → h với hai cửa sổ, cài đặt sai MIME, redirect và trộn phiên bản, cache thiếu engine, thân phản hồi bị đổi, phục hồi khi máy chủ không còn bản cũ, mất toàn bộ cache và tải lại ngoại tuyến. Lỗi ghi do quota được mô phỏng trong Node.js.
+
+**Giới hạn và việc còn lại.** Chưa nghiệm thu WebKit, Safari và PWA trên iPhone thật. Cần kiểm tra URL, MIME và hash trên máy chủ phát hành thực tế; kiểm tra iOS dọn cache, cập nhật trên mạng yếu và clipboard hệ thống. Kiểm thử phần mềm không cấp trạng thái kiểm định lâm sàng.
+
+**Tiếp theo theo roadmap.** Nghiệm thu trên thiết bị thật và quyết định đóng dòng v0.8.12 sau kiểm toán. Chờ yêu cầu riêng cho v0.8.13.
+
 ## v0.8.12g · 08/12/2026
 
 **Mục tiêu.** Rút ngắn tìm kiếm, kiểm tra cache ngoại tuyến và phục hồi tài nguyên an toàn khi bộ đệm bị thiếu.

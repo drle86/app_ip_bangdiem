@@ -1,14 +1,14 @@
-const APP_VERSION = '0.8.12g';
-const CACHE_NAME = 'lam-sang-v0-8-12g';
-const RELEASE_ID = '510f4d529ddd302ddf2bc7b8ee0ca588c3f98bc9ac3d3ef2ab40347347a3ce75';
+const APP_VERSION = '0.8.12h';
+const CACHE_NAME = 'lam-sang-v0-8-12h';
+const RELEASE_ID = '67f836d9835efa1d5e6289f655b6d5a0431f67f75bb4b43fd91695a67143dc39';
 const RELEASE_ASSETS = {
-  "./": "39ebd17c86f6cbcffa3bd433454e00b98cb1c3c0288cfcff87a74a08c516cb7b",
-  "./index.html": "39ebd17c86f6cbcffa3bd433454e00b98cb1c3c0288cfcff87a74a08c516cb7b",
+  "./": "ae47f15d72258b8ab7bcdbb093b80fc30a005a4b251a1af2054ca56edf63fc58",
+  "./index.html": "ae47f15d72258b8ab7bcdbb093b80fc30a005a4b251a1af2054ca56edf63fc58",
   "./manifest.webmanifest": "52f2a872ee1b664f31d836c98e9b1bda4d1ae80fa74b9bdebb19d8bd8918e13c",
   "./icon-180.png": "519627f9942e00f716b0c493539d416b54a7b2b8402db9328ec4147c232af76b",
   "./icon-192.png": "b7e1a39bd8443459dab918a52d69527333f826864a9928fa25ca54ffbeab861d",
   "./icon-512.png": "118e4ea64c69d155adde3ee1b04850916afea213df5300634dab7de780e1ec6c",
-  "./config.js": "f04580428bc3b0feb3e0448aa289574799a312f199ae2d476b247991e97a3319",
+  "./config.js": "22d8cd004943941a964d309440a258fc3d61e5b50c264ef6579d888743b7612d",
   "./score-engine.js": "8f6ab95bd0d14f3ccba8b8501cb09df2efe7caef0574c5cce04d3f31b7374455",
   "./data-bangdiem.js": "f0eb315dffac335dc08c7323736d8a1b983a58b625ab39c93329f0d64685d07c",
   "./diagnosis-engine.js": "0431cc3b6d9e9d0f58bb3fe20adc0ea9c2b7dc32952a04d49e15f1aae511a5c6",
@@ -45,11 +45,29 @@ async function matchesRelease(asset, bytes) {
   return hex === asset.hash;
 }
 
+class ReleaseMismatch extends Error {}
+
+function validMime(response, asset) {
+  const mime = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  if (asset.path.endsWith('.js')) return /^(?:application|text)\/(?:javascript|ecmascript|x-javascript)$/.test(mime);
+  if (asset.path.endsWith('.png')) return mime === 'image/png';
+  if (asset.path.endsWith('.webmanifest')) return mime === 'application/manifest+json' || mime === 'application/json';
+  return mime === 'text/html';
+}
+
+async function verifiedBytes(response, asset) {
+  if (!markedForRelease(response, asset)) return null;
+  const bytes = await response.clone().arrayBuffer();
+  return await matchesRelease(asset, bytes) ? bytes : null;
+}
+
 async function downloadAsset(asset) {
   const response = await fetch(asset.url, {cache: 'reload', redirect: 'error'});
   if (!response.ok) throw new Error('Không tải được ' + asset.path);
   const bytes = await response.arrayBuffer();
-  if (!(await matchesRelease(asset, bytes))) throw new Error('Sai bản phát hành: ' + asset.path);
+  if (!validMime(response, asset) || !(await matchesRelease(asset, bytes))) {
+    throw new ReleaseMismatch('Sai bản phát hành hoặc MIME: ' + asset.path);
+  }
   const headers = new Headers(response.headers);
   headers.delete('content-length');
   headers.delete('content-encoding');
@@ -58,7 +76,7 @@ async function downloadAsset(asset) {
 }
 
 function markedForRelease(response, asset) {
-  return response?.ok && response.headers.get(INTEGRITY_HEADER) === asset.hash;
+  return response?.ok && validMime(response, asset) && response.headers.get(INTEGRITY_HEADER) === asset.hash;
 }
 
 async function checkRelease() {
@@ -67,11 +85,8 @@ async function checkRelease() {
     const checks = await Promise.all([...ASSETS.values()].map(async asset => {
       const response = await caches.match(asset.url, {cacheName: STORAGE_NAME});
       if (!response) return {path: asset.path, problem: 'missing'};
-      if (!markedForRelease(response, asset)) return {path: asset.path, problem: 'invalid'};
-      const bytes = await response.arrayBuffer();
-      return await matchesRelease(asset, bytes)
-        ? {path: asset.path, bytes: bytes.byteLength}
-        : {path: asset.path, problem: 'invalid'};
+      const bytes = await verifiedBytes(response, asset);
+      return bytes ? {path: asset.path, bytes: bytes.byteLength} : {path: asset.path, problem: 'invalid'};
     }));
     const issues = checks.filter(row => row.problem);
     const bytes = checks.reduce((sum, row) => sum + (row.bytes || 0), 0);
@@ -97,16 +112,22 @@ async function installRelease() {
 async function repairRelease() {
   const before = await checkRelease();
   if (before.state !== 'incomplete') return before;
+  const paths = new Set(before.issues.map(row => row.path));
+  const damaged = [...ASSETS.values()].filter(asset => paths.has(asset.path));
+  let entries;
   try {
-    const paths = new Set(before.issues.map(row => row.path));
-    const damaged = [...ASSETS.values()].filter(asset => paths.has(asset.path));
-    const entries = await Promise.all(damaged.map(downloadAsset));
+    entries = await Promise.all(damaged.map(downloadAsset));
+  } catch (error) {
+    return {...await checkRelease(), repairFailed: true,
+      repairReason: error instanceof ReleaseMismatch ? 'release-mismatch' : 'network'};
+  }
+  try {
     const cache = await caches.open(STORAGE_NAME);
     for (const [url, response] of entries) await cache.put(url, response);
-    return await checkRelease();
   } catch {
-    return {...await checkRelease(), repairFailed: true};
+    return {...await checkRelease(), repairFailed: true, repairReason: 'storage'};
   }
+  return await checkRelease();
 }
 
 self.addEventListener('install', event => {
@@ -156,9 +177,17 @@ function repairPageScript(version) {
       button.disabled = false;
     };
     const timeout = setTimeout(() => finish('Chưa nhận được kết quả. Kiểm tra kết nối và thử lại.'), 15000);
-    channel.port1.onmessage = ({data}) => finish(data?.version === version && data.state === 'ready'
-      ? 'Đã xác minh cache. Bạn có thể tải lại trang này.'
-      : 'Chưa thể phục hồi. Hãy kiểm tra kết nối và thử lại sau.');
+    channel.port1.onmessage = ({data}) => {
+      if (data?.version === version && data.state === 'ready') {
+        finish('Đã xác minh cache. Bạn có thể tải lại trang này.');
+      } else if (data?.repairReason === 'release-mismatch') {
+        finish('Máy chủ không còn cung cấp đúng bộ tài nguyên cho bản này. Hoàn tất công việc, đóng tất cả cửa sổ ứng dụng rồi mở lại khi có mạng để cập nhật.');
+      } else if (data?.repairReason === 'storage' || data?.state === 'error') {
+        finish('Không ghi hoặc đọc được bộ đệm. Kiểm tra dung lượng và quyền lưu trữ rồi thử lại.');
+      } else {
+        finish('Chưa thể phục hồi. Hãy kiểm tra kết nối và thử lại sau.');
+      }
+    };
     try {
       controller.postMessage({type: 'cache-repair', version}, [channel.port2]);
     } catch {
@@ -191,13 +220,16 @@ self.addEventListener('fetch', event => {
     event.respondWith(new Response('Đường dẫn tài nguyên không hợp lệ.', {status: 400}));
     return;
   }
+  const shell = request.mode === 'navigate' && (asset.path === './' || asset.path === './index.html');
   event.respondWith((async () => {
     try {
+      // Kiểm tra bộ tài nguyên trước khi để HTML chạy. Không tin header hash khi phục vụ mã.
+      if (shell && (await checkRelease()).state !== 'ready') return unavailableResponse(true);
       const cached = await caches.match(asset.url, {cacheName: STORAGE_NAME});
-      if (markedForRelease(cached, asset)) return cached;
+      if (await verifiedBytes(cached, asset)) return cached;
     } catch {
       // Tài nguyên ứng dụng chỉ được phục vụ từ cache đã xác minh của bản đang chạy.
     }
-    return unavailableResponse(request.mode === 'navigate' && (asset.path === './' || asset.path === './index.html'));
+    return unavailableResponse(shell);
   })());
 });
