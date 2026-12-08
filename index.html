@@ -1104,6 +1104,16 @@
 #appMain[data-density="compact"] .library-result-row { margin-bottom: 4px; }
 .list-development { color: var(--text); }
 #appMain[data-density="compact"] .list-development.implemented { display: none; }
+header[data-detail="true"] { position: static; }
+.header-title { overflow-wrap: anywhere; }
+.back-btn { min-height: 44px; white-space: nowrap; }
+.detail-kind-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.detail-kind { font-weight: 700; color: var(--text); }
+.detail-safety { margin-bottom: 0; font-size: 13px; line-height: 1.5; }
+.detail-toc { margin-top: 10px; }
+.detail-toc summary, .detail-toc button { min-height: 44px; cursor: pointer; }
+.detail-toc nav { display: grid; gap: 4px; }
+.detail-toc button { text-align: left; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; overflow-wrap: anywhere; }
 /* v0.8.12a - Global search */
 .global-search-toggle {
   display: flex;
@@ -1203,9 +1213,9 @@
 </head>
 <body>
 
-<header>
+<header id="appHeader">
   <div class="header-row">
-    <button id="backBtn" class="back-btn" onclick="goBack()">‹ Danh sách</button>
+    <button type="button" id="backBtn" class="back-btn" onclick="goBack()">‹ Quay lại</button>
     <div style="flex:1;min-width:0">
 
   <h1 id="headerTitle"
@@ -1690,6 +1700,8 @@ function handleFavorite(event, id) {
 
 
 function switchProject(proj) {
+  if (!LIST_PROJECTS.includes(proj)) return;
+  navigationStack.length = 0;
   getClosedGroups('');
   libraryView = '';
   document.getElementById('globalSearchMode').checked=false;
@@ -1703,15 +1715,7 @@ function switchProject(proj) {
   document.getElementById('searchInput')
     .value = '';
 
-  document.querySelectorAll('.nav-btn')
-    .forEach(b => {
-
-      b.classList.toggle(
-        'active',
-        b.dataset.tab === proj
-      );
-
-    });
+  updateActiveTab();
 
   closeFilterPanel();
 
@@ -1721,6 +1725,18 @@ function switchProject(proj) {
 
   window.scrollTo(0, 0);
 
+}
+
+function updateActiveTab() {
+  document.querySelectorAll('.nav-btn')
+    .forEach(b => {
+
+      b.classList.toggle(
+        'active',
+        b.dataset.tab === currentProject
+      );
+
+    });
 }
 
 // v0.8.12b - Global filter UI
@@ -1772,10 +1788,7 @@ function getSearchSources(){
   };
 }
 function openGlobalSearchResult(project,id){
-  const previousView = libraryView;
-  switchProject(project);
-  libraryView = previousView;
-  openItem(id);
+  openItem(id, project, libraryView || 'global-search');
 }
 function renderGlobalSearch(main,query){
   main.replaceChildren();
@@ -1961,6 +1974,7 @@ function renderList() {
 
   const main =
     document.getElementById('appMain');
+  document.getElementById('appHeader').setAttribute('data-detail', 'false');
   main.setAttribute('data-density', listSettings.density);
   document.getElementById('listDensity').value = listSettings.density;
 
@@ -2273,46 +2287,210 @@ function renderRelatedKnowledge(project, id) {
 
     },
 
-    switchProject,
-
-    openItem
+    navigate: (targetProject, targetId) => openItem(targetId, targetProject, 'related')
 
   });
 
 }
 
-  function openItem(id) {
-  if (!getCurrentList().some(item => item.id === id)) return;
-  closeFilterPanel();
-  currentItemId = id;
-    document.getElementById('backBtn').style.display = 'flex';
-    document.getElementById('searchWrap').style.display = 'none';
-    document.getElementById('appMain').setAttribute('data-density', 'regular');
-    window.scrollTo(0, 0);
+const navigationStack = [];
+const detailResetButtons = {bangdiem: 'scoreV6Reset', chandoan: 'dxReset', tinhlieu: 'calcReset'};
+const detailRenderers = {
+  bangdiem: renderScoreV6, chandoan: renderDiagnosisV7,
+  phacdo: renderProtocolDetail, tinhlieu: renderCalcDetail
+};
 
-    if (currentProject === 'bangdiem') renderScoreV6(id);
-    if (currentProject === 'chandoan') renderDiagnosisV7(id);
-    if (currentProject === 'phacdo') renderProtocolDetail(id);
-    if (currentProject === 'tinhlieu') renderCalcDetail(id);
-    renderRelatedKnowledge(currentProject, id);
-    recordRecentItem(currentProject, id);
+function findDetailItem(project, id) {
+  return LIST_PROJECTS.includes(project)
+    ? getSearchSources()[project].find(item => item.id === id)
+    : undefined;
+}
+
+function getDetailFields() {
+  const main = document.getElementById('appMain');
+  return Array.from(main.querySelectorAll('input[id], select[id], input[type="radio"][name]'));
+}
+
+function detailFieldKey(field) {
+  return field.type === 'radio' ? JSON.stringify([field.name, field.value]) : field.id;
+}
+
+function captureNavigation(source) {
+  const scroll = Math.max(0, Number(window.scrollY) || 0);
+  if (currentItemId !== null) {
+    const fields = getDetailFields().map(field => [
+      detailFieldKey(field), field.type === 'radio' ? field.checked : field.value
+    ]);
+    const expanded = Array.from(document.getElementById('appMain')
+      .querySelectorAll('details[id]'), el => [el.id, el.open]);
+    return {project: currentProject, id: currentItemId, source, scroll, fields, expanded};
   }
+  return {
+    project: currentProject, id: null, source, scroll, libraryView,
+    query: document.getElementById('searchInput').value,
+    global: document.getElementById('globalSearchMode').checked,
+    globalFilters: getGlobalFilterOptions(),
+    categories: [...selectedCategories], favoriteOnly,
+    filterKey: filteredGroupKey, closed: [...getClosedGroups(filteredGroupKey)],
+    filterOpen: document.getElementById('filterPanel').classList.contains('open')
+  };
+}
 
- // ==========================================
-// QUAY VỀ DANH SÁCH - v0.7.5.1
-// ==========================================
+function restoreListState(frame) {
+  currentProject = frame.project;
+  currentItemId = null;
+  libraryView = frame.libraryView;
+  selectedCategories = frame.categories;
+  favoriteOnly = frame.favoriteOnly;
+  document.getElementById('searchInput').value = frame.query;
+  document.getElementById('globalSearchMode').checked = frame.global;
+  initGlobalFilters();
+  document.getElementById('globalProject').value = frame.globalFilters.project;
+  document.getElementById('globalSpecialty').value = frame.globalFilters.specialty;
+  document.getElementById('globalFavoriteOnly').checked = frame.globalFilters.favoriteOnly;
+  document.getElementById('globalSort').value = frame.globalFilters.sort;
+  filteredGroupKey = frame.filterKey;
+  filteredClosedGroups = frame.filterKey ? frame.closed : [];
+  updateActiveTab();
+  closeFilterPanel();
+  renderSpecialtyOptions();
+  if (frame.filterOpen) toggleFilterPanel();
+  renderList();
+}
+
+function restoreDetailState(frame) {
+  const saved = new Map(frame.fields);
+  const fields = getDetailFields();
+  for (const field of fields) {
+    const key = detailFieldKey(field);
+    if (!saved.has(key)) continue;
+    if (field.type === 'radio') field.checked = saved.get(key);
+    else field.value = saved.get(key);
+  }
+  // Tính lại từ giá trị vừa khôi phục, dùng bộ xử lý của công cụ hiện tại.
+  if (saved.size) fields[0]?.dispatchEvent(new Event('input', {bubbles: true}));
+  for (const [id, open] of frame.expanded) {
+    const section = document.getElementById(id);
+    if (section?.tagName === 'DETAILS') section.open = open;
+  }
+}
+
+function renderDetailContents(item) {
+  const project = currentProject;
+  const main = document.getElementById('appMain');
+  detailRenderers[project](item.id);
+  renderRelatedKnowledge(project, item.id);
+  const kind = document.createElement('div');
+  kind.className = 'detail-kind';
+  kind.textContent = PROJECT_TITLES[project];
+  const star = document.createElement('button');
+  star.type = 'button';
+  star.setAttribute('aria-label', 'Yêu thích: ' + item.title);
+  const updateStar = () => {
+    const active = isFavorite(project, item.id);
+    star.className = active ? 'favorite-btn active' : 'favorite-btn';
+    star.textContent = active ? '★' : '☆';
+    star.setAttribute('aria-pressed', String(active));
+  };
+  updateStar();
+  star.addEventListener('click', () => {
+    toggleFavorite(project, item.id);
+    updateStar();
+  });
+  const row = document.createElement('div');
+  row.className = 'detail-kind-row';
+  row.append(kind, star);
+  const meta = document.createElement('section');
+  meta.className = 'card detail-meta';
+  const tags = document.createElement('div');
+  tags.className = 'category-tags';
+  for (const category of getItemCategories(project, item)) {
+    const tag = document.createElement('span');
+    tag.className = 'category-tag';
+    tag.textContent = SPECIALTIES[category];
+    tags.appendChild(tag);
+  }
+  const safety = document.createElement('p');
+  safety.className = 'detail-safety';
+  safety.textContent = 'Chưa kiểm định lâm sàng. ' + (item.scope || 'Không thay thế nhận định chuyên môn.');
+  meta.append(row, tags, safety);
+  if (project === 'phacdo' && !ptHasContent(item)) {
+    main.insertAdjacentHTML('beforeend', renderItemReferences(item));
+  }
+  if (project !== 'phacdo') addDetailContents(main, meta);
+  main.prepend(meta);
+  const resetId = detailResetButtons[project];
+  const reset = resetId && document.getElementById(resetId);
+  if (reset) {
+    reset.textContent = 'Đặt lại · Bắt đầu mới';
+    reset.onclick = () => renderDetailContents(item);
+  }
+}
+
+function addDetailContents(main, meta) {
+  const headings = Array.from(main.querySelectorAll('h3.card-title, h4')).filter(el => el.textContent.trim());
+  if (headings.length < 4) return;
+  const toc = document.createElement('details');
+  toc.className = 'detail-toc';
+  const summary = document.createElement('summary');
+  summary.textContent = 'Mục lục nhanh';
+  const nav = document.createElement('nav');
+  nav.setAttribute('aria-label', 'Mục lục nhanh');
+  headings.forEach(heading => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = heading.textContent.trim();
+    button.addEventListener('click', () => heading.scrollIntoView({block: 'start'}));
+    nav.appendChild(button);
+  });
+  toc.append(summary, nav);
+  meta.appendChild(toc);
+}
+
+function showDetail(project, item, frame) {
+  currentProject = project;
+  currentItemId = item.id;
+  updateActiveTab();
+  closeFilterPanel();
+  document.getElementById('backBtn').style.display = 'flex';
+  document.getElementById('searchWrap').style.display = 'none';
+  document.getElementById('appHeader').setAttribute('data-detail', 'true');
+  document.getElementById('appMain').setAttribute('data-density', 'regular');
+  renderDetailContents(item);
+  if (frame) restoreDetailState(frame);
+  window.scrollTo(0, frame?.scroll || 0);
+}
+
+function openItem(id, project = currentProject, source = currentItemId !== null ? 'related' : 'list') {
+  const item = findDetailItem(project, id);
+  if (!item || (project === currentProject && id === currentItemId)) return false;
+  navigationStack.push(captureNavigation(source));
+  showDetail(project, item);
+  recordRecentItem(project, id);
+  return true;
+}
 
 function goBack() {
-
+  while (navigationStack.length) {
+    const frame = navigationStack.pop();
+    if (!frame || !LIST_PROJECTS.includes(frame.project)) continue;
+    if (frame.id === null) {
+      restoreListState(frame);
+      window.scrollTo(0, frame.scroll);
+      return;
+    }
+    const item = findDetailItem(frame.project, frame.id);
+    if (item) {
+      showDetail(frame.project, item, frame);
+      return;
+    }
+  }
   currentItemId = null;
-
   closeFilterPanel();
-
   renderList();
-
   window.scrollTo(0, 0);
-
 }
+
   // ---- 3. CHI TIẾT PHÁC ĐỒ ----
   function renderProtocolDetail(id) {
 
@@ -2446,7 +2624,7 @@ function renderCalcDetail(id) {
 function renderBloodGasResult(item,rawValues,box,copy){
   copy.disabled=true;
   copy.onclick=null;
-  copy.innerText='Sao chép kết quả';
+  copy.textContent='Sao chép kết quả';
   box.style.whiteSpace='pre-wrap';
   const r=bgAnalyze(rawValues);
   if(r.status==='missing'||r.status==='invalid'){
@@ -2462,19 +2640,13 @@ function renderBloodGasResult(item,rawValues,box,copy){
     ...qualityLines('tinhlieu',item),
     item.title,
     bgReportText(r),
+    'Công cụ hỗ trợ diễn giải khí máu. Không thay thế đánh giá của bác sĩ.',
+    item.note || '',
     ...getItemReferences(item).map(x=>
       [x.text,x.url].filter(Boolean).join('\n')
     )
   ].join('\n');
-  copy.disabled=false;
-  copy.onclick=async()=>{
-    try{
-      await navigator.clipboard.writeText(text);
-      copy.innerText='Đã sao chép ✓';
-    }catch{
-      copy.innerText='Không sao chép được';
-    }
-  };
+  enableResultCopy(copy, text);
 }
 
 
@@ -2490,6 +2662,7 @@ function updateCalcResult(item) {
 
   copy.disabled = true;
   copy.onclick = null;
+  copy.textContent = 'Sao chép kết quả';
 
   box.className = 'result-box';
 
@@ -2562,28 +2735,7 @@ const report = calcRun(item, rawValues);
       ...getItemReferences(item).map(r => [r.text,r.url].filter(Boolean).join('\n'))
     ].filter(Boolean).join('\n');
 
-    copy.disabled = false;
-
-    // Sao chép vào clipboard
-    copy.onclick = async () => {
-
-      try {
-
-        await navigator.clipboard.writeText(text);
-
-        copy.innerText = 'Đã sao chép ✓';
-
-        setTimeout(() => {
-          copy.innerText = 'Sao chép kết quả';
-        }, 1500);
-
-      } catch {
-
-        copy.innerText = 'Không sao chép được';
-
-      }
-
-    };
+    enableResultCopy(copy, text);
 
   } catch {
 
@@ -2762,7 +2914,7 @@ renderList();
 
       const value = input.value;
 
-      if (value === lastValue) return;
+      if (currentItemId !== null || value === lastValue) return;
 
       lastValue = value;
       libraryView = '';

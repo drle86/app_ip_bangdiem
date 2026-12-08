@@ -1,5 +1,29 @@
 # Nhật ký thay đổi
 
+## v0.8.12e · 08/12/2026
+
+**Mục tiêu.** Chuẩn hóa màn hình chi tiết và quay lại đúng màn hình đã mở nội dung.
+
+**Chức năng.** Nút Quay lại khôi phục tab, tìm kiếm, bộ lọc, sắp xếp, trạng thái nhóm và vị trí cuộn. Liên kết chẩn đoán và phác đồ quay lại theo từng cấp. Màn hình chi tiết hiển thị loại nội dung, chuyên khoa, yêu thích, trạng thái và tài liệu tham khảo. Dùng mục lục phác đồ hiện có, mở sẵn các chương để nội dung an toàn hiển thị. Mục lục nhanh ở các màn hình dài khác dùng tiêu đề thực có. Thống nhất phản hồi khi sao chép và thao tác đặt lại.
+
+**File sửa.** `index.html`, `config.js`, `score-engine.js`, `diagnosis-engine.js`, `protocol-engine.js`, `clinical-tests.js`, `sw.js`, `agents.md` và `CHANGELOG.md`.
+
+**Quyết định kỹ thuật.** Lưu trạng thái điều hướng và đầu vào của màn hình đang tạm rời trong bộ nhớ. Khi quay lại đúng màn hình, tính lại từ đầu vào được khôi phục. Mở độc lập hoặc tải lại bắt đầu với đầu vào mặc định. Nút Quay lại hoạt động trong ứng dụng. Giữ hành vi nút Back của trình duyệt và URL hiện có. Dùng riêng khóa yêu thích, lịch sử xem và tùy chọn hiển thị. Không lưu thông số lâm sàng lâu dài. Giữ công thức, dữ liệu chuyên môn và `clinical:'unvalidated'`.
+
+| Bộ kiểm thử | PASS/FAIL bản nền | PASS/FAIL nghiệm thu |
+|---|---:|---:|
+| `node blood-gas-tests.js` | 31/0 | 31/0 |
+| `node calculation-tests.js` | 204/0 | 204/0 |
+| `node protocol-tests.js` | 182/0 | 182/0 |
+| `node clinical-tests.js` | 341/0 | 348/0 |
+| **Tổng** | **758/0** | **765/0** |
+
+**Lỗi đã khắc phục.** Mở kết quả toàn thư viện hoặc liên kết liên tab đã từng xóa trạng thái nguồn. Quay lại từ liên kết trước đây về thẳng danh sách. Thống nhất trạng thái nút sao chép sau khi đầu vào thay đổi hoặc trình duyệt không hỗ trợ clipboard.
+
+**Giới hạn.** Chưa tích hợp nút Back của trình duyệt vào lịch sử điều hướng nội bộ. Edge chạy ẩn đã kiểm tra luồng điều hướng, khôi phục và đặt lại đầu vào, tải lại ngoại tuyến và mô phỏng Clipboard API. Kiểm tra tràn ngang màn hình Tính toán ở 320, 390 và 430 px. Cần nghiệm thu trên Safari/iPhone thật, gồm thao tác cảm ứng, bàn phím, cuộn tới mục lục, clipboard hệ thống và cập nhật PWA.
+
+**Tiếp theo theo roadmap.** v0.8.12f, tối ưu iPhone, khi có yêu cầu riêng.
+
 ## v0.8.12d · 08/12/2026
 
 **Mục tiêu.** Thống nhất danh sách phân nhóm và bổ sung chế độ hiển thị gọn trên bốn tab.

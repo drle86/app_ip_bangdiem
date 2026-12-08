@@ -228,6 +228,7 @@ function updateScoreV6(item, fields) {
 
   copy.disabled = true;
   copy.onclick = null;
+  copy.textContent = 'Sao chép kết quả';
 
   box.className = 'result-box';
 
@@ -424,32 +425,7 @@ function updateScoreV6(item, fields) {
 ].filter(Boolean).join('\n');
 
 
-    copy.disabled = false;
-
-    copy.onclick = async () => {
-
-      try {
-
-        await navigator.clipboard
-          .writeText(copyText);
-
-        copy.textContent = 'Đã sao chép ✓';
-
-        setTimeout(() => {
-
-          copy.textContent =
-            'Sao chép kết quả';
-
-        }, 1500);
-
-      } catch {
-
-        copy.textContent =
-          'Không sao chép được';
-
-      }
-
-    };
+    enableResultCopy(copy, copyText);
 
   } catch (error) {
 

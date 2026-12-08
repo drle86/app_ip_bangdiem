@@ -3,7 +3,7 @@
 // CẤU HÌNH CHUNG - SỔ TAY LÂM SÀNG v0.8.11e
 // ==========================================
 
-const APP_VERSION = '0.8.12d';
+const APP_VERSION = '0.8.12e';
 
 // ==========================================
 // DANH MỤC CHUYÊN KHOA
@@ -407,4 +407,23 @@ function saveListSettings() {
   } catch {
     // Người dùng vẫn có thể đổi giao diện trong phiên hiện tại.
   }
+}
+
+function enableResultCopy(button, text) {
+  const copy = async () => {
+    let message;
+    try {
+      if (typeof navigator.clipboard?.writeText !== 'function') {
+        message = 'Trình duyệt không hỗ trợ sao chép';
+      } else {
+        await navigator.clipboard.writeText(text);
+        message = 'Đã sao chép ✓';
+      }
+    } catch {
+      message = 'Không sao chép được';
+    }
+    if (button.onclick === copy) button.textContent = message;
+  };
+  button.disabled = false;
+  button.onclick = copy;
 }

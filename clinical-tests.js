@@ -4751,6 +4751,10 @@ const element = id => {
       value: '',
       innerHTML: '',
       style: {},
+      options: [{}, {}],
+      append() {},
+      appendChild() {},
+      prepend() {},
 
       classList: {
 
@@ -4803,7 +4807,7 @@ const element = id => {
 
     const errors=[];
     const ui=vm.createContext({URL,console:{...console,error:e=>errors.push(e)},
-      document:{getElementById:element,querySelectorAll:()=>[],querySelector:()=>null},
+      document:{getElementById:element,createElement:()=>element(Symbol()),querySelectorAll:()=>[],querySelector:()=>null},
       navigator:{},window:{scrollTo(){}},localStorage:{getItem:()=>null,setItem(){}}});
     for(const f of files) vm.runInContext(fs.readFileSync(f,'utf8'),ui,{filename:f});
     const html=fs.readFileSync('index.html','utf8');
@@ -5593,6 +5597,9 @@ function openLibraryTestApp(storage, confirm = () => true) {
       events: {}, attributes: {},
       append(...items) { this.children.push(...items); },
       appendChild(item) { this.append(item); },
+      prepend(...items) { this.children.unshift(...items); },
+      querySelectorAll() { return []; },
+      querySelector() { return null; },
       replaceChildren() { this.children = []; },
       setAttribute(key, value) { this.attributes[key] = value; },
       insertAdjacentHTML() {},
@@ -5606,17 +5613,19 @@ function openLibraryTestApp(storage, confirm = () => true) {
     return elements.get(id);
   }
   const warnings = [];
+  const window = {scrollY: 0, scrollTo(x, y) { this.scrollY = y; }, confirm};
+  const navigator = {};
   const ui = vm.createContext({
-    URL, console: {...console, warn: message => warnings.push(message)}, navigator: {},
-    window: {scrollTo() {}, confirm},
-    document: {getElementById: get, createElement: element, querySelectorAll: () => []},
+    URL, Event, console: {...console, warn: message => warnings.push(message)}, navigator,
+    window,
+    document: {getElementById: get, createElement: element, querySelectorAll: () => [], querySelector: () => null},
     localStorage: storage
   });
   const evaluate = code => vm.runInContext(code, ui);
   for (const file of files) evaluate(fs.readFileSync(file, 'utf8'));
   const html = fs.readFileSync('index.html', 'utf8');
   evaluate(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
-  return {evaluate, get, main: get('appMain'), warnings};
+  return {evaluate, get, main: get('appMain'), warnings, window, navigator};
 }
 
 function libraryTestStorage() {
@@ -5803,6 +5812,124 @@ test('List preferences handle corrupt or inaccessible storage', () => {
   offline.evaluate('setListDensity("compact"); setAllListGroups(true)');
   assert.equal(offline.main.attributes['data-density'], 'compact');
   assert.ok(!offline.main.innerHTML.includes('aria-expanded="true"'));
+});
+
+test('Detail Back restores list query, filter state, collapsed groups and scroll', () => {
+  const storage = libraryTestStorage();
+  const app = openLibraryTestApp(storage);
+  const run = app.evaluate;
+  run("toggleCategory('infectious', true); setAllListGroups(true)");
+  app.get('searchInput').value = 'phoenix';
+  run("renderList(); toggleListGroup('picu')");
+  app.window.scrollY = 135;
+  assert.equal(run("openItem('phoenix')"), true);
+  assert.equal(app.window.scrollY, 0);
+  run('goBack()');
+  assert.equal(app.get('searchInput').value, 'phoenix');
+  assert.equal(run('JSON.stringify(selectedCategories)'), '["infectious"]');
+  assert.equal(app.window.scrollY, 135);
+  assert.match(app.main.innerHTML, /id="list-group-picu"\s+aria-expanded="false"/);
+  assert.equal(storage.getItem('lam-sang-list-settings'), undefined);
+});
+
+test('Detail Back restores cross-tab global search filters and sort', () => {
+  const app = openLibraryTestApp(libraryTestStorage());
+  const run = app.evaluate;
+  app.get('searchInput').value = 'kawasaki';
+  app.get('globalSearchMode').checked = true;
+  app.get('globalProject').value = 'chandoan';
+  app.get('globalSpecialty').value = 'cardiology';
+  app.get('globalSort').value = 'title';
+  run('renderList()');
+  run("openGlobalSearchResult('chandoan','kawasaki')");
+  assert.equal(run('currentProject'), 'chandoan');
+  run('goBack()');
+  assert.equal(run('currentProject'), 'bangdiem');
+  assert.equal(app.get('globalSearchMode').checked, true);
+  assert.equal(app.get('searchInput').value, 'kawasaki');
+  assert.equal(app.get('globalProject').value, 'chandoan');
+  assert.equal(app.get('globalSpecialty').value, 'cardiology');
+  assert.equal(app.get('globalSort').value, 'title');
+});
+
+test('Detail Back returns to favorites or recent and preserves a multi-level related route', () => {
+  const app = openLibraryTestApp(libraryTestStorage());
+  const run = app.evaluate;
+  run("toggleFavorite('chandoan','kawasaki'); toggleLibraryView('favorites')");
+  run("openGlobalSearchResult('chandoan','kawasaki')");
+  app.window.scrollY = 211;
+  assert.equal(run("ptOpenRelatedItem('phacdo','phacdo-kawasaki',{getItems:p=>getSearchSources()[p],navigate:(p,id)=>openItem(id,p,'related')})"), true);
+  run("openItem('kawasaki','chandoan','related'); goBack()");
+  assert.equal(run('currentItemId'), 'phacdo-kawasaki');
+  run('goBack()');
+  assert.equal(run('currentItemId'), 'kawasaki');
+  assert.equal(app.window.scrollY, 211);
+  run('goBack()');
+  assert.equal(run('libraryView'), 'favorites');
+  run("toggleLibraryView('recent'); openGlobalSearchResult('phacdo','phacdo-kawasaki'); goBack()");
+  assert.equal(run('libraryView'), 'recent');
+});
+
+test('Detail ignores invalid routes and avoids duplicate transitions', () => {
+  const run = openLibraryTestApp(libraryTestStorage()).evaluate;
+  assert.equal(run("openItem('missing','chandoan')"), false);
+  assert.equal(run("openItem('kawasaki','constructor')"), false);
+  assert.equal(run('navigationStack.length'), 0);
+  assert.equal(run("openItem('phoenix')"), true);
+  assert.equal(run("openItem('phoenix')"), false);
+  assert.equal(run('navigationStack.length'), 1);
+  run("navigationStack.push(null, {project:'chandoan',id:'missing'}); goBack()");
+  assert.equal(run('currentItemId'), null);
+  assert.equal(run('navigationStack.length'), 0);
+});
+
+test('Detail restores same-frame fields by key, recalculates and never writes them to storage', () => {
+  const storage = libraryTestStorage();
+  const app = openLibraryTestApp(storage);
+  const run = app.evaluate;
+  run("openItem('kawasaki','chandoan')");
+  let recalculations = 0;
+  const input = {id:'dx_sample',type:'text',value:'123.456',dispatchEvent(event) {
+    assert.equal(event.type,'input');
+    recalculations++;
+  }};
+  const radio = {type:'radio',name:'dx_flag',value:'yes',checked:true};
+  app.main.querySelectorAll = selector => selector.startsWith('input[id]') ? [input,radio] : [];
+  run("openItem('phacdo-kawasaki','phacdo','related')");
+  input.value = '';
+  radio.checked = false;
+  run('goBack()');
+  assert.equal(input.value, '123.456');
+  assert.equal(radio.checked, true);
+  assert.equal(recalculations, 1);
+  run('goBack()');
+  assert.ok(!storage.getItem('lam-sang-recent-items').includes('123.456'));
+  assert.equal(storage.getItem('lam-sang-list-settings'), undefined);
+  run("openItem('kawasaki','chandoan')");
+  assert.equal(recalculations, 1);
+  assert.equal(openLibraryTestApp(storage).evaluate('navigationStack.length'), 0);
+});
+
+test('Detail reset renders a fresh calculator without pushing history or recording another visit', () => {
+  const storage = libraryTestStorage();
+  const app = openLibraryTestApp(storage);
+  const run = app.evaluate;
+  run("openItem('bsa','tinhlieu')");
+  const history = storage.getItem('lam-sang-recent-items');
+  assert.match(app.get('calcReset').textContent, /Bắt đầu mới/);
+  app.get('calcReset').onclick();
+  assert.equal(run('navigationStack.length'), 1);
+  assert.equal(storage.getItem('lam-sang-recent-items'), history);
+  assert.equal(app.get('calcCopy').disabled, true);
+});
+
+test('Protocol detail defaults to open chapters and deduplicates related articles', () => {
+  const item = run("DATA_PHAC_DO.find(item => item.id === 'phacdo-kawasaki')");
+  const html = run('ptRenderArticle')(item);
+  const chapters = [...html.matchAll(/<details[^>]*class="card pt-chapter"[^>]*>/g)];
+  assert.equal(chapters.length, item.chapters.length);
+  assert.ok(chapters.every(([markup]) => /\sopen\s*>$/.test(markup)));
+  assert.equal(run('ptGetRelatedArticles')('kawasaki', [item, item]).length, 1);
 });
 
 // ==========================================

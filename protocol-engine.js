@@ -239,7 +239,7 @@ case 'group':
 // ==========================================
 
 
-function ptRenderChapter(chapter, index) {
+function ptRenderChapter(chapter, index, expanded = index === 0) {
 
   const number = String(index + 1);
 
@@ -247,7 +247,7 @@ function ptRenderChapter(chapter, index) {
     <details
       class="card pt-chapter"
       id="pt-chapter-${ptEscape(chapter.id)}"
-      ${index === 0 ? 'open' : ''}
+      ${expanded ? 'open' : ''}
     >
 
       <summary class="pt-chapter-summary">
@@ -506,7 +506,7 @@ const chapters = sortedChapters
 
   .map((chapter, index) =>
 
-    ptRenderChapter(chapter, index)
+    ptRenderChapter(chapter, index, true)
 
   ).join('');
 
@@ -756,17 +756,11 @@ function ptGetRelatedArticles(
 
   if (!Array.isArray(articles)) return [];
 
-  return ptFindReadableByDiagnosis(
-
-    diagnosisId,
-
-    articles
-
-  ).filter(article =>
-
-    ptValidateArticle(article).valid
-
-  );
+  const unique = new Map();
+  for (const article of ptFindReadableByDiagnosis(diagnosisId, articles)) {
+    if (!unique.has(article.id) && ptValidateArticle(article).valid) unique.set(article.id, article);
+  }
+  return [...unique.values()];
 
 }
 
@@ -961,9 +955,8 @@ function ptOpenRelatedItem(
 
     typeof actions.getItems !== 'function' ||
 
-    typeof actions.switchProject !== 'function' ||
-
-    typeof actions.openItem !== 'function'
+    (typeof actions.navigate !== 'function' &&
+      (typeof actions.switchProject !== 'function' || typeof actions.openItem !== 'function'))
 
   ) {
 
@@ -1021,6 +1014,8 @@ function ptOpenRelatedItem(
 
   }
 
+
+  if (typeof actions.navigate === 'function') return actions.navigate(project, id);
 
   actions.switchProject(project);
 

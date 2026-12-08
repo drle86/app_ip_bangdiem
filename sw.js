@@ -1,9 +1,9 @@
 
 // ==========================================
-// SERVICE WORKER - v0.8.12d
+// SERVICE WORKER - v0.8.12e
 // ==========================================
 
-const CACHE_NAME = 'lam-sang-v0-8-12d';
+const CACHE_NAME = 'lam-sang-v0-8-12e';
 
 const ASSETS = [
 
