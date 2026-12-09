@@ -157,7 +157,7 @@ function renderScoreV6(id) {
             id="score_${f.id}"
             class="search-input"
             type="text"
-            inputmode="${numericInputMode(f, f.min === undefined || f.min < 0)}"
+            inputmode="${numericInputMode(f)}"
             autocomplete="off"
             placeholder="Nhập số liệu"
             style="margin-top:10px;font-size:16px"

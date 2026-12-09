@@ -3,7 +3,7 @@
 // CẤU HÌNH CHUNG - SỔ TAY LÂM SÀNG v0.8.11e
 // ==========================================
 
-const APP_VERSION = '0.8.12i';
+const APP_VERSION = '0.8.13b';
 
 // ==========================================
 // DANH MỤC CHUYÊN KHOA
@@ -432,9 +432,18 @@ function saveListSettings() {
   }
 }
 
-function numericInputMode(field, allowsNegative = field.allowNegative === true) {
-  if (allowsNegative && !(field.min >= 0)) return 'text';
+function allowsNegativeInput(field) {
+  return field.allowNegative === true && !(field.min >= 0);
+}
+
+function numericInputMode(field) {
   return field.integer ? 'numeric' : 'decimal';
+}
+
+function toggleNumericSign(value) {
+  const text = normalizeNumericSign(value.trim());
+  if (!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(text)) return value;
+  return text.startsWith('-') ? text.slice(1) : '-' + text.replace(/^\+/, '');
 }
 
 function keyboardInset(layoutHeight, viewportHeight, scale, editing) {
