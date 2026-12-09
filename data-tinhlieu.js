@@ -1203,8 +1203,8 @@ DATA_TINH_LIEU.push({
   categories:['picu','emergency','respiratory','nephrology','endocrinology'],
   analysis:'blood-gas',
   fields:BG_FIELDS,
-  formula:'Henderson–Hasselbalch; bù trừ; AG; Delta ratio; P/F, S/F, OI, OSI',
-  note:'Chỉ tự diễn giải khí máu động mạch ở trẻ 28 ngày đến dưới 18 tuổi; chưa kiểm định lâm sàng. Chọn nguồn bicarbonate, xác minh loại mẫu, thời điểm và phương pháp. AG tham chiếu không kali, albumin nhập g/L. Các trường bổ sung có thể bỏ trống.',
+  formula:'Bù trừ theo pH, PaCO₂ và HCO₃ nhập trực tiếp; AG; Delta ratio; P/F, S/F, OI, OSI',
+  note:'Chỉ tự diễn giải khí máu động mạch ở trẻ 28 ngày đến dưới 18 tuổi; chưa kiểm định lâm sàng. Nhập HCO₃ trực tiếp. Total CO₂ hóa sinh dùng riêng cho AG khi có. Xác minh loại mẫu, thời điểm và phương pháp. AG tham chiếu không kali, albumin nhập g/L. Các trường bổ sung có thể bỏ trống.',
   references:[
     {text:'Paediatric acid-base disorders: A case-based review of procedures and pitfalls.',url:'https://pubmed.ncbi.nlm.nih.gov/24381489/'},
     {text:'Will the Real Bicarbonate Please Stand Up? AnnalsATS 2022.',url:'https://doi.org/10.1513/AnnalsATS.202111-1286CC'},

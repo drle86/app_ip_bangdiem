@@ -3,9 +3,9 @@ const BG_FIELDS=[
   {id:'sample',label:'Loại mẫu',unit:'',type:'select',options:['Động mạch','Tĩnh mạch','Mao mạch'].map(value=>({value,label:value}))},
   {id:'age',label:'Nhóm tuổi',unit:'',type:'select',options:['28 ngày đến dưới 18 tuổi','Sơ sinh dưới 28 ngày','Từ 18 tuổi'].map(value=>({value,label:value}))},
   {id:'ph',label:'pH',unit:'',min:6,max:8},
-  {id:'pco2',label:'PCO₂',unit:'mmHg'},
+  {id:'pco2',label:'PaCO₂',unit:'mmHg'},
   {id:'hco3',label:'Actual HCO₃ từ máy khí máu',unit:'mmol/L',optional:true},
-  {id:'hco3Source',label:'Nguồn dùng để phân tích',unit:'',type:'select',optional:true,options:['Actual HCO₃','Total CO₂','Tính từ pH và PaCO₂','Chưa xác định'].map(value=>({value,label:value}))},
+  {id:'hco3Source',label:'Nguồn HCO₃ đã nhập',unit:'',type:'select',optional:true,options:['Actual HCO₃','Chưa xác định'].map(value=>({value,label:value}))},
   {id:'totalCO2',label:'Total CO₂ hóa sinh',unit:'mmol/L',optional:true},
   {id:'course',label:'Diễn biến nếu đã xác định',unit:'',type:'select',optional:true,options:['Chưa xác định','Cấp','Mạn','Cấp trên nền mạn','Không rõ'].map(value=>({value,label:value}))},
   ...[
@@ -40,21 +40,6 @@ const BG_GROUPS = [
 const BG_CONFIDENCE={ok:'Có dữ liệu',conditional:'Có điều kiện',missing:'Thiếu dữ liệu',warning:'Cần kiểm tra'};
 const BG_NAMES = {MA:'Toan chuyển hóa', MK:'Kiềm chuyển hóa', RA:'Toan hô hấp', RK:'Kiềm hô hấp'};
 const bgFmt = n => Number(n.toFixed(3)).toString();
-const bgHH = (h, p) => 6.1 + Math.log10(h / (0.03 * p));
-
-function bgBicarbonate(v) {
-  const calculated = 0.03 * v.pco2 * 10 ** (v.ph - 6.1);
-  const source = v.hco3Source ||
-    (v.hco3 !== undefined ? 'Actual HCO₃' : v.totalCO2 !== undefined ? 'Total CO₂' : '');
-  if (source === 'Tính từ pH và PaCO₂') {
-    return {h:calculated, source, conditional:true, calculated, invalid:false};
-  }
-  const h = source === 'Total CO₂' ? v.totalCO2 : v.hco3;
-  const discrepancy = h === undefined ? null : Math.abs(v.ph - bgHH(h,v.pco2));
-  const invalid = source === 'Actual HCO₃' && discrepancy !== null && discrepancy > 0.05;
-  return {h, source, calculated, discrepancy, invalid, conditional:source !== 'Actual HCO₃'};
-}
-
 function bgCompensation(mode,h,p) {
   if (mode === 'MA') return {actual:p,unit:'mmHg',formula:'Winter: 1,5 × HCO₃ + 8 ± 2',
     ranges:[['Winter',1.5*h+6,1.5*h+10]]};
@@ -73,27 +58,18 @@ function bgCompensation(mode,h,p) {
     ranges:ranges.filter(([,lo,hi])=>lo>0&&hi>=lo)};
 }
 
-function bgAcidBase(v, bicarbonate, add, conclusions) {
-  const {h,source,calculated,discrepancy,invalid,conditional}=bicarbonate;
-  const {ph,pco2:p}=v;
+function bgAcidBase(v,add,conclusions) {
+  const {ph,pco2:p,hco3:h}=v;
+  const conditional=v.hco3Source==='Chưa xác định';
   const acid=ph<7.35,alk=ph>7.45;
   add('Tình trạng pH',acid?'Toan máu.':alk?'Kiềm máu.':'pH trong khoảng 7,35–7,45; không loại trừ rối loạn.','ok');
-  const entered=[
-    v.hco3!==undefined?'Actual HCO₃ nhập '+bgFmt(v.hco3)+' mmol/L':null,
-    v.totalCO2!==undefined?'Total CO₂ hóa sinh nhập '+bgFmt(v.totalCO2)+' mmol/L':null
-  ].filter(Boolean).join('; ');
-  let note='pH nhập '+bgFmt(ph)+'; PaCO₂ '+bgFmt(p)+' mmHg; HCO₃ tính '+bgFmt(calculated)+' mmol/L.';
-  if(entered)note+=' '+entered+'.';
-  if(h!==undefined&&source==='Actual HCO₃'){
-    note+=' pH tính từ Actual HCO₃: '+bgFmt(bgHH(h,p))+'; sai lệch '+bgFmt(discrepancy)+'.';
+  if (h===undefined) {
+    add('Nguồn bicarbonate','Cần nhập HCO₃ trực tiếp để phân tích kiềm toan.','missing');
+    return;
   }
-  if (invalid) note+=' Actual HCO₃ không nhất quán. Giữ nguyên số đã nhập; chưa kết luận kiềm toan.';
-  else if(source==='Total CO₂') note+=' Total CO₂ là phép đo độc lập. Kiểm tra thời điểm, loại mẫu và phương pháp; giả thuyết có điều kiện.';
-  else if(source==='Chưa xác định') note+=' Chưa xác minh nguồn bicarbonate; giả thuyết có điều kiện.';
-  else if(source==='Tính từ pH và PaCO₂') note+=' Giá trị suy từ hai thông số hiện tại, không phải phép đo độc lập.';
-  add('Nguồn bicarbonate và tính nhất quán',note,invalid?'warning':h===undefined?'missing':conditional?'conditional':'ok',
-    'Henderson–Hasselbalch: pH = 6,1 + log₁₀(HCO₃ ÷ (0,03 × PaCO₂)).');
-  if(invalid||h===undefined) return;
+  const note='pH nhập '+bgFmt(ph)+'; PaCO₂ nhập '+bgFmt(p)+' mmHg; HCO₃ nhập '+bgFmt(h)+' mmol/L.';
+  add('Nguồn bicarbonate',note+(conditional?' Chưa xác minh nguồn bicarbonate; giả thuyết có điều kiện.':''),
+    conditional?'conditional':'ok');
   const modes=[];
   if(acid){
     if(h<24)modes.push('MA');
@@ -145,19 +121,18 @@ function bgAcidBase(v, bicarbonate, add, conclusions) {
   add('Rối loạn nguyên phát',assessment,confidence);
   conclusions.unshift(assessment);
   if(modes.some(x=>x==='RA'||x==='RK')||v.course==='Cấp trên nền mạn'||v.baselineTrusted){
-    bgCourse(v,bicarbonate,add);
+    bgCourse(v,add);
   }
 }
 
-function bgCourse(v,b,add) {
+function bgCourse(v,add) {
   let text=v.course&&v.course!=='Chưa xác định'&&v.course!=='Không rõ'
     ?'Diễn biến người dùng ghi nhận: '+v.course+'.'
     :'Diễn biến chưa xác định.';
   text+=' Không xác định cấp/mạn chỉ từ một mẫu.';
-  const trusted=v.baselineTrusted==='Có'&&[v.basePh,v.basePco2,v.baseHco3].every(x=>x!==undefined)&&
-    Math.abs(v.basePh-bgHH(v.baseHco3,v.basePco2))<=0.05;
-  if(trusted&&b.source==='Actual HCO₃'&&!b.invalid&&b.h!==undefined){
-    const dp=v.pco2-v.basePco2, dh=b.h-v.baseHco3;
+  const trusted=v.baselineTrusted==='Có'&&[v.basePh,v.basePco2,v.baseHco3].every(x=>x!==undefined);
+  if(trusted&&v.hco3Source!=='Chưa xác định'){
+    const dp=v.pco2-v.basePco2, dh=v.hco3-v.baseHco3;
     text+=' So với mẫu nền: ΔPaCO₂ '+bgFmt(dp)+' mmHg, ΔHCO₃ '+bgFmt(dh)+' mmol/L, ΔpH '+bgFmt(v.ph-v.basePh)+'.';
     if(dp!==0){
       const bounds=[dp/10,2*dp/10].sort((a,b)=>a-b);
@@ -197,23 +172,20 @@ function bgAnalyze(raw){
     add('1. Phạm vi','Chỉ hỗ trợ tự diễn giải khí máu động mạch ở trẻ ngoài giai đoạn sơ sinh đến dưới 18 tuổi.');
     return finish('unsupported','Ngoài phạm vi thuật toán; cần đánh giá theo loại mẫu và tuổi.');
   }
-  const acidInputs = has('ph','pco2') && !issues.some(x=>x.id==='hco3Source');
-  const bicarbonate = acidInputs ? bgBicarbonate(v) : {h:undefined,invalid:false};
-  if (acidInputs) bgAcidBase(v,bicarbonate,add,conclusions);
-  else add('Kiềm toan','Thiếu bộ dữ liệu pH, PaCO₂ và nguồn bicarbonate hợp lệ.','missing');
-  if (bicarbonate.invalid) conclusions.unshift('Dữ liệu kiềm toan không nhất quán. Các phần độc lập vẫn được kiểm tra.');
-  if (bicarbonate.h===undefined && !issues.some(x=>['ph','pco2','hco3','totalCO2','hco3Source'].includes(x.id))) {
-    issues.push({status:'missing',field:'Bicarbonate theo nguồn đã chọn',id:'hco3'});
+  if (has('ph','pco2') && !issues.some(x=>x.id==='hco3Source')) bgAcidBase(v,add,conclusions);
+  else add('Kiềm toan','Cần nhập trực tiếp pH, PaCO₂ và HCO₃ hợp lệ.','missing');
+  if (!has('hco3') && !issues.some(x=>x.id==='hco3')) {
+    issues.push({status:'missing',field:'HCO₃ nhập trực tiếp',id:'hco3'});
   }
   if (issues.length) add('Giới hạn dữ liệu',issues.map(x=>(x.status==='missing'?'Thiếu: ':'Không hợp lệ: ')+x.field).join('; ')+'.','warning');
-  const agReferenceInvalid = bgAnionGap(v,bicarbonate,add,conclusions);
+  const agReferenceInvalid = bgAnionGap(v,add,conclusions);
   bgOxygenation(v,add,conclusions);
   bgSupplementary(v,add);
-  const status=issues[0]?.status || (bicarbonate.invalid||agReferenceInvalid?'inconsistent':'ok');
+  const status=issues[0]?.status || (agReferenceInvalid?'inconsistent':'ok');
   return finish(status,conclusions.join(' '));
 }
 
-function bgAnionGap(v,bicarbonate,add,conclusions) {
+function bgAnionGap(v,add,conclusions) {
   const has=(...ids)=>ids.every(id=>v[id]!==undefined);
   const fmt=bgFmt;
   const chemistry = v.totalCO2 !== undefined;
@@ -231,9 +203,9 @@ function bgAnionGap(v,bicarbonate,add,conclusions) {
         ?'Thiếu albumin, chưa hiệu chỉnh.'
         :`AG hiệu chỉnh ${fmt(corrected)} mmol/L.`) +
       (chemistry?' Dùng Total CO₂ hóa sinh.':' Dùng Actual HCO₃ nhập.') +
-      ' Cần mẫu cùng thời điểm và tham chiếu phù hợp.', v.agPair==='Có'&&(chemistry||!bicarbonate.invalid)?'ok':'conditional');
-    if (!chemistry && (bicarbonate.invalid || v.hco3Source==='Chưa xác định')) {
-      add('6. Delta ratio','Chưa phân loại: Actual HCO₃ không nhất quán hoặc chưa xác minh nguồn.','conditional');
+      ' Cần mẫu cùng thời điểm và tham chiếu phù hợp.', v.agPair==='Có'&&(chemistry||v.hco3Source!=='Chưa xác định')?'ok':'conditional');
+    if (!chemistry && v.hco3Source==='Chưa xác định') {
+      add('6. Delta ratio','Chưa phân loại: chưa xác minh nguồn HCO₃.','conditional');
     } else if(!agReferenceInvalid && has('agUpper')){
       const above=(corrected??ag)>v.agUpper;
       if(above){
@@ -246,7 +218,7 @@ function bgAnionGap(v,bicarbonate,add,conclusions) {
       }else{
         add('5. Đối chiếu AG','Không vượt giới hạn trên đã nhập; không loại trừ toan chuyển hóa.');
       }
-      if(corrected!==null&&above&&has('agRef')&&h<24&&corrected>v.agRef&&(chemistry||(!bicarbonate.invalid&&bicarbonate.source==='Actual HCO₃'))){
+      if(corrected!==null&&above&&has('agRef')&&h<24&&corrected>v.agRef&&(chemistry||v.hco3Source!=='Chưa xác định')){
         const ratio=(corrected-v.agRef)/(24-h);
         const hint=ratio<1
           ?'Gợi ý thêm thành phần toan chuyển hóa AG không tăng.'

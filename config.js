@@ -3,7 +3,7 @@
 // CẤU HÌNH CHUNG - SỔ TAY LÂM SÀNG v0.8.11e
 // ==========================================
 
-const APP_VERSION = '0.8.13b';
+const APP_VERSION = '0.8.13b-p1';
 
 // ==========================================
 // DANH MỤC CHUYÊN KHOA

@@ -1,6 +1,6 @@
-const APP_VERSION = '0.8.13b';
-const CACHE_NAME = 'lam-sang-v0-8-13b';
-const RELEASE_ID = 'b889db977c392a5190fcc63ea775ef8988f3850563559f591a7c39ff161d46f1';
+const APP_VERSION = '0.8.13b-p1';
+const CACHE_NAME = 'lam-sang-v0-8-13b-p1';
+const RELEASE_ID = 'a65aa1a0375cb378803851d703d8041338183e20cf3855c59c1186a734267eda';
 const RELEASE_ASSETS = {
   "./": "7254d145bac68b7c7e94867c4ac47cd995ba9906bdb4817500074158e7e7507b",
   "./index.html": "7254d145bac68b7c7e94867c4ac47cd995ba9906bdb4817500074158e7e7507b",
@@ -8,7 +8,7 @@ const RELEASE_ASSETS = {
   "./icon-180.png": "519627f9942e00f716b0c493539d416b54a7b2b8402db9328ec4147c232af76b",
   "./icon-192.png": "b7e1a39bd8443459dab918a52d69527333f826864a9928fa25ca54ffbeab861d",
   "./icon-512.png": "118e4ea64c69d155adde3ee1b04850916afea213df5300634dab7de780e1ec6c",
-  "./config.js": "1068e862bb041ffd7a43bca50fb392c5136d6709a8c72c768a340dc4b71def37",
+  "./config.js": "8bb25c80deea45beaa35626c018c4ed0874468c8a42fd61199f3250d7866c128",
   "./score-engine.js": "1a4f1a6a9ccf451f6dcf3838b741f17a47a8f5fb6470acc25b98bdbdd67ee36d",
   "./data-bangdiem.js": "f0eb315dffac335dc08c7323736d8a1b983a58b625ab39c93329f0d64685d07c",
   "./diagnosis-engine.js": "e91fa7faf1ef7475fcdacd50e153d8bf3ccb19722709537089d0bc62d5611bcc",
@@ -19,8 +19,8 @@ const RELEASE_ASSETS = {
   "./data-phacdo.js": "9eaf840ba68b982508e45f16196f1b18ae80f5983b24636126edf3fdf3264d10",
   "./protocol-engine.js": "f85146e147305611f57985e5e1db3bd3916b0f083ecae980af77b9a1d19b9ed9",
   "./calculation-engine.js": "62f050c5653c8d5fb7d5620194521eadf765390b780bc6a5aec182bb3451d7b5",
-  "./blood-gas-engine.js": "d32a200e141329b35209032f1de90af9c23f9bf07b769ea38f0a9ee771710131",
-  "./data-tinhlieu.js": "528a3fd544396ef766e0282d4d6772981162c2ec270bb46161a14556679fdbeb"
+  "./blood-gas-engine.js": "01bf56294a8d9e683361898612aa7915fd112eb2f210e62943b5708e66e35358",
+  "./data-tinhlieu.js": "9d0645e56f2834f7e0350afad21b8895cfc82cc58825fc2289c3d7496a260b2a"
 };
 const SCOPE = self.registration.scope;
 const CACHE_PREFIX = 'lam-sang:' + encodeURIComponent(SCOPE) + ':';
