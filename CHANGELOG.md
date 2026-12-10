@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## v1.0.1 · 10/12/2026
+
+Ổn định bốn tab trong worktree độc lập. Đổi tên thành Sổ tay BS Nhi. Thêm công cụ lao nhạy cảm A2/B2 trong phạm vi hỗ trợ, Colistin IV/khí dung và Amphotericin B liposomal theo nhãn đã đối chiếu. Khóa các nhánh nguồn thiếu hoặc mâu thuẫn, xem ANTIMICROBIAL-SPEC.md. Chuẩn bị bundle Cloudflare Workers từ manifest, xem CLOUDFLARE-RELEASE.md. Chưa triển khai. Mục tiêu offline 30 ngày chưa kích hoạt.
+
+Hồi quy 881 PASS, 0 FAIL (khí máu 44, tính toán 262, phác đồ 182, Clinical 378, kháng nhiễm khuẩn 15). Kiểm tra Edge tại 320, 375, 390, 414, 430 px và tải lại offline đạt. Giữ clinical:'unvalidated'.
+
 ## v0.8.13b-p1 · 09/12/2026
 
 Phân tích khí máu dùng pH, PaCO₂ và HCO₃ nhập trực tiếp. Gỡ phép suy HCO₃ theo Henderson–Hasselbalch, phép đối chiếu và điều kiện chặn theo sai lệch. Giữ công thức bù trừ, AG, hiệu chỉnh albumin, delta ratio và oxy hóa. Total CO₂ hóa sinh tiếp tục dùng riêng cho AG. Đối chiếu khí máu nền dùng ba giá trị nhập và xác nhận của người dùng.

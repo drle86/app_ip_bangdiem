@@ -1,0 +1,146 @@
+// Công cụ thử nghiệm v1.0.1. Trích số liệu theo nguồn, không chọn liều thay bác sĩ.
+const antimicrobialSources = {
+  tb:{text:'Bộ Y tế, 162/QĐ-BYT (2024), mục 2.1.2 và Phụ lục 6, Bảng 1 và các bảng FDC, trang in 179–182.',
+    url:'https://static.luatvietnam.vn/uploaded/VIETLAWFILE/2024/1/162_QD_BYT_240124101457.pdf'},
+  col:{text:'Dược thư Quốc gia Việt Nam 2022, chuyên luận Colistin, mục 10.2.1–10.2.2 trên bản tra cứu.',
+    url:'https://trungtamthuoc.com/hoat-chat/colistin'},
+  consensus:{text:'Tsuji và cộng sự (2019), quy ước CBA/CMS.',
+    url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC7437259/'},
+  fungal:{text:'Bộ Y tế, 3429/QĐ-BYT (2021), mục 3.2.1 và Phụ lục 1–3.',
+    url:'https://luatvietnam.vn/y-te/quyet-dinh-3429-qd-byt-bo-y-te-205399-d1.html'},
+  liposomal:{text:'Nhãn Hoa Kỳ của AmBisome liposomal 50 mg, Pediatric Use và Dosage and Administration.',
+    url:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f7be6506-4d20-401e-a0ff-02ad7c33158a'}
+};
+
+const pediatricTbTargets={H:[10,7,15,300],R:[15,10,20],Z:[35,30,40],E:[20,15,25]};
+
+function colistinUnitReference(miu) {
+  return {iu:miu*1e6,cba:miu*33,cms:miu*80};
+}
+
+function antimicrobialTools() {
+  const quality={development:'implemented',evidence:'preliminary',software:'partial',clinical:'unvalidated'};
+  const age=calcField('age','Tuổi','tháng',{allowZero:true});
+  const weight=calcField('weight','Cân nặng','kg');
+  const confirmed=(id,label)=>calcChoice(id,label,['Đã xác nhận']);
+  const result=calcOutput;
+  const tbName=(phase,med)=>phase+' · '+med;
+  const infantNeb='Dưới 2 tuổi';
+  return [
+    {
+      id:'tb-pediatric',title:'Liều thuốc lao nhạy cảm ở trẻ em',
+      subtitle:'Đối chiếu phác đồ đã chọn và bảng FDC',keywords:'isoniazid rifampicin ethambutol pyrazinamid',
+      medication:true,quality,references:[antimicrobialSources.tb],
+      note:'Bản thử nghiệm, chưa được chủ dự án thẩm định. Phạm vi 3 tháng đến dưới 16 tuổi. Chỉ tính sau khi đã xác nhận lao nhạy cảm và phác đồ. Lao màng não, A2a, B2a, lao kháng thuốc hoặc các trường hợp cá thể hóa chưa có kết quả tự động.',
+      formula:'Liều thực tế = hàm lượng × số viên trong bảng. Liều/kg = liều thực tế ÷ cân nặng.',
+      fields:[age,weight,
+        calcChoice('form','Thể lâm sàng',['Lao phổi','Lao ngoài phổi phù hợp A2','Lao xương khớp','Lao hệ thần kinh trung ương','Thể không nặng đang xem xét A2a','Khác hoặc nghi kháng thuốc']),
+        calcChoice('regimen','Phác đồ do bác sĩ xác định',['A2','A2a','B2','B2a']),
+        calcChoice('method','Cách trình bày',['FDC theo bảng','Liều tham chiếu từng hoạt chất']),
+        confirmed('susceptible','Đã đánh giá lao nhạy cảm và điều kiện phác đồ')],
+      calculate(v){
+        const a2=v.regimen==='A2'&&['Lao phổi','Lao ngoài phổi phù hợp A2'].includes(v.form);
+        const b2=v.regimen==='B2'&&v.form==='Lao xương khớp';
+        const pediatricForm=v.weight<25;
+        if ((!a2&&!b2)||v.age<3||v.age>=192||v.weight<4||v.weight>=65||(!pediatricForm&&v.method!=='FDC theo bảng')) {
+          throw Error('Ngoài phạm vi đã xác minh của công cụ.');
+        }
+        const tablets=pediatricForm ? [8,12,16,25].findIndex(limit=>v.weight<limit)+1 :
+          v.weight<30 ? 2 : v.weight<35 ? 3 : 4;
+        const strengths=pediatricForm ? {H:50,R:75,Z:150,E:100} : {H:75,R:150,Z:400,E:275};
+        const out=[];
+        for(const [phase,meds] of [['Tấn công',['H','R','Z','E']],['Duy trì',['H','R']]]){
+          if(v.method==='FDC theo bảng'){
+            const product=phase==='Tấn công'
+              ? (pediatricForm?'RHZ 75/50/150 và E 100 (mỗi loại)':'HRZE 75/150/400/275')
+              : (pediatricForm?'RH 75/50':'HR 75/150');
+            out.push(result(phase+' · '+product,tablets,'viên/ngày'));
+          }
+          for(const med of meds){
+            const [target,,,max]=pediatricTbTargets[med];
+            const mg=v.method==='FDC theo bảng'?strengths[med]*tablets:Math.min(target*v.weight,max??Infinity);
+            out.push(result(tbName(phase,med),mg,'mg/ngày'),result(tbName(phase,med)+' theo cân nặng',mg/v.weight,'mg/kg/ngày'));
+          }
+        }
+        return out;
+      },
+      explain(v,rows){
+        const months=v.regimen==='B2'?10:4;
+        return {steps:['Tấn công 2 tháng; duy trì '+months+' tháng; tổng '+(months+2)+' tháng. Dùng hàng ngày.',
+          v.weight<25 ? 'Bảng FDC trẻ em: 4–<8, 8–<12, 12–<16, 16–<25 kg.'
+            : 'Bảng 6 FDC cho trẻ em/vị thành niên từ 25 kg. Bậc 25–<30 kg dựa trên ý kiến bác sĩ lâm sàng.',
+          'Không làm tròn hoặc bẻ viên ngoài bảng.',
+          ...Object.entries(pediatricTbTargets).map(([name,[target,min,max,cap]])=>name+': mục tiêu '+target+
+            ', khoảng '+min+'–'+max+' mg/kg/ngày'+(cap?' · tối đa '+cap+' mg/ngày trong bảng liều chung':'')+'.')],
+          limits:v.weight>=25 ? undefined : rows.filter(row=>{
+            if(row.unit!=='mg/kg/ngày')return false;
+            const key=row.label.split(' · ')[1][0];
+            const [,min,max]=pediatricTbTargets[key];
+            return row.value<min||row.value>max;
+          }).map(row=>'Ngoài khoảng mg/kg tham chiếu: '+row.label+'. Kiểm tra lại loại viên, cân nặng và bảng nguồn.')};
+      }
+    },
+    {
+      id:'colistin',title:'Colistin (colistimethate sodium)',
+      subtitle:'Truyền tĩnh mạch hoặc khí dung',keywords:'cms cba miu iu colistimethate',
+      medication:true,quality,references:[antimicrobialSources.col,antimicrobialSources.consensus],
+      note:'Cảnh báo độc tính thận và thần kinh. Xác minh chế phẩm CMS, chức năng thận và chỉ định trước khi dùng. IV chỉ tính đến 40 kg và khi chức năng thận bình thường, ổn định. Khí dung bỏ trống đúng 2 tuổi theo nguồn. Khí dung có nguy cơ ho, co thắt phế quản. Dung môi và phương pháp phụ thuộc nhãn chế phẩm.',
+      advancedNote:'HSCC, Cockcroft–Gault và lọc máu: chưa kích hoạt. Chưa xác minh dữ liệu Sanford Guide.',
+      formula:'IV: kg × IU/kg/ngày ÷ 3. Khí dung: MIU/lần × số lần/ngày.',
+      fields:[{...calcChoice('route','Đường dùng',['Tĩnh mạch','Khí dung']),clears:['ivDose','nebDose','frequency','renal']},age,
+        {...weight,when:v=>v.route==='Tĩnh mạch'},
+        {...confirmed('renal','Đã xác nhận chức năng thận bình thường và ổn định'),when:v=>v.route==='Tĩnh mạch'},
+        calcField('ivDose','Mức liều bác sĩ đã chọn','IU/kg/ngày',{min:75000,max:150000,when:v=>v.route==='Tĩnh mạch'}),
+        calcField('nebDose','Liều bác sĩ đã chọn','MIU/lần',{when:v=>v.route==='Khí dung'}),
+        calcField('frequency','Số lần khí dung','lần/ngày',{min:2,max:3,integer:true,when:v=>v.route==='Khí dung'})],
+      calculate(v){
+        if(v.age>=216)throw Error('Ngoài phạm vi nhi khoa.');
+        if(v.route==='Tĩnh mạch'){
+          if(v.weight>40||v.age<1)throw Error('Chưa hỗ trợ phạm vi này.');
+          const day=v.ivDose*v.weight;
+          return [result('Mỗi lần',day/3,'IU/lần'),result('Mỗi lần',day/3e6,'MIU/lần'),
+            result('Trong 24 giờ',day/1e6,'MIU/ngày'),result('Khoảng cách',8,'giờ')];
+        }
+        if(v.age===24)throw Error('Nguồn không quy định đúng 2 tuổi.');
+        const young=v.age<24, high=young?1:2, low=young?0.5:1, cap=young?2:6;
+        const day=v.nebDose*v.frequency;
+        if(v.nebDose<low||v.nebDose>high||day>cap||(young&&v.frequency!==2)) {
+          throw Error('Ngoài khoảng của nguồn.');
+        }
+        return [result('Mỗi lần',v.nebDose,'MIU/lần'),result('Trong 24 giờ',day,'MIU/ngày'),result('Tối đa theo nguồn',cap,'MIU/ngày')];
+      },
+      explain(v){
+        const reference=colistinUnitReference(1);
+        return {steps:[v.route==='Tĩnh mạch'
+          ?'Khoảng theo cân nặng: '+(75000*v.weight)+'–'+(150000*v.weight)+' IU/ngày; chia 3 lần.'
+          :v.age<24?'Dưới 2 tuổi: 0,5–1 MIU/lần, 2 lần/ngày.':'Trên 2 tuổi: 1–2 MIU/lần, 2–3 lần/ngày.',
+          'Quy đổi tham chiếu: 1 MIU = '+reference.iu+' IU ≈ '+reference.cba+
+          ' mg CBA ≈ '+reference.cms+' mg khối lượng CMS. Kiểm tra nhãn, không kê đơn theo mg CMS.']};
+      }
+    },
+    {
+      id:'amphotericin-b',title:'Amphotericin B · tính pha truyền',
+      subtitle:'Đối chiếu riêng từng dạng bào chế',keywords:'liposomal ablc deoxycholate lipid',
+      medication:true,quality,references:[antimicrobialSources.fungal,antimicrobialSources.liposomal],
+      note:'Chỉ tính cho đúng chế phẩm liposomal 50 mg có nhãn được dẫn. Các dạng không tương đương. Kiểm tra tương kỵ, phản ứng truyền, chức năng thận, kali và magie.',
+      formula:'mg = kg × mg/kg; mL cần rút = mg ÷ nồng độ hoàn nguyên; mL cuối = mg ÷ nồng độ đích; mL/giờ = mL cuối ÷ giờ.',
+      fields:[age,weight,calcChoice('form','Dạng bào chế',['Liposomal','ABLC','Deoxycholate']),
+        calcChoice('indication','Chỉ định đã xác nhận',['Điều trị kinh nghiệm sốt giảm bạch cầu trung tính']),
+        confirmed('product','Nhãn phù hợp đúng chế phẩm được dẫn'),calcField('vial','Hàm lượng lọ','mg',{min:50,max:50}),
+        calcField('dose','Liều bác sĩ đã chọn','mg/kg',{min:3,max:3}),
+        calcField('concentration','Nồng độ cuối','mg/mL',{min:1,max:2}),
+        calcField('minutes','Thời gian truyền theo nhãn','phút',{min:120,max:120})],
+      calculate(v){
+        if(v.form!=='Liposomal'||v.age<1||v.age>=204)throw Error('Chưa xác minh dạng hoặc tuổi.');
+        const mg=v.weight*v.dose, vials=Math.ceil(mg/v.vial), volume=mg/v.concentration;
+        return [result('Liều',mg,'mg'),result('Số lọ cần chuẩn bị',vials,'lọ'),
+          result('Nước cất pha tiêm mỗi lọ',12,'mL/lọ'),result('Nồng độ hoàn nguyên',4,'mg/mL'),
+          result('Thể tích rút',mg/4,'mL'),result('Thể tích cuối với glucose 5%',volume,'mL'),
+          result('Nồng độ truyền',v.concentration,'mg/mL'),result('Thời gian',v.minutes,'phút'),
+          result('Tốc độ',volume/(v.minutes/60),'mL/giờ')];
+      },
+      explain(){return {steps:['Dùng nước cất pha tiêm để hoàn nguyên và glucose 5% để pha loãng. Đối chiếu nhãn về lọc, đường truyền và tương kỵ.',
+        'Làm tròn lên số lọ để chuẩn bị. Khối lượng thuốc và thể tích được tính từ liều không làm tròn.']};}
+    }
+  ];
+}

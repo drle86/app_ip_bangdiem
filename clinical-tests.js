@@ -24,6 +24,7 @@ const files = [
   'protocol-engine.js',
   'calculation-engine.js',
   'blood-gas-engine.js',
+  'antimicrobial-tools.js',
   'data-tinhlieu.js'
 
 ];
@@ -4972,7 +4973,7 @@ assert.match(detailHtml, /Chưa kiểm định lâm sàng/,
   test('PWA manifest metadata', () => {
     assert.equal(
       manifest.name,
-      'Sổ Tay Lâm Sàng'
+      'Sổ tay BS Nhi'
     );
     assert.equal(manifest.display, 'standalone');
     assert.equal(manifest.lang, 'vi-VN');
@@ -6189,7 +6190,7 @@ test('Release inventory includes unique, categorized and unvalidated content and
   })())`);
   assert.deepEqual(JSON.parse(totals), {groups:[
     {count:16,planned:2,valid:true},{count:24,planned:0,valid:true},
-    {count:24,planned:0,valid:true},{count:38,planned:1,valid:true}
+    {count:24,planned:0,valid:true},{count:41,planned:1,valid:true}
   ],edges:24,unique:24,reverse:24,valid:true});
 });
 

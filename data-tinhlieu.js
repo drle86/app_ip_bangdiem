@@ -1365,6 +1365,8 @@ for (const id of ['dose-weight','dose-daily','dose-bsa','drug-concentration',
   }
 }
 
+DATA_TINH_LIEU.push(...antimicrobialTools());
+
 const CALC_GROUPS=[
   {
     id:'basic',
@@ -1374,7 +1376,7 @@ const CALC_GROUPS=[
   {
     id:'medication',
     title:'Tính liều và truyền thuốc',
-    ids:['dose-weight','dose-bsa','dose-daily','drug-concentration','drug-volume','infusion-rate','infusion-dose']
+    ids:['dose-weight','dose-bsa','dose-daily','drug-concentration','drug-volume','infusion-rate','infusion-dose','tb-pediatric','colistin','amphotericin-b']
   },
   {
     id:'fluid',
@@ -1450,6 +1452,9 @@ const CALC_SPECIALTIES={
   'total-fluid-intake':['neonatal','nutrition','picu'],
   'nutrition-intake':['neonatal','nutrition'],
   'blood-gas-interpretation':['picu','emergency','respiratory','nephrology','endocrinology'],
+  'tb-pediatric':['infectious','respiratory'],
+  colistin:['infectious','picu'],
+  'amphotericin-b':['infectious','hematology'],
   'renal-dose':['nephrology','picu']
 };
 for(const item of DATA_TINH_LIEU){

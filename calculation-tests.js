@@ -13,6 +13,7 @@ const ctx = vm.createContext({});
 for (const file of [
   'calculation-engine.js',
   'blood-gas-engine.js',
+  'antimicrobial-tools.js',
   'data-tinhlieu.js'
 ]) {
   vm.runInContext(
@@ -283,9 +284,9 @@ test('Formula exception', () => {
 // ==========================================
 
 test('Catalog integrity', () => {
-  assert.equal(items.length,38);
-  assert.equal(new Set(items.map(x=>x.id)).size,38);
-  assert.equal(items.filter(x=>!x.planned).length,37);
+  assert.equal(items.length,41);
+  assert.equal(new Set(items.map(x=>x.id)).size,41);
+  assert.equal(items.filter(x=>!x.planned).length,40);
   for(const item of items.filter(x=>!x.planned)){
     if(item.analysis==='blood-gas'){
       assert.equal(typeof run('bgAnalyze'),'function');
@@ -934,8 +935,8 @@ test('Calculation group IDs unique',()=>{
 });
 test('Calculation group membership',()=>{
   const grouped=Array.from(calcGroups).flatMap(g=>Array.from(g.ids));
-  assert.equal(grouped.length,38);
-  assert.equal(new Set(grouped).size,38);
+  assert.equal(grouped.length,41);
+  assert.equal(new Set(grouped).size,41);
   assert.deepEqual(grouped.sort(),Array.from(items,x=>x.id).sort());
 });
 test('Calculator group assignment',()=>{
@@ -947,7 +948,7 @@ test('Calculator group assignment',()=>{
   }
 });
 test('Active calculator group sizes',()=>{
-  const expected=[3,7,7,8,4,3,4,1];
+  const expected=[3,10,7,8,4,3,4,1];
   const actual=Array.from(
     calcGroups.filter(g=>g.id!=='planned'),
     g=>items.filter(x=>x.calcGroup===g.id&&!x.planned).length

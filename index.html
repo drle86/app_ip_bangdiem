@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Lâm Sàng" />
-    <title>Sổ Tay Lâm Sàng</title>
+    <title>Sổ tay BS Nhi</title>
 
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./icon-180.png" />
@@ -1542,6 +1542,7 @@ html[data-keyboard="open"] #appHeader[data-global-search="true"] .header-row { d
 <script src="protocol-engine.js"></script>
 <script src="calculation-engine.js"></script>
 <script src="blood-gas-engine.js"></script>
+<script src="antimicrobial-tools.js"></script>
 <script src="data-tinhlieu.js"></script>
 
 <script>
@@ -2729,6 +2730,7 @@ function renderCalcDetail(id) {
 
     </div>
 
+    ${item.advancedNote ? `<details class="card"><summary>Tính liều nâng cao</summary><p>${scoreEscape(item.advancedNote)}</p></details>` : ''}
     ${renderItemQuality('tinhlieu', item)}
     ${renderItemReferences(item)}
     <div class="ref-note">
@@ -2804,7 +2806,7 @@ function renderBloodGasResult(item,rawValues,box,copy){
   `;
   if(!['ok','inconsistent'].includes(r.status)) return;
   const text=[
-    'SỔ TAY LÂM SÀNG v'+APP_VERSION,
+    'SỔ TAY BS NHI v'+APP_VERSION,
     ...qualityLines('tinhlieu',item),
     item.title,
     bgReportText(r),
@@ -2881,7 +2883,7 @@ function updateCalcResult(item) {
         '<summary>Các bước tính và kiểm tra đơn vị</summary><ol>'+
         steps.map(line=>'<li>'+scoreEscape(line)+'</li>').join('')+'</ol></details>';
     enableResultCopy(copy, [
-      'SỔ TAY LÂM SÀNG v'+APP_VERSION, item.title,
+      'SỔ TAY BS NHI v'+APP_VERSION, item.title,
       ...qualityLines('tinhlieu',item),
       ...results.map(r=>r.label+': '+medicationNumber(r.value)+' '+r.unit),
       ...(limits || []), ...steps, item.note
@@ -2914,7 +2916,7 @@ function updateCalcResult(item) {
 
     // Tạo nội dung sao chép
     const text = [
-      'SỔ TAY LÂM SÀNG v' + APP_VERSION,
+      'SỔ TAY BS NHI v' + APP_VERSION,
       ...qualityLines('tinhlieu', item),
       'Thời điểm: ' + new Date().toLocaleString('vi-VN'),
       item.title,
