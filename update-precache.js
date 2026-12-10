@@ -6,7 +6,7 @@ const path = require('node:path');
 const {createHash} = require('node:crypto');
 const root = __dirname;
 const sw = path.join(root, 'sw.js');
-const source = fs.readFileSync(sw, 'utf8');
+const source = fs.readFileSync(sw, 'utf8').replace(/\r\n/g, '\n');
 const assetPattern = /const RELEASE_ASSETS = (\{[\s\S]*?\n\});/;
 const assets = JSON.parse(source.match(assetPattern)[1]);
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
