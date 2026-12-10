@@ -24,7 +24,7 @@ for(const [weight,tablets,firstMg] of [[4,1,50],[7.99,1,50],[8,2,100],[12,3,150]
   });
 }
 test('TB requires matching form, selected regimen and age',()=>{
-  for(const patch of [{age:2},{age:192},{weight:3.99},{weight:65},{regimen:'A2a'},{regimen:'B2a'},
+  for(const patch of [{age:2},{age:192},{weight:3.99},{weight:65},{regimen:'B2a'},
     {regimen:'B2',form:'Lao hệ thần kinh trung ương'},{form:'Khác hoặc nghi kháng thuốc'}]){
     assert.equal(calc('tb-pediatric',{...tb,...patch}).status,'error');
   }
@@ -32,6 +32,26 @@ test('TB requires matching form, selected regimen and age',()=>{
   const reference=calc('tb-pediatric',{...tb,method:'Liều tham chiếu từng hoạt chất'});
   assert.deepEqual(values(reference).slice(0,4),[80,10,120,15]);
   assert.equal(calc('tb-pediatric',{...tb,susceptible:''}).status,'missing');
+});
+test('A2a has HRZE for two months and only H/R for two months',()=>{
+  const a2a={...tb,regimen:'A2a',form:'Thể không nặng đang xem xét A2a',
+    a2aImaging:'Đã xác nhận',a2aMicrobiology:'Đã xác nhận',a2aClinical:'Đã xác nhận'};
+  for(const method of ['FDC theo bảng','Liều tham chiếu từng hoạt chất']){
+    const report=calc('tb-pediatric',{...a2a,method});
+    assert.equal(report.status,'ok');
+    assert.match(report.steps[0],/Tấn công 2 tháng; duy trì 2 tháng; tổng 4 tháng/);
+    const agents=phase=>Array.from(report.results.filter(r=>r.label.startsWith(phase)&&r.unit==='mg/ngày'),r=>r.label.at(-1));
+    assert.deepEqual(agents('Tấn công'),['H','R','Z','E']);
+    assert.deepEqual(agents('Duy trì'),['H','R']);
+    assert.ok(!report.results.some(r=>r.label.startsWith('Duy trì')&&/ · [EZ]/.test(r.label)));
+  }
+  for(const field of ['susceptible','a2aImaging','a2aMicrobiology','a2aClinical']){
+    assert.equal(calc('tb-pediatric',{...a2a,[field]:''}).status,'missing');
+  }
+  for(const patch of [{form:'Lao phổi'},{age:2.99},{age:192},{weight:3.99}]){
+    assert.equal(calc('tb-pediatric',{...a2a,...patch}).status,'error');
+  }
+  assert.equal(calc('tb-pediatric',{...a2a,age:3}).status,'ok');
 });
 const iv={route:'Tĩnh mạch',age:36,weight:40,renal:'Đã xác nhận',ivDose:75000};
 test('IV 40 kg, per-dose and daily units',()=>{
@@ -42,12 +62,17 @@ test('IV 40 kg, per-dose and daily units',()=>{
   assert.equal(calc('colistin',{...iv,renal:''}).status,'missing');
   for(const ivDose of [74999,150001,-1,0,Infinity])assert.equal(calc('colistin',{...iv,ivDose}).status,'invalid');
 });
-test('Neb at exact age boundary and daily cap',()=>{
-  const neb={route:'Khí dung',age:23.99,nebDose:1,frequency:2};
-  assert.deepEqual(values(calc('colistin',neb)),[1,2,2]);
-  assert.equal(calc('colistin',{...neb,age:24}).status,'error');
-  assert.equal(calc('colistin',{...neb,frequency:3}).status,'error');
-  assert.deepEqual(values(calc('colistin',{...neb,age:24.01,nebDose:2,frequency:3})),[2,6,6]);
+test('Neb restricts age to strictly more than 24 months',()=>{
+  const neb={route:'Khí dung',age:24.01,nebDose:1,frequency:2};
+  for(const age of [0,23.99,24]){
+    assert.equal(calc('colistin',{...neb,age}).status,'error');
+    assert.match(find('colistin').scopeError({...neb,age}),/Ngoài phạm vi hỗ trợ/);
+  }
+  assert.equal(find('colistin').scopeError(neb),undefined);
+  assert.equal(find('colistin').scopeError({...neb,...iv,age:24}),undefined);
+  assert.deepEqual(values(calc('colistin',neb)),[1,2,6]);
+  assert.deepEqual(values(calc('colistin',{...neb,nebDose:2,frequency:3})),[2,6,6]);
+  for(const nebDose of [0.99,2.01])assert.equal(calc('colistin',{...neb,nebDose}).status,'error');
 });
 test('Colistin conversion displays distinct bases',()=>{
   const convert=vm.runInContext('colistinUnitReference',ctx);

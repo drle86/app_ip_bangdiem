@@ -2859,13 +2859,13 @@ function updateCalcResult(item) {
 
   if (report.status !== 'ok') {
 
-    box.textContent =
+    box.textContent = item.scopeError?.(rawValues) ?? (
       report.status === 'missing'
         ? 'Nhập đầy đủ thông số để tính kết quả.'
         : report.status === 'invalid'
           ? 'Thông số không hợp lệ: ' + report.field + (report.reason==='ambiguous-separator'
             ? '. Dấu phân cách mơ hồ. Bỏ dấu hàng nghìn hoặc thêm chữ số 0 sau phần thập phân.' : '')
-          : 'Không tính được kết quả. Kiểm tra thông số.';
+          : 'Không tính được kết quả. Kiểm tra thông số.');
 
     return;
 

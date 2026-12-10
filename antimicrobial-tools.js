@@ -25,24 +25,34 @@ function antimicrobialTools() {
   const confirmed=(id,label)=>calcChoice(id,label,['Đã xác nhận']);
   const result=calcOutput;
   const tbName=(phase,med)=>phase+' · '+med;
-  const infantNeb='Dưới 2 tuổi';
+  const a2aCheck=(id,label)=>({...confirmed(id,label),when:v=>v.regimen==='A2a'});
   return [
     {
       id:'tb-pediatric',title:'Liều thuốc lao nhạy cảm ở trẻ em',
       subtitle:'Đối chiếu phác đồ đã chọn và bảng FDC',keywords:'isoniazid rifampicin ethambutol pyrazinamid',
-      medication:true,quality,references:[antimicrobialSources.tb],
-      note:'Bản thử nghiệm, chưa được chủ dự án thẩm định. Phạm vi 3 tháng đến dưới 16 tuổi. Chỉ tính sau khi đã xác nhận lao nhạy cảm và phác đồ. Lao màng não, A2a, B2a, lao kháng thuốc hoặc các trường hợp cá thể hóa chưa có kết quả tự động.',
+      medication:true,quality,references:[antimicrobialSources.tb,
+        {text:'Bộ Y tế, 3176/QĐ-BYT (2024), Bảng 15, mã phác đồ A2a.',
+          url:'https://trungtamytelagi.vn/Download.aspx?File=%2FUploads%2Ffiles%2FQuyetDinh%2F3176+Q%C4%90_BYT.pdf#page=100'},
+        {text:'WHO, hướng dẫn phác đồ bốn tháng cho lao nhạy cảm không nặng.',
+          url:'https://tbksp.who.int/en/node/3022'},
+        {text:'ATS/CDC/ERS/IDSA (2025), câu hỏi PICO 2.',
+          url:'https://doi.org/10.1164/RCCM.202410-2096ST'}],
+      note:'Bản thử nghiệm, chưa được chủ dự án thẩm định. Phạm vi 3 tháng đến dưới 16 tuổi. Chỉ tính sau khi đã xác nhận lao nhạy cảm và phác đồ. A2a cần xác nhận đủ ba tiêu chí mục 2.1.2 QĐ 162: tổn thương X-quang nhẹ theo danh mục, Xpert MTB/RIF hoặc Ultra âm tính, vết, rất thấp hoặc thấp, hoặc AFB âm tính, và triệu chứng nhẹ không cần nội trú. Loại trừ dấu hiệu nguy hiểm, khó thở liên tục, khò khè hoặc thở rít, suy dinh dưỡng nặng, suy hô hấp, nhiễm trùng nặng và dấu hiệu lao ngoài phổi theo mục này. Lao màng não, B2a, lao kháng thuốc và các trường hợp cá thể hóa chưa có kết quả tự động.',
       formula:'Liều thực tế = hàm lượng × số viên trong bảng. Liều/kg = liều thực tế ÷ cân nặng.',
       fields:[age,weight,
         calcChoice('form','Thể lâm sàng',['Lao phổi','Lao ngoài phổi phù hợp A2','Lao xương khớp','Lao hệ thần kinh trung ương','Thể không nặng đang xem xét A2a','Khác hoặc nghi kháng thuốc']),
         calcChoice('regimen','Phác đồ do bác sĩ xác định',['A2','A2a','B2','B2a']),
         calcChoice('method','Cách trình bày',['FDC theo bảng','Liều tham chiếu từng hoạt chất']),
-        confirmed('susceptible','Đã đánh giá lao nhạy cảm và điều kiện phác đồ')],
+        confirmed('susceptible','Đã đánh giá lao nhạy cảm và điều kiện phác đồ'),
+        a2aCheck('a2aImaging','A2a: X-quang nhẹ đúng tiêu chí của QĐ 162'),
+        a2aCheck('a2aMicrobiology','A2a: Đạt tiêu chí Xpert/Ultra hoặc AFB'),
+        a2aCheck('a2aClinical','A2a: Triệu chứng nhẹ và đã rà đủ tiêu chuẩn loại trừ')],
       calculate(v){
         const a2=v.regimen==='A2'&&['Lao phổi','Lao ngoài phổi phù hợp A2'].includes(v.form);
+        const a2a=v.regimen==='A2a'&&v.form==='Thể không nặng đang xem xét A2a';
         const b2=v.regimen==='B2'&&v.form==='Lao xương khớp';
         const pediatricForm=v.weight<25;
-        if ((!a2&&!b2)||v.age<3||v.age>=192||v.weight<4||v.weight>=65||(!pediatricForm&&v.method!=='FDC theo bảng')) {
+        if ((!a2&&!a2a&&!b2)||v.age<3||v.age>=192||v.weight<4||v.weight>=65||(!pediatricForm&&v.method!=='FDC theo bảng')) {
           throw Error('Ngoài phạm vi đã xác minh của công cụ.');
         }
         const tablets=pediatricForm ? [8,12,16,25].findIndex(limit=>v.weight<limit)+1 :
@@ -65,7 +75,7 @@ function antimicrobialTools() {
         return out;
       },
       explain(v,rows){
-        const months=v.regimen==='B2'?10:4;
+        const months=v.regimen==='B2'?10:v.regimen==='A2a'?2:4;
         return {steps:['Tấn công 2 tháng; duy trì '+months+' tháng; tổng '+(months+2)+' tháng. Dùng hàng ngày.',
           v.weight<25 ? 'Bảng FDC trẻ em: 4–<8, 8–<12, 12–<16, 16–<25 kg.'
             : 'Bảng 6 FDC cho trẻ em/vị thành niên từ 25 kg. Bậc 25–<30 kg dựa trên ý kiến bác sĩ lâm sàng.',
@@ -84,7 +94,13 @@ function antimicrobialTools() {
       id:'colistin',title:'Colistin (colistimethate sodium)',
       subtitle:'Truyền tĩnh mạch hoặc khí dung',keywords:'cms cba miu iu colistimethate',
       medication:true,quality,references:[antimicrobialSources.col,antimicrobialSources.consensus],
-      note:'Cảnh báo độc tính thận và thần kinh. Xác minh chế phẩm CMS, chức năng thận và chỉ định trước khi dùng. IV chỉ tính đến 40 kg và khi chức năng thận bình thường, ổn định. Khí dung bỏ trống đúng 2 tuổi theo nguồn. Khí dung có nguy cơ ho, co thắt phế quản. Dung môi và phương pháp phụ thuộc nhãn chế phẩm.',
+      note:'Cảnh báo độc tính thận và thần kinh. Xác minh chế phẩm CMS, chức năng thận và chỉ định trước khi dùng. IV chỉ tính đến 40 kg và khi chức năng thận bình thường, ổn định. Khí dung chỉ hỗ trợ trên 2 tuổi. Trẻ từ 2 tuổi trở xuống nằm ngoài phạm vi của công cụ. Khí dung có nguy cơ ho, co thắt phế quản. Dung môi và phương pháp phụ thuộc nhãn chế phẩm.',
+      scopeError(raw){
+        const parsed=calcParse(raw.age,age);
+        if(raw.route==='Khí dung'&&parsed.status==='ok'&&parsed.value<=24) {
+          return 'Ngoài phạm vi hỗ trợ: công cụ khí dung chỉ tính cho trẻ trên 2 tuổi.';
+        }
+      },
       advancedNote:'HSCC, Cockcroft–Gault và lọc máu: chưa kích hoạt. Chưa xác minh dữ liệu Sanford Guide.',
       formula:'IV: kg × IU/kg/ngày ÷ 3. Khí dung: MIU/lần × số lần/ngày.',
       fields:[{...calcChoice('route','Đường dùng',['Tĩnh mạch','Khí dung']),clears:['ivDose','nebDose','frequency','renal']},age,
@@ -101,10 +117,10 @@ function antimicrobialTools() {
           return [result('Mỗi lần',day/3,'IU/lần'),result('Mỗi lần',day/3e6,'MIU/lần'),
             result('Trong 24 giờ',day/1e6,'MIU/ngày'),result('Khoảng cách',8,'giờ')];
         }
-        if(v.age===24)throw Error('Nguồn không quy định đúng 2 tuổi.');
-        const young=v.age<24, high=young?1:2, low=young?0.5:1, cap=young?2:6;
+        if(v.age<=24)throw Error('Ngoài phạm vi hỗ trợ khí dung.');
+        const cap=6;
         const day=v.nebDose*v.frequency;
-        if(v.nebDose<low||v.nebDose>high||day>cap||(young&&v.frequency!==2)) {
+        if(v.nebDose<1||v.nebDose>2||day>cap) {
           throw Error('Ngoài khoảng của nguồn.');
         }
         return [result('Mỗi lần',v.nebDose,'MIU/lần'),result('Trong 24 giờ',day,'MIU/ngày'),result('Tối đa theo nguồn',cap,'MIU/ngày')];
@@ -113,7 +129,7 @@ function antimicrobialTools() {
         const reference=colistinUnitReference(1);
         return {steps:[v.route==='Tĩnh mạch'
           ?'Khoảng theo cân nặng: '+(75000*v.weight)+'–'+(150000*v.weight)+' IU/ngày; chia 3 lần.'
-          :v.age<24?'Dưới 2 tuổi: 0,5–1 MIU/lần, 2 lần/ngày.':'Trên 2 tuổi: 1–2 MIU/lần, 2–3 lần/ngày.',
+          :'Trên 2 tuổi: 1–2 MIU/lần, 2–3 lần/ngày; tối đa 6 MIU/ngày.',
           'Quy đổi tham chiếu: 1 MIU = '+reference.iu+' IU ≈ '+reference.cba+
           ' mg CBA ≈ '+reference.cms+' mg khối lượng CMS. Kiểm tra nhãn, không kê đơn theo mg CMS.']};
       }

@@ -1,9 +1,9 @@
 const APP_VERSION = '1.0.1';
 const CACHE_NAME = 'lam-sang-v1-0-1';
-const RELEASE_ID = '56e92a136bd057c2ff61bdd1612c19f4d116f7458d2cef2d06bea96e4dadf43d';
+const RELEASE_ID = '304583b08dc410dfb7e478876d00bf079ac6a9edfb3752ffa0c8d1e498f0f33e';
 const RELEASE_ASSETS = {
-  "./": "b1b09f37654c2c980ee7c95002f64ca4f1086449400ff509ec9d8bbb16b29eaa",
-  "./index.html": "b1b09f37654c2c980ee7c95002f64ca4f1086449400ff509ec9d8bbb16b29eaa",
+  "./": "94fe17bea8a040254d248a34c0e71d8cd90cdbc20809e6fd7fdd726ba6ecf30e",
+  "./index.html": "94fe17bea8a040254d248a34c0e71d8cd90cdbc20809e6fd7fdd726ba6ecf30e",
   "./manifest.webmanifest": "efdc5a7cf3af67891f0d50538ccb2be4ce1c38985dfee4246e543a80525672d9",
   "./icon-180.png": "519627f9942e00f716b0c493539d416b54a7b2b8402db9328ec4147c232af76b",
   "./icon-192.png": "b7e1a39bd8443459dab918a52d69527333f826864a9928fa25ca54ffbeab861d",
@@ -20,7 +20,7 @@ const RELEASE_ASSETS = {
   "./protocol-engine.js": "f85146e147305611f57985e5e1db3bd3916b0f083ecae980af77b9a1d19b9ed9",
   "./calculation-engine.js": "62f050c5653c8d5fb7d5620194521eadf765390b780bc6a5aec182bb3451d7b5",
   "./blood-gas-engine.js": "01bf56294a8d9e683361898612aa7915fd112eb2f210e62943b5708e66e35358",
-  "./antimicrobial-tools.js": "44193e3fc8211c2af6b63ae02a9d4b451a2da22b39fb65fd3ea666180af78e72",
+  "./antimicrobial-tools.js": "a1c442c1c3d9aca97e9581aff088a03d73d0d09fe3553d39f3aa87029e29d325",
   "./data-tinhlieu.js": "544af4c6622dfa055c47fa80aa8f0ea506fe5432d9a7879362b4df57360f4874"
 };
 const SCOPE = self.registration.scope;

@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## v1.0.1-rc2 · 10/12/2026
+
+A2a dùng 2HRZE/2RH với ba xác nhận đủ tiêu chí theo QĐ 162. Chữ E ở đoạn diễn giải duy trì được ghi nhận là khả năng lỗi biên tập, chưa xác nhận văn bản đính chính. Colistin khí dung chỉ hỗ trợ trên 2 tuổi, liều IV không đổi. Giữ Sanford/HSCC khóa và các giới hạn pha truyền amphotericin B.
+
+Hồi quy 882 PASS, 0 FAIL (khí máu 44, tính toán 262, phác đồ 182, Clinical 378, kháng nhiễm khuẩn 16). WebKit 27.2 đạt tại 320, 375, 390, 414, 430 px và sau tải lại offline. Giữ clinical:'unvalidated'. Chưa phát hành. APP_VERSION giữ 1.0.1, hậu tố rc2 dùng cho Git.
+
 ## v1.0.1 · 10/12/2026
 
 Ổn định bốn tab trong worktree độc lập. Đổi tên thành Sổ tay BS Nhi. Thêm công cụ lao nhạy cảm A2/B2 trong phạm vi hỗ trợ, Colistin IV/khí dung và Amphotericin B liposomal theo nhãn đã đối chiếu. Khóa các nhánh nguồn thiếu hoặc mâu thuẫn, xem ANTIMICROBIAL-SPEC.md. Chuẩn bị bundle Cloudflare Workers từ manifest, xem CLOUDFLARE-RELEASE.md. Chưa triển khai. Mục tiêu offline 30 ngày chưa kích hoạt.
