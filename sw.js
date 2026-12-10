@@ -1,6 +1,6 @@
 const APP_VERSION = '1.0.1';
 const CACHE_NAME = 'lam-sang-v1-0-1';
-const RELEASE_ID = '304583b08dc410dfb7e478876d00bf079ac6a9edfb3752ffa0c8d1e498f0f33e';
+const RELEASE_ID = 'd5e8531750063d9d56ef0bf99ce98d8e985b46f9af94410f5c4b1bed40e2e74b';
 const RELEASE_ASSETS = {
   "./": "94fe17bea8a040254d248a34c0e71d8cd90cdbc20809e6fd7fdd726ba6ecf30e",
   "./index.html": "94fe17bea8a040254d248a34c0e71d8cd90cdbc20809e6fd7fdd726ba6ecf30e",
@@ -20,7 +20,7 @@ const RELEASE_ASSETS = {
   "./protocol-engine.js": "f85146e147305611f57985e5e1db3bd3916b0f083ecae980af77b9a1d19b9ed9",
   "./calculation-engine.js": "62f050c5653c8d5fb7d5620194521eadf765390b780bc6a5aec182bb3451d7b5",
   "./blood-gas-engine.js": "01bf56294a8d9e683361898612aa7915fd112eb2f210e62943b5708e66e35358",
-  "./antimicrobial-tools.js": "a1c442c1c3d9aca97e9581aff088a03d73d0d09fe3553d39f3aa87029e29d325",
+  "./antimicrobial-tools.js": "b1a5673ea7dcfbb0528138cccc11c986c58d57b88e07abe54f42400551607245",
   "./data-tinhlieu.js": "544af4c6622dfa055c47fa80aa8f0ea506fe5432d9a7879362b4df57360f4874"
 };
 const SCOPE = self.registration.scope;

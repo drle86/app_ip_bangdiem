@@ -1,8 +1,14 @@
 # Nhật ký thay đổi
 
+## Chốt v1.0.1 để nghiệm thu trên Cloudflare · 10/12/2026
+
+Gỡ mục Sanford Guide khỏi giao diện. Giữ Colistin theo Dược thư và trạng thái HSCC chưa kích hoạt. Giữ A2a 2HRZE/2RH đã được chủ dự án duyệt và cập nhật nguồn, pha truyền Amphotericin B theo phạm vi đã thống nhất. Không thay đổi trạng thái lâm sàng chung.
+
+Hồi quy cuối 885 PASS, 0 FAIL (khí máu 44, tính toán 262, phác đồ 182, Clinical 378, kháng nhiễm khuẩn 19). WebKit 27.2 đạt ở 320, 375, 390, 414, 430 px, gồm cập nhật PWA và tải lại ngoại tuyến từ cache mới. 21 URL trên Worker hiện tại yêu cầu Access khi chưa đăng nhập. Chưa có kết quả nghiệm thu Safari/iPhone thật hoặc cơ chế offline 30 ngày.
+
 ## v1.0.1-rc2 · 10/12/2026
 
-A2a dùng 2HRZE/2RH với ba xác nhận đủ tiêu chí theo QĐ 162. Chữ E ở đoạn diễn giải duy trì được ghi nhận là khả năng lỗi biên tập, chưa xác nhận văn bản đính chính. Colistin khí dung chỉ hỗ trợ trên 2 tuổi, liều IV không đổi. Giữ Sanford/HSCC khóa và các giới hạn pha truyền amphotericin B.
+A2a dùng 2HRZE/2RH với ba xác nhận đủ tiêu chí theo QĐ 162. Chủ dự án đã duyệt A2a sau khi tham vấn chuyên gia lao và xác nhận chữ E trong diễn giải duy trì là thừa. Chưa xác nhận văn bản đính chính của Bộ Y tế. Colistin khí dung chỉ hỗ trợ trên 2 tuổi, liều IV không đổi. Giữ Sanford/HSCC khóa và các giới hạn pha truyền amphotericin B.
 
 Hồi quy 882 PASS, 0 FAIL (khí máu 44, tính toán 262, phác đồ 182, Clinical 378, kháng nhiễm khuẩn 16). WebKit 27.2 đạt tại 320, 375, 390, 414, 430 px và sau tải lại offline. Giữ clinical:'unvalidated'. Chưa phát hành. APP_VERSION giữ 1.0.1, hậu tố rc2 dùng cho Git.
 

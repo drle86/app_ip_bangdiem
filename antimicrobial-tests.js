@@ -40,6 +40,8 @@ test('A2a has HRZE for two months and only H/R for two months',()=>{
     const report=calc('tb-pediatric',{...a2a,method});
     assert.equal(report.status,'ok');
     assert.match(report.steps[0],/Tấn công 2 tháng; duy trì 2 tháng; tổng 4 tháng/);
+    assert.match(report.steps[1],/đã được chủ dự án duyệt sau khi tham vấn chuyên gia lao/);
+    assert.match(report.steps[1],/Tấn công: H, R, Z, E\. Duy trì: R, H\./);
     const agents=phase=>Array.from(report.results.filter(r=>r.label.startsWith(phase)&&r.unit==='mg/ngày'),r=>r.label.at(-1));
     assert.deepEqual(agents('Tấn công'),['H','R','Z','E']);
     assert.deepEqual(agents('Duy trì'),['H','R']);
@@ -83,16 +85,50 @@ test('Colistin conversion displays distinct bases',()=>{
 const amb={age:60,weight:18,form:'Liposomal',indication:'Điều trị kinh nghiệm sốt giảm bạch cầu trung tính',
   product:'Đã xác nhận',vial:50,dose:3,concentration:2,minutes:120};
 test('Liposomal distinguishes vials, withdrawal, final volume and rate',()=>{
-  assert.deepEqual(values(calc('amphotericin-b',amb)),[54,2,12,4,13.5,27,2,120,13.5]);
+  assert.deepEqual(values(calc('amphotericin-b',amb)),[54,2,12,4,13.5,27,13.5,2,120,13.5]);
   assert.equal(calc('amphotericin-b',{...amb,weight:16}).results[1].value,1);
   assert.equal(calc('amphotericin-b',{...amb,weight:17}).results[1].value,2);
   for(const patch of [{form:'ABLC'},{form:'Deoxycholate'},{age:0},{age:204}]){
     assert.equal(calc('amphotericin-b',{...amb,...patch}).status,'error');
   }
-  for(const patch of [{concentration:0.5},{concentration:2.1},{vial:100},{minutes:60},{weight:0},{dose:-1}]){
+  for(const patch of [{concentration:0.19},{concentration:2.1},{vial:100},{minutes:60},{weight:0},{dose:-1}]){
     assert.equal(calc('amphotericin-b',{...amb,...patch}).status,'invalid');
   }
   assert.equal(calc('amphotericin-b',{...amb,product:''}).status,'missing');
+});
+test('Liposomal low concentrations require confirmation and preserve final/additional volumes',()=>{
+  for (const concentration of [0.2,0.5,'0,5']){
+    assert.equal(calc('amphotericin-b',{...amb,concentration}).status,'missing');
+  }
+  assert.deepEqual(values(calc('amphotericin-b',{
+    ...amb,concentration:'0,5',lowConcentrationConfirmed:'Đã xác nhận'
+  })),[54,2,12,4,13.5,108,94.5,0.5,120,54]);
+  assert.deepEqual(values(calc('amphotericin-b',{
+    ...amb,age:1,concentration:0.2,lowConcentrationConfirmed:'Đã xác nhận'
+  })).slice(5,8),[270,256.5,0.2]);
+  assert.equal(calc('amphotericin-b',{...amb,concentration:0.75}).status,'error');
+  assert.equal(calc('amphotericin-b',{...amb,concentration:1}).status,'ok');
+  assert.equal(calc('amphotericin-b',{...amb,age:0.99}).status,'error');
+});
+test('Liposomal reference dose stays specific to the chosen indication',()=>{
+  for (const [indication,dose,total] of [
+    ['Nhiễm Aspergillus toàn thân',5,90],['Nhiễm Candida toàn thân',5,90],
+    ['Nhiễm Cryptococcus toàn thân',5,90],
+    ['Viêm màng não do Cryptococcus ở người nhiễm HIV',6,108]
+  ]) {
+    assert.equal(calc('amphotericin-b',{...amb,indication,dose:''}).status,'missing');
+    assert.equal(calc('amphotericin-b',{...amb,indication,dose:3}).status,'error');
+    const report=calc('amphotericin-b',{...amb,indication,dose});
+    assert.equal(report.status,'ok');
+    assert.equal(report.results[0].value,total);
+    assert.equal(report.results[6].value,total/2-total/4);
+  }
+  assert.equal(calc('amphotericin-b',{...amb,dose:5}).status,'error');
+});
+test('Colistin advanced section keeps HSCC status and omits Sanford',()=>{
+  const colistin=find('colistin');
+  assert.match(colistin.advancedNote,/HSCC/);
+  assert.doesNotMatch(colistin.advancedNote,/Sanford/i);
 });
 console.log('ANTIMICROBIAL TEST SUMMARY');
 console.log('PASS:',pass);

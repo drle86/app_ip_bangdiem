@@ -8,9 +8,21 @@ const antimicrobialSources = {
     url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC7437259/'},
   fungal:{text:'Bộ Y tế, 3429/QĐ-BYT (2021), mục 3.2.1 và Phụ lục 1–3.',
     url:'https://luatvietnam.vn/y-te/quyet-dinh-3429-qd-byt-bo-y-te-205399-d1.html'},
+  amphotericinFormulary:{text:'Dược thư Quốc gia Việt Nam 2022, Amphotericin B, mục 10.2 và 10.3 (bản tra cứu trực tuyến).',
+    url:'https://trungtamthuoc.com/hoat-chat/amphotericin-b'},
+  amphotericinRch:{text:'RCH Paediatric Injectable Guidelines, Amphotericin B, Liposomal: Presentation and preparation; IV administration.',
+    url:'https://pig.rch.org.au/pages/amphotericin-b-liposomal'},
   liposomal:{text:'Nhãn Hoa Kỳ của AmBisome liposomal 50 mg, Pediatric Use và Dosage and Administration.',
     url:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f7be6506-4d20-401e-a0ff-02ad7c33158a'}
 };
+
+const liposomalReferenceDoses = new Map([
+  ['Điều trị kinh nghiệm sốt giảm bạch cầu trung tính',3],
+  ['Nhiễm Aspergillus toàn thân',5],
+  ['Nhiễm Candida toàn thân',5],
+  ['Nhiễm Cryptococcus toàn thân',5],
+  ['Viêm màng não do Cryptococcus ở người nhiễm HIV',6]
+]);
 
 const pediatricTbTargets={H:[10,7,15,300],R:[15,10,20],Z:[35,30,40],E:[20,15,25]};
 
@@ -25,6 +37,7 @@ function antimicrobialTools() {
   const confirmed=(id,label)=>calcChoice(id,label,['Đã xác nhận']);
   const result=calcOutput;
   const tbName=(phase,med)=>phase+' · '+med;
+  const a2aApproval='A2a 2HRZE/2RH đã được chủ dự án duyệt sau khi tham vấn chuyên gia lao.';
   const a2aCheck=(id,label)=>({...confirmed(id,label),when:v=>v.regimen==='A2a'});
   return [
     {
@@ -37,7 +50,7 @@ function antimicrobialTools() {
           url:'https://tbksp.who.int/en/node/3022'},
         {text:'ATS/CDC/ERS/IDSA (2025), câu hỏi PICO 2.',
           url:'https://doi.org/10.1164/RCCM.202410-2096ST'}],
-      note:'Bản thử nghiệm, chưa được chủ dự án thẩm định. Phạm vi 3 tháng đến dưới 16 tuổi. Chỉ tính sau khi đã xác nhận lao nhạy cảm và phác đồ. A2a cần xác nhận đủ ba tiêu chí mục 2.1.2 QĐ 162: tổn thương X-quang nhẹ theo danh mục, Xpert MTB/RIF hoặc Ultra âm tính, vết, rất thấp hoặc thấp, hoặc AFB âm tính, và triệu chứng nhẹ không cần nội trú. Loại trừ dấu hiệu nguy hiểm, khó thở liên tục, khò khè hoặc thở rít, suy dinh dưỡng nặng, suy hô hấp, nhiễm trùng nặng và dấu hiệu lao ngoài phổi theo mục này. Lao màng não, B2a, lao kháng thuốc và các trường hợp cá thể hóa chưa có kết quả tự động.',
+      note:'Bản thử nghiệm, chưa hoàn tất thẩm định toàn phiên bản. '+a2aApproval+' Phạm vi 3 tháng đến dưới 16 tuổi. Chỉ tính sau khi đã xác nhận lao nhạy cảm và phác đồ. A2a cần xác nhận đủ ba tiêu chí mục 2.1.2 QĐ 162: tổn thương X-quang nhẹ theo danh mục, Xpert MTB/RIF hoặc Ultra âm tính, vết, rất thấp hoặc thấp, hoặc AFB âm tính, và triệu chứng nhẹ không cần nội trú. Loại trừ dấu hiệu nguy hiểm, khó thở liên tục, khò khè hoặc thở rít, suy dinh dưỡng nặng, suy hô hấp, nhiễm trùng nặng và dấu hiệu lao ngoài phổi theo mục này. Lao màng não, B2a, lao kháng thuốc và các trường hợp cá thể hóa chưa có kết quả tự động.',
       formula:'Liều thực tế = hàm lượng × số viên trong bảng. Liều/kg = liều thực tế ÷ cân nặng.',
       fields:[age,weight,
         calcChoice('form','Thể lâm sàng',['Lao phổi','Lao ngoài phổi phù hợp A2','Lao xương khớp','Lao hệ thần kinh trung ương','Thể không nặng đang xem xét A2a','Khác hoặc nghi kháng thuốc']),
@@ -77,6 +90,7 @@ function antimicrobialTools() {
       explain(v,rows){
         const months=v.regimen==='B2'?10:v.regimen==='A2a'?2:4;
         return {steps:['Tấn công 2 tháng; duy trì '+months+' tháng; tổng '+(months+2)+' tháng. Dùng hàng ngày.',
+          ...(v.regimen==='A2a'?[a2aApproval+' Tấn công: H, R, Z, E. Duy trì: R, H.']:[]),
           v.weight<25 ? 'Bảng FDC trẻ em: 4–<8, 8–<12, 12–<16, 16–<25 kg.'
             : 'Bảng 6 FDC cho trẻ em/vị thành niên từ 25 kg. Bậc 25–<30 kg dựa trên ý kiến bác sĩ lâm sàng.',
           'Không làm tròn hoặc bẻ viên ngoài bảng.',
@@ -101,7 +115,7 @@ function antimicrobialTools() {
           return 'Ngoài phạm vi hỗ trợ: công cụ khí dung chỉ tính cho trẻ trên 2 tuổi.';
         }
       },
-      advancedNote:'HSCC, Cockcroft–Gault và lọc máu: chưa kích hoạt. Chưa xác minh dữ liệu Sanford Guide.',
+      advancedNote:'HSCC, Cockcroft–Gault và lọc máu: chưa kích hoạt.',
       formula:'IV: kg × IU/kg/ngày ÷ 3. Khí dung: MIU/lần × số lần/ngày.',
       fields:[{...calcChoice('route','Đường dùng',['Tĩnh mạch','Khí dung']),clears:['ivDose','nebDose','frequency','renal']},age,
         {...weight,when:v=>v.route==='Tĩnh mạch'},
@@ -137,25 +151,36 @@ function antimicrobialTools() {
     {
       id:'amphotericin-b',title:'Amphotericin B · tính pha truyền',
       subtitle:'Đối chiếu riêng từng dạng bào chế',keywords:'liposomal ablc deoxycholate lipid',
-      medication:true,quality,references:[antimicrobialSources.fungal,antimicrobialSources.liposomal],
-      note:'Chỉ tính cho đúng chế phẩm liposomal 50 mg có nhãn được dẫn. Các dạng không tương đương. Kiểm tra tương kỵ, phản ứng truyền, chức năng thận, kali và magie.',
-      formula:'mg = kg × mg/kg; mL cần rút = mg ÷ nồng độ hoàn nguyên; mL cuối = mg ÷ nồng độ đích; mL/giờ = mL cuối ÷ giờ.',
+      medication:true,quality,references:[antimicrobialSources.amphotericinFormulary,antimicrobialSources.fungal,
+        antimicrobialSources.liposomal,antimicrobialSources.amphotericinRch],
+      note:'Chỉ tính cho AmBisome 50 mg hoặc chế phẩm đã xác minh hướng dẫn tương ứng. Bác sĩ xác nhận chỉ định, giai đoạn điều trị và liều. Không dùng NaCl 0,9% để hoàn nguyên hoặc pha loãng. Kiểm tra phản ứng truyền, chức năng thận, kali và magie.',
+      formula:'mg = kg × mg/kg; mL cần rút = mg ÷ nồng độ hoàn nguyên; mL cuối = mg ÷ nồng độ đích; glucose 5% thêm = mL cuối − mL cần rút; mL/giờ = mL cuối ÷ giờ.',
       fields:[age,weight,calcChoice('form','Dạng bào chế',['Liposomal','ABLC','Deoxycholate']),
-        calcChoice('indication','Chỉ định đã xác nhận',['Điều trị kinh nghiệm sốt giảm bạch cầu trung tính']),
+        {...calcChoice('indication','Chỉ định đã xác nhận',[...liposomalReferenceDoses.keys()]),clears:['dose']},
         confirmed('product','Nhãn phù hợp đúng chế phẩm được dẫn'),calcField('vial','Hàm lượng lọ','mg',{min:50,max:50}),
-        calcField('dose','Liều bác sĩ đã chọn','mg/kg',{min:3,max:3}),
-        calcField('concentration','Nồng độ cuối','mg/mL',{min:1,max:2}),
+        calcField('dose','Liều bác sĩ đã chọn','mg/kg/ngày',{min:3,max:6,
+          displayUnit:v=>liposomalReferenceDoses.has(v.indication)?'Dược thư: '+liposomalReferenceDoses.get(v.indication)+' mg/kg/ngày':''}),
+        calcField('concentration','Nồng độ cuối','mg/mL',{min:0.2,max:2}),
+        {...confirmed('lowConcentrationConfirmed','Đã xác nhận nồng độ thấp phù hợp cho trẻ nhỏ theo nhãn'),
+          when:v=>{
+            const {value}=calcParse(v.concentration,{});
+            return value>=0.2&&value<=0.5;
+          }},
         calcField('minutes','Thời gian truyền theo nhãn','phút',{min:120,max:120})],
       calculate(v){
         if(v.form!=='Liposomal'||v.age<1||v.age>=204)throw Error('Chưa xác minh dạng hoặc tuổi.');
+        if(v.dose!==liposomalReferenceDoses.get(v.indication))throw Error('Liều không khớp tham chiếu theo chỉ định đã chọn.');
+        if(v.concentration>0.5&&v.concentration<1)throw Error('Nồng độ nằm ngoài hai khoảng được hỗ trợ.');
         const mg=v.weight*v.dose, vials=Math.ceil(mg/v.vial), volume=mg/v.concentration;
+        const drawn=mg/4;
         return [result('Liều',mg,'mg'),result('Số lọ cần chuẩn bị',vials,'lọ'),
           result('Nước cất pha tiêm mỗi lọ',12,'mL/lọ'),result('Nồng độ hoàn nguyên',4,'mg/mL'),
-          result('Thể tích rút',mg/4,'mL'),result('Thể tích cuối với glucose 5%',volume,'mL'),
+          result('Thể tích rút',drawn,'mL'),result('Thể tích cuối với glucose 5%',volume,'mL'),
+          result('Glucose 5% cần thêm',volume-drawn,'mL'),
           result('Nồng độ truyền',v.concentration,'mg/mL'),result('Thời gian',v.minutes,'phút'),
           result('Tốc độ',volume/(v.minutes/60),'mL/giờ')];
       },
-      explain(){return {steps:['Dùng nước cất pha tiêm để hoàn nguyên và glucose 5% để pha loãng. Đối chiếu nhãn về lọc, đường truyền và tương kỵ.',
+      explain(){return {steps:['Dược thư mục 10.2 và nhãn AmBisome: dùng nước vô khuẩn pha tiêm để hoàn nguyên, glucose 5% để pha loãng, không dùng NaCl 0,9%.','Nhãn AmBisome và RCH: màng lọc đi kèm 5 µm khi pha loãng, một màng cho mỗi lọ. Nếu dùng màng lọc trên dây truyền, lỗ lọc trung bình không dưới 1 µm.',
         'Làm tròn lên số lọ để chuẩn bị. Khối lượng thuốc và thể tích được tính từ liều không làm tròn.']};}
     }
   ];
