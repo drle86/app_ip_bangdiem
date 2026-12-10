@@ -4938,7 +4938,7 @@ assert.match(detailHtml, /Chưa kiểm định lâm sàng/,
   const version = versionMatch[1];
 
   const expectedCache =
-    'lam-sang-v' + version.replace(/\./g, '-');
+    'lam-sang-v' + version.replace(/\./g, '-') + '-' + run('PWA_CACHE_REVISION');
 
   assert.equal(
     cacheMatch[1],
@@ -6465,6 +6465,54 @@ test('Medication navigation never snapshots input values and reset disables copy
   app.main.querySelectorAll = () => [];
   app.get('calcReset').onclick();
   assert.equal(app.get('calcCopy').disabled,true);
+});
+
+function compactDoseReport(id, input) {
+  const app=openLibraryTestApp(libraryTestStorage());
+  return app.evaluate(`(() => {
+    const item=DATA_TINH_LIEU.find(tool=>tool.id===${JSON.stringify(id)});
+    const report=calcRun(item,${JSON.stringify(input)},{explicit:true});
+    if(report.status!=='ok')throw Error(report.status);
+    return renderCompactDose(item,report,false);
+  })()`);
+}
+
+test('TB compact result separates FDC and ethambutol and collapses per-agent dose table',()=>{
+  const html=compactDoseReport('tb-pediatric',{age:36,weight:8,form:'Thể không nặng đang xem xét A2a',
+    regimen:'A2a',method:'FDC theo bảng',susceptible:'Đã xác nhận',a2aImaging:'Đã xác nhận',
+    a2aMicrobiology:'Đã xác nhận',a2aClinical:'Đã xác nhận'});
+  const [main,details]=html.split('<details id="medicationSteps">');
+  assert.match(main,/A2a · 2HRZE\/2RH · 4 tháng/);
+  assert.match(main,/Tấn công · 2 tháng/);
+  assert.match(main,/Duy trì · 2 tháng/);
+  assert.equal((main.match(/viên\/ngày/g)??[]).length,3);
+  assert.match(main,/<dt>RHZ<small class="dose-sub">75\/50\/150 mg\/viên/);
+  assert.match(main,/<dt>Ethambutol \(E\)<small class="dose-sub">100 mg\/viên/);
+  assert.doesNotMatch(main,/mỗi loại|mg\/kg\/ngày/);
+  assert.match(details,/<table><caption>Duy trì<\/caption>/);
+  assert.match(details,/mg\/kg\/ngày/);
+});
+
+test('Colistin compact result keeps per-dose MIU, interval and daily MIU before details',()=>{
+  const html=compactDoseReport('colistin',{route:'Tĩnh mạch',age:36,weight:40,renal:'Đã xác nhận',ivDose:75000});
+  const [main,details]=html.split('<details id="medicationSteps">');
+  assert.match(main,/1 <small>MIU\/lần/);
+  assert.match(main,/8 <small>giờ/);
+  assert.match(main,/3 <small>MIU\/ngày/);
+  assert.match(main,/dose-safety/);
+  assert.match(details,/IU\/lần/);
+  assert.match(details,/mg CBA/);
+});
+
+test('Amphotericin compact result keeps preparation, final volume, infusion and safety visible',()=>{
+  const html=compactDoseReport('amphotericin-b',{age:60,weight:18,form:'Liposomal',
+    indication:'Điều trị kinh nghiệm sốt giảm bạch cầu trung tính',product:'Đã xác nhận',
+    vial:50,dose:3,concentration:2,minutes:120});
+  const [main,details]=html.split('<details id="medicationSteps">');
+  assert.match(main,/1\. Hoàn nguyên.*2\. Rút thuốc.*3\. Thêm glucose 5%.*4\. Thời gian truyền/);
+  assert.match(main,/13,5 <small>mL\/giờ/);
+  assert.match(main,/Không dùng NaCl 0,9%/);
+  assert.match(details,/Nồng độ hoàn nguyên/);
 });
 
 // ==========================================

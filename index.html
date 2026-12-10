@@ -399,6 +399,23 @@
 .medication-result { overflow-wrap: anywhere; }
 .medication-result summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
 .medication-result li { margin-block: 5px; }
+.compact-dose { overflow-wrap: anywhere; }
+.compact-dose h3, .compact-dose h4 { font-size: 16px; margin: 8px 0 3px; }
+.compact-dose h3:first-child { margin-top: 0; }
+.compact-dose dl { margin: 0 0 5px; }
+.compact-dose-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 3px 0; }
+.compact-dose-row dt { min-width: 0; font-size: 14px; }
+.compact-dose-row dd { min-width: 0; margin: 0; color: var(--primary); font-weight: 750; font-size: 21px; line-height: 1.2; text-align: right; }
+.compact-dose-row dd small { font-size: 13px; font-weight: 600; }
+.compact-dose-row .dose-sub { display: block; font-size: 13px; }
+.compact-dose p, .compact-dose li, .compact-dose td, .compact-dose th { font-size: 14px; }
+.compact-dose p { margin: 5px 0; }
+.compact-dose table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.compact-dose th, .compact-dose td { text-align: left; padding: 3px; border-bottom: 1px solid var(--border); }
+.compact-dose .dose-safety { border-inline-start: 3px solid var(--primary); padding-inline-start: 8px; }
+.compact-dose-sources, .compact-dose-sources a, .compact-dose-sources p,
+.compact-dose-sources div, .compact-dose-sources strong { font-size: 12px; }
+
 .calc-output {
   font-size: 25px;
   font-weight: 800;
@@ -2732,7 +2749,7 @@ function renderCalcDetail(id) {
 
     ${item.advancedNote ? `<details class="card"><summary>Tính liều nâng cao</summary><p>${scoreEscape(item.advancedNote)}</p></details>` : ''}
     ${renderItemQuality('tinhlieu', item)}
-    ${renderItemReferences(item)}
+    ${compactDoseItems.has(item.id) ? `<div class="compact-dose-sources">${renderItemReferences({...item,note:undefined})}</div>` : renderItemReferences(item)}
     <div class="ref-note">
       ${item.analysis==='blood-gas'
     ?'Công cụ hỗ trợ diễn giải khí máu; chưa kiểm định lâm sàng. Không thay thế đánh giá của bác sĩ.'
@@ -2825,6 +2842,75 @@ function renderBloodGasResult(item,rawValues,box,copy){
 // XỬ LÝ VÀ HIỂN THỊ KẾT QUẢ
 // ==========================================
 
+const compactDoseItems = new Set(['tb-pediatric','colistin','amphotericin-b']);
+
+function compactDoseRow(label,result,description='') {
+  return '<div class="compact-dose-row"><dt>'+scoreEscape(label)+
+    (description ? '<small class="dose-sub">'+scoreEscape(description)+'</small>' : '')+
+    '</dt><dd>'+scoreEscape(medicationNumber(result.value))+' <small>'+scoreEscape(result.unit)+'</small></dd></div>';
+}
+
+function renderCompactDose(item,report,stepsOpen) {
+  const {values,results,steps,limits}=report;
+  const row=(label,unit,caption=label)=>{
+    const result=results.find(r=>r.label===label && (!unit || r.unit===unit));
+    return result ? compactDoseRow(caption,result) : '';
+  };
+  let summary,extraDetails='';
+  if (item.id==='tb-pediatric') {
+    const months={A2:4,A2a:2,B2:10}[values.regimen];
+    const regimen='2HRZE/'+months+'RH';
+    const groups=[['Tấn công',2],['Duy trì',months]];
+    const agents={H:'Isoniazid (H)',R:'Rifampicin (R)',Z:'Pyrazinamid (Z)',E:'Ethambutol (E)'};
+    summary='<h3>'+scoreEscape(values.regimen+' · '+regimen+' · '+(2+months)+' tháng')+'</h3>';
+    for (const [phase,duration] of groups) {
+      const fdc=results.find(r=>r.unit==='viên/ngày'&&r.label.startsWith(phase+' · '));
+      const daily=results.filter(r=>r.unit==='mg/ngày'&&r.label.startsWith(phase+' · '));
+      summary+='<h4>'+phase+' · '+duration+' tháng</h4>';
+      if (fdc) {
+        const [product,ethambutol]=fdc.label.slice(phase.length+3).split(' và ');
+        const [name,strength]=product.split(' ');
+        summary+='<dl>'+compactDoseRow(name,fdc,strength+' mg/viên')+
+          (ethambutol ? compactDoseRow(agents.E,fdc,ethambutol.match(/\d+/)?.[0]+' mg/viên') : '')+'</dl>';
+      } else {
+        summary+='<ul>'+daily.map(r=>'<li>'+scoreEscape(agents[r.label.at(-1)])+'</li>').join('')+'</ul>';
+      }
+      extraDetails+='<table><caption>'+phase+'</caption><thead><tr><th scope="col">Thuốc</th><th scope="col">mg/ngày</th><th scope="col">mg/kg/ngày</th></tr></thead><tbody>'+
+        daily.map(r=>{
+          const byKg=results.find(x=>x.label===r.label+' theo cân nặng'&&x.unit==='mg/kg/ngày');
+          return '<tr><th scope="row">'+scoreEscape(agents[r.label.at(-1)])+'</th><td>'+scoreEscape(medicationNumber(r.value))+
+            '</td><td>'+scoreEscape(medicationNumber(byKg.value))+'</td></tr>';
+        }).join('')+'</tbody></table>';
+    }
+    if (!results.some(r=>r.unit==='viên/ngày')) summary+='<p>Đơn chất: mở bảng liều để đối chiếu.</p>';
+    summary+='<p class="dose-safety">Dùng hàng ngày. Đối chiếu đúng hàm lượng viên và bậc cân nặng.</p>';
+  } else if (item.id==='colistin') {
+    summary='<h3>'+scoreEscape(values.route)+' · Liều định kỳ</h3><dl>'+
+      row('Mỗi lần','MIU/lần')+
+      (values.route==='Tĩnh mạch' ? row('Khoảng cách','giờ') :
+        compactDoseRow('Tần suất khí dung',{value:values.frequency,unit:'lần/ngày'}))+
+      row('Trong 24 giờ','MIU/ngày','Tổng liều 24 giờ')+row('Tối đa theo nguồn')+
+      '</dl><p class="dose-safety">Kiểm tra đơn vị CMS, chức năng thận và nguy cơ độc tính thận, thần kinh.</p>';
+    extraDetails='<dl>'+row('Mỗi lần','IU/lần')+'</dl>';
+  } else {
+    summary='<h3>Pha và truyền liposomal</h3><dl>'+
+      row('Liều','mg','Liều theo chỉ định')+row('Số lọ cần chuẩn bị')+
+      row('Nước cất pha tiêm mỗi lọ',null,'1. Hoàn nguyên · nước vô khuẩn')+
+      row('Thể tích rút',null,'2. Rút thuốc')+
+      row('Glucose 5% cần thêm',null,'3. Thêm glucose 5%')+
+      row('Thể tích cuối với glucose 5%',null,'Thể tích cuối')+
+      row('Nồng độ truyền',null,'Nồng độ cuối')+
+      row('Thời gian',null,'4. Thời gian truyền')+row('Tốc độ',null,'Tốc độ truyền')+
+      '</dl><p class="dose-safety">Xác minh nhãn. Không dùng NaCl 0,9%. Lọc 5 µm khi pha, một màng mỗi lọ. Nếu dùng màng trên dây truyền, lỗ lọc trung bình ≥1 µm. Theo dõi phản ứng truyền, chức năng thận, kali và magie.</p>';
+    extraDetails='<dl>'+row('Nồng độ hoàn nguyên')+'</dl>';
+  }
+  return summary+(limits?.length ?
+    '<h4>Đối chiếu giới hạn</h4><ul class="dose-safety">'+limits.map(line=>'<li>'+scoreEscape(line)+'</li>').join('')+'</ul>' : '')+
+    '<details id="medicationSteps"'+(stepsOpen ? ' open' : '')+'><summary>Chi tiết liều và công thức</summary>'+
+      extraDetails+'<p>'+scoreEscape(item.formula)+'</p><ol>'+
+      steps.map(line=>'<li>'+scoreEscape(line)+'</li>').join('')+'</ol></details>';
+}
+
 function updateCalcResult(item) {
 
   const box = document.getElementById('calcResult');
@@ -2832,7 +2918,8 @@ function updateCalcResult(item) {
 
   disableResultCopy(copy);
 
-  box.className = item.medication ? 'result-box medication-result' : 'result-box';
+  const compact = compactDoseItems.has(item.id);
+  box.className = item.medication ? 'result-box medication-result'+(compact ? ' compact-dose' : '') : 'result-box';
   const stepsOpen = document.getElementById('medicationSteps')?.open;
 
   const rawValues = Object.fromEntries(
@@ -2874,7 +2961,7 @@ function updateCalcResult(item) {
 
   if (item.medication) {
     const {results,steps,limits} = report;
-    box.innerHTML = results.map(r =>
+    box.innerHTML = compact ? renderCompactDose(item,report,stepsOpen) : results.map(r =>
       '<div class="card-sub">'+scoreEscape(r.label)+'</div>'+
       '<div class="calc-output">'+scoreEscape(medicationNumber(r.value))+' '+scoreEscape(r.unit)+'</div>'
     ).join('') + (limits ?

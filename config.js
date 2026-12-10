@@ -4,6 +4,7 @@
 // ==========================================
 
 const APP_VERSION = '1.0.1';
+const PWA_CACHE_REVISION = 'ui1';
 
 // ==========================================
 // DANH MỤC CHUYÊN KHOA

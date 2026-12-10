@@ -6,6 +6,12 @@ Gỡ mục Sanford Guide khỏi giao diện. Giữ Colistin theo Dược thư v�
 
 Hồi quy cuối 885 PASS, 0 FAIL (khí máu 44, tính toán 262, phác đồ 182, Clinical 378, kháng nhiễm khuẩn 19). WebKit 27.2 đạt ở 320, 375, 390, 414, 430 px, gồm cập nhật PWA và tải lại ngoại tuyến từ cache mới. 21 URL trên Worker hiện tại yêu cầu Access khi chưa đăng nhập. Chưa có kết quả nghiệm thu Safari/iPhone thật hoặc cơ chế offline 30 ngày.
 
+### Cập nhật giao diện kết quả tính liều · 10/12/2026
+
+Bố cục gọn cho lao, Colistin và Amphotericin B trong bản bốn tab. Tách viên phối hợp và ethambutol, đưa bảng liều theo hoạt chất vào chi tiết, giữ thông tin liều chính và cảnh báo ở phần mở sẵn. Giữ nguyên thuật toán, dữ liệu nguồn và quy tắc làm tròn. Phiên bản hiển thị v1.0.1, cache lam-sang-v1-0-1-ui1.
+
+Hồi quy 888 PASS, 0 FAIL. WebKit đạt tại 320, 375, 390, 414 và 430 px, gồm cập nhật cache, kiểm tra chi tiết và tải lại offline. Chưa nghiệm thu iPhone thật.
+
 ## v1.0.1-rc2 · 10/12/2026
 
 A2a dùng 2HRZE/2RH với ba xác nhận đủ tiêu chí theo QĐ 162. Chủ dự án đã duyệt A2a sau khi tham vấn chuyên gia lao và xác nhận chữ E trong diễn giải duy trì là thừa. Chưa xác nhận văn bản đính chính của Bộ Y tế. Colistin khí dung chỉ hỗ trợ trên 2 tuổi, liều IV không đổi. Giữ Sanford/HSCC khóa và các giới hạn pha truyền amphotericin B.
