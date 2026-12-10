@@ -6,6 +6,8 @@ Cấu hình Cloudflare Access quản lý bên ngoài Wrangler và phải tiếp 
 
 ## Mục tiêu offline 30 ngày
 
+Bản production hiện hành vẫn theo mô tả bên dưới. Nhánh thử nghiệm mới có cơ chế ký và xác minh giấy phép. Xem [OFFLINE-ACCESS.md](OFFLINE-ACCESS.md) để cấu hình và nghiệm thu trước khi phát hành.
+
 Hiện tại service worker chỉ xác minh và lưu tài nguyên, không cấp hạn 30 ngày. Phiên Access một tháng kiểm soát truy cập trực tuyến; cache có thể tồn tại sau khi phiên kết thúc. Điều kiện để mở nghiệm thu mục tiêu 30 ngày là cấp bản cấp quyền có chữ ký từ máy chủ sau khi xác minh phiên Access phía máy chủ. Bản cấp quyền cần ràng buộc origin, lần xác thực hợp lệ gần nhất, thời hạn, phiên bản phát hành và danh tính tối thiểu; giữ khóa ký trong secret, khóa xác minh trong ứng dụng. Hết hạn hoặc thiếu bản cấp quyền phải yêu cầu trở lại online. Cần kiểm thử đổi thiết bị, đổi ngày giờ, xóa storage, cập nhật service worker, thu hồi quyền và cho phép đăng nhập lại. Không gửi dữ liệu bệnh nhân lên dịch vụ cấp quyền.
 
 Khi offline, thiết bị không thể biết quyết định thu hồi mới và trình duyệt không có đồng hồ chống can thiệp bền vững. Phát hiện thời gian lùi dựa vào mốc gần nhất chỉ giảm rủi ro, dữ liệu trình duyệt vẫn có thể bị xóa hoặc chỉnh sửa. Cache và chữ ký không ngăn tuyệt đối việc đọc hoặc sao chép tài nguyên đã tải. Mục tiêu 30 ngày chưa được kích hoạt trong cấu hình này.

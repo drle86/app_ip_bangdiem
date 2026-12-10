@@ -1336,8 +1336,14 @@ html[data-keyboard="open"] #appHeader[data-global-search="true"] .header-row { d
 </style>
 
 
+<style>
+.offline-right-locked #appMain, .offline-right-locked .bottom-nav,
+.offline-right-locked #searchWrap, .offline-right-locked #backBtn { display: none !important; }
+#offlineRightLock { margin: 16px; padding: 12px; }
+#offlineRightLock button, #offlineRightLock a { min-height: 44px; }
+</style>
 </head>
-<body>
+<body class="offline-right-locked">
 
 <header id="appHeader">
   <div class="header-row">
@@ -1358,7 +1364,11 @@ html[data-keyboard="open"] #appHeader[data-global-search="true"] .header-row { d
       <summary aria-label="Tùy chọn ứng dụng" title="Tùy chọn ứng dụng">⋯</summary>
       <div class="pwa-menu-panel">
         <button type="button" id="pwaVerify" class="compact-control">Kiểm tra cache</button>
-        <p id="pwaMenuMessage" class="pwa-menu-message" role="status"></p>
+        <p id="offlineRightStatus" class="pwa-menu-message" role="status"></p>
+<p id="offlineRightDates" class="pwa-menu-message"></p>
+<button type="button" id="offlineRightRenew" class="compact-control">Kiểm tra và gia hạn quyền</button>
+<a id="offlineRightMenuLogin" href="/offline-sign-in" hidden>Đăng nhập qua Cloudflare Access</a>
+<p id="pwaMenuMessage" class="pwa-menu-message" role="status"></p>
       </div>
     </details>
   </div>
@@ -1523,6 +1533,11 @@ html[data-keyboard="open"] #appHeader[data-global-search="true"] .header-row { d
      hidden>
 </div>
 
+<section id="offlineRightLock" aria-label="Quyền sử dụng">
+  <p id="offlineRightLockMessage" role="status">Đang kiểm tra quyền sử dụng.</p>
+  <button type="button" id="offlineRightRetry" class="compact-control">Xác minh quyền sử dụng</button>
+  <a id="offlineRightLogin" href="/offline-sign-in" hidden>Đăng nhập qua Cloudflare Access</a>
+</section>
 <main id="appMain"></main>
 
 <nav class="bottom-nav">
@@ -3373,5 +3388,6 @@ renderList();
   document.addEventListener('focusout', schedule);
 })();
 </script>
+<script src="offline-license.js"></script>
 </body>
 </html>

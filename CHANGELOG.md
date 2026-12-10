@@ -12,6 +12,12 @@ Bố cục gọn cho lao, Colistin và Amphotericin B trong bản bốn tab. Tá
 
 Hồi quy 888 PASS, 0 FAIL. WebKit đạt tại 320, 375, 390, 414 và 430 px, gồm cập nhật cache, kiểm tra chi tiết và tải lại offline. Chưa nghiệm thu iPhone thật.
 
+### Quyền offline 30 ngày · 10/12/2026
+
+Nhánh thử nghiệm 4 tab triển khai POST cấp giấy phép có chữ ký P-256, xác minh Access JWT và danh sách email phía Worker, đồng thời kiểm tra giấy phép trong ứng dụng. Cache mới lam-sang-v1-0-1-offline1, giữ phiên bản hiển thị v1.0.1. Không cần cơ sở dữ liệu. Xem OFFLINE-ACCESS.md để cấu hình khóa, chính sách, nghiệm thu và rollback.
+
+Hồi quy 888 PASS, 0 FAIL (44 khí máu, 262 tính toán, 182 phác đồ, 381 Clinical, 19 kháng nhiễm khuẩn). Kiểm thử quyền 7 PASS, 0 FAIL. WebKit cục bộ đạt chuyển từ cache ui1, cấp quyền, bốn tab, mất mạng, lỗi máy chủ, thời hạn và lùi đồng hồ giả lập, thu hồi và tải lại offline. Manifest SHA-256, đóng gói 21 tài nguyên và Wrangler dry-run đạt. Chờ cấu hình khóa, kiểm tra Access/OTP thật và iPhone PWA. Production chưa đổi.
+
 ## v1.0.1-rc2 · 10/12/2026
 
 A2a dùng 2HRZE/2RH với ba xác nhận đủ tiêu chí theo QĐ 162. Chủ dự án đã duyệt A2a sau khi tham vấn chuyên gia lao và xác nhận chữ E trong diễn giải duy trì là thừa. Chưa xác nhận văn bản đính chính của Bộ Y tế. Colistin khí dung chỉ hỗ trợ trên 2 tuổi, liều IV không đổi. Giữ Sanford/HSCC khóa và các giới hạn pha truyền amphotericin B.
