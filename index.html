@@ -3164,7 +3164,7 @@ renderList();
       const data = await workerRequest(worker, type, type === 'cache-repair' ? 15000 : 6000);
       if (id !== request || worker !== serviceWorker.controller) return;
       if (!validReport(data)) throw Error('Invalid worker response');
-      const matches = data.version === APP_VERSION && data.cache === 'lam-sang-v' + APP_VERSION.replace(/\./g, '-');
+      const matches = data.version === APP_VERSION && data.cache === PWA_CACHE_NAME;
       report = matches ? data : {state: 'mismatch'};
       if (type === 'cache-repair' && matches) {
         if (data.state === 'ready') {

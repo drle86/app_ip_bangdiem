@@ -6107,6 +6107,53 @@ function testAsync(name, fn) {
   }));
 }
 
+
+testAsync('PWA page accepts only the exact cache revision of its controlling worker', async () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+    .map(match => match[1]).find(source => source.includes('function validReport'));
+  assert.ok(script);
+  const elements = new Map();
+  const listeners = new Map();
+  const element = () => ({dataset: {}, replaceChildren() {}, addEventListener() {}});
+  const current = workerFixture().evaluate('CACHE_NAME');
+  let cache = current;
+  const registration = {scope: 'https://example.test/', active: {}, addEventListener() {}, update: async () => {}};
+  const serviceWorker = {
+    register: async () => registration,
+    addEventListener: (name, cb) => listeners.set(name, cb),
+    controller: {postMessage(_message, [port]) {
+      port.send({version: run('APP_VERSION'), cache, scope: registration.scope, state: 'ready',
+        required: ['./', './index.html', './config.js'], issues: [], bytes: 3});
+    }}
+  };
+  const sandbox = vm.createContext({
+    navigator: {serviceWorker},
+    window: {addEventListener: (name, cb) => listeners.set(name, cb)},
+    document: {createElement: element, getElementById(id) {
+      if (!elements.has(id)) elements.set(id, element());
+      return elements.get(id);
+    }},
+    setTimeout, clearTimeout,
+    MessageChannel: class {
+      port1 = {close() {}};
+      port2 = {send: data => this.port1.onmessage({data}), close() {}};
+    }
+  });
+  vm.runInContext(fs.readFileSync('config.js', 'utf8'), sandbox);
+  vm.runInContext(script, sandbox);
+  await listeners.get('load')();
+  await Promise.resolve();
+  assert.equal(elements.get('pwaStatus').dataset.cacheState, 'ready');
+  assert.equal(elements.get('pwaStatus').hidden, true);
+  cache = 'lam-sang-v1-0-1-ui1';
+  await listeners.get('controllerchange')();
+  await Promise.resolve();
+  assert.equal(elements.get('pwaStatus').dataset.cacheState, 'mismatch');
+  assert.equal(elements.get('pwaStatus').hidden, false);
+});
+
+
 testAsync('PWA full install validates release, and failed or mixed installs leave the old cache usable', async () => {
   const w = workerFixture();
   const old = new Map([['old',new Response('old release')]]);
