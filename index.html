@@ -8,6 +8,7 @@
     <meta name="apple-mobile-web-app-title" content="Lâm Sàng" />
     <title>Sổ tay BS Nhi</title>
 
+<meta name="app-build" content="1.0.1+offline3">
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./icon-180.png" />
 <meta name="theme-color" content="#0f62fe" />
@@ -1360,9 +1361,11 @@ html[data-keyboard="open"] #appHeader[data-global-search="true"] .header-row { d
     <span id="pwaOffline" class="offline-badge" role="status" hidden>Ngoại tuyến</span>
   </div>
 </div>
-    <details id="pwaMenu" class="pwa-menu" hidden>
+    <details id="pwaMenu" class="pwa-menu">
       <summary aria-label="Tùy chọn ứng dụng" title="Tùy chọn ứng dụng">⋯</summary>
       <div class="pwa-menu-panel">
+        <p id="pwaBuild" class="pwa-menu-message"></p>
+        <button type="button" id="pwaReload" class="compact-control" hidden>Tải bản mới</button>
         <button type="button" id="pwaVerify" class="compact-control">Kiểm tra cache</button>
         <p id="offlineRightStatus" class="pwa-menu-message" role="status"></p>
 <p id="offlineRightDates" class="pwa-menu-message"></p>
@@ -3053,7 +3056,7 @@ function updateCalcResult(item) {
 
 document.getElementById('appVersion')
   .textContent =
-    'v' + APP_VERSION +
+    'v' + APP_VERSION + ' (' + (document.querySelector('meta[name="app-build"]')?.content || 'chưa rõ build') + ')' +
     ' · Chưa kiểm định lâm sàng';
 
 renderList();
@@ -3075,9 +3078,14 @@ renderList();
   let actionMessage = '';
   const text = document.createElement('span');
   const verify = document.getElementById('pwaVerify');
-  const menu = document.getElementById('pwaMenu');
   const menuMessage = document.getElementById('pwaMenuMessage');
   const badge = document.getElementById('pwaOffline');
+  const reload = document.getElementById('pwaReload');
+  const build = document.getElementById('pwaBuild');
+  const htmlBuild = document.querySelector('meta[name="app-build"]')?.content;
+  const configBuild = typeof APP_BUILD_ID === 'string' ? APP_BUILD_ID : null;
+  let lastUpdateCheck = -Infinity;
+  let updating = false;
   let feedbackTimer;
   const repair = document.createElement('button');
   repair.type = 'button';
@@ -3100,7 +3108,7 @@ renderList();
 
   function renderStatus() {
     const offline = navigator.onLine === false;
-    const state = unavailable ? 'unavailable' : report?.state || 'pending';
+    const state = htmlBuild !== configBuild ? 'mismatch' : unavailable ? 'unavailable' : report?.state || 'pending';
     const messages = {
       unavailable: 'Service Worker không khả dụng.',
       pending: offline ? 'Đang ngoại tuyến. Chưa xác nhận cache.'
@@ -3123,10 +3131,15 @@ renderList();
     text.textContent = actionMessage ? message + ' ' + actionMessage : message;
     menuMessage.textContent = busy ? 'Đang kiểm tra cache…' : message;
     status.dataset.cacheState = state;
-    menu.hidden = unavailable || !serviceWorker?.controller;
+    const controller = serviceWorker?.controller;
+    const mode = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true ? 'PWA' : 'Trình duyệt';
+    build.textContent = mode + ' · Build ' + htmlBuild + ' · Worker ' +
+      (controller?.state || 'chưa điều khiển') + (waiting ? ' · đang chờ cập nhật' : '') +
+      (report?.build ? ' · ' + report.build : '');
+    reload.hidden = state !== 'mismatch' && !(registration?.active && !controller);
     badge.hidden = !visibility.badge;
     repair.hidden = !visibility.repair;
-    verify.disabled = repair.disabled = busy;
+    verify.disabled = busy || unavailable || !serviceWorker?.controller;
     status.hidden = !visibility.banner;
   }
 
@@ -3164,8 +3177,9 @@ renderList();
       const data = await workerRequest(worker, type, type === 'cache-repair' ? 15000 : 6000);
       if (id !== request || worker !== serviceWorker.controller) return;
       if (!validReport(data)) throw Error('Invalid worker response');
-      const matches = data.version === APP_VERSION && data.cache === PWA_CACHE_NAME;
-      report = matches ? data : {state: 'mismatch'};
+      const matches = htmlBuild === configBuild && data.version === APP_VERSION &&
+        data.cache === PWA_CACHE_NAME && data.build === configBuild;
+      report = matches ? data : {state: 'mismatch', build: data.build};
       if (type === 'cache-repair' && matches) {
         if (data.state === 'ready') {
           actionMessage = 'Đã phục hồi. Màn hình hiện tại vẫn được giữ.';
@@ -3200,13 +3214,35 @@ renderList();
     renderStatus();
   }
 
-  verify.addEventListener('click', () => refresh());
+  function checkUpdate() {
+    if (!registration || navigator.onLine === false || updating ||
+        performance.now() - lastUpdateCheck < 15000) return;
+    lastUpdateCheck = performance.now();
+    updating = true;
+    registration.update().catch(() => {}).finally(() => {
+      updating = false;
+      updateStatus();
+    });
+  }
+
+  reload.addEventListener('click', () => {
+    if (!window.confirm('Hoàn tất công việc hiện tại trước khi tải bản mới. Tải lại ngay?')) return;
+    const freshPage = new URL('./app', location.href);
+    if (freshPage.href === location.href) location.reload();
+    else location.replace(freshPage);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    checkUpdate();
+    if (!busy) refresh();
+  });
+  verify.addEventListener('click', () => { checkUpdate(); refresh(); });
   repair.addEventListener('click', () => {
     if (!busy && report?.state === 'incomplete' && navigator.onLine !== false) refresh('cache-repair');
   });
-  window.addEventListener('online', () => { if (!busy) refresh(); else renderStatus(); });
+  window.addEventListener('online', () => { checkUpdate(); if (!busy) refresh(); else renderStatus(); });
   window.addEventListener('offline', () => { if (!busy) refresh(); else renderStatus(); });
-  window.addEventListener('pageshow', event => { if (event.persisted && !busy) refresh(); });
+  window.addEventListener('pageshow', () => { checkUpdate(); if (!busy) refresh(); });
   renderStatus();
   if (unavailable) return;
   serviceWorker.addEventListener('controllerchange', () => {
@@ -3219,7 +3255,7 @@ renderList();
       registration.addEventListener('updatefound', updateStatus);
       updateStatus();
       refresh();
-      if (registration.active && navigator.onLine !== false) registration.update().catch(() => {});
+      checkUpdate();
       if (typeof navigator.storage?.estimate === 'function') {
         try {
           const {usage, quota} = await navigator.storage.estimate();

@@ -1,15 +1,16 @@
 const APP_VERSION = '1.0.1';
-const CACHE_NAME = 'lam-sang-v1-0-1-offline2';
-const RELEASE_ID = '0587654ae41b9f3c688633195dc11a82875ffea3d5177e0547dcd182be419c20';
+const CACHE_NAME = 'lam-sang-v1-0-1-offline3';
+const APP_BUILD_ID = '1.0.1+offline3';
+const RELEASE_ID = '332824c416c9e4ec3c94630b9765a0b0279c4278bdf718fae94df17d41c61658';
 const RELEASE_ASSETS = {
-  "./": "a7a1ee6de18f69a4f1b8e8a58a757e431c4a734e0ab9c41edf1044f87ca1094c",
-  "./index.html": "a7a1ee6de18f69a4f1b8e8a58a757e431c4a734e0ab9c41edf1044f87ca1094c",
+  "./": "608795a1f726a9b4808ccf02454743a85bd524c6b05610ab02c15934e76b8bf0",
+  "./index.html": "608795a1f726a9b4808ccf02454743a85bd524c6b05610ab02c15934e76b8bf0",
   "./manifest.webmanifest": "efdc5a7cf3af67891f0d50538ccb2be4ce1c38985dfee4246e543a80525672d9",
   "./icon-180.png": "519627f9942e00f716b0c493539d416b54a7b2b8402db9328ec4147c232af76b",
   "./icon-192.png": "b7e1a39bd8443459dab918a52d69527333f826864a9928fa25ca54ffbeab861d",
   "./icon-512.png": "118e4ea64c69d155adde3ee1b04850916afea213df5300634dab7de780e1ec6c",
   "./offline-license.js": "f2620d1b2da56f51615eee5d986257f987de922dea004d9dbe5fb5fd2e3de206",
-  "./config.js": "4c08692703cec88e62bd51fe94a62608d98bb7d1296bd041512123147aabb21d",
+  "./config.js": "6570d2f443ec56266fe54df75168d4872d837c0b1aab1a9f863296b064921914",
   "./score-engine.js": "1a4f1a6a9ccf451f6dcf3838b741f17a47a8f5fb6470acc25b98bdbdd67ee36d",
   "./data-bangdiem.js": "f0eb315dffac335dc08c7323736d8a1b983a58b625ab39c93329f0d64685d07c",
   "./diagnosis-engine.js": "e91fa7faf1ef7475fcdacd50e153d8bf3ccb19722709537089d0bc62d5611bcc",
@@ -82,7 +83,7 @@ function markedForRelease(response, asset) {
 }
 
 async function checkRelease() {
-  const base = {version: APP_VERSION, cache: CACHE_NAME, scope: SCOPE, required: REQUIRED};
+  const base = {version: APP_VERSION, build: APP_BUILD_ID, cache: CACHE_NAME, scope: SCOPE, required: REQUIRED};
   try {
     const checks = await Promise.all([...ASSETS.values()].map(async asset => {
       const response = await caches.match(asset.url, {cacheName: STORAGE_NAME});
@@ -133,7 +134,8 @@ async function repairRelease() {
 }
 
 self.addEventListener('install', event => {
-  event.waitUntil(installRelease());
+  // A failed or partial installation must leave the current worker in control.
+  event.waitUntil(installRelease().then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
@@ -216,9 +218,10 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  const asset = ASSETS.get(url.pathname);
+  const freshShell = request.mode === 'navigate' && url.href === new URL('./app', SCOPE).href;
+  const asset = freshShell ? ASSETS.get(new URL(SCOPE).pathname) : ASSETS.get(url.pathname);
   if (!asset) return;
-  if (url.href !== asset.url) {
+  if (!freshShell && url.href !== asset.url) {
     event.respondWith(new Response('Đường dẫn tài nguyên không hợp lệ.', {status: 400}));
     return;
   }

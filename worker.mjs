@@ -70,14 +70,20 @@ async function renew(request, env, url) {
 }
 
 export default {
-  fetch(request, env) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api/offline-license') return renew(request, env, url);
     if (url.pathname === '/offline-sign-in') return Response.redirect(new URL('/', url), 303);
-    if (url.pathname === '/') {
+    if (url.pathname === '/' || url.pathname === '/app') {
       url.pathname = '/index.html';
-      return env.ASSETS.fetch(new Request(url, request));
+      request = new Request(url, request);
     }
-    return env.ASSETS.fetch(request);
+    const asset = await env.ASSETS.fetch(request);
+    if (['/index.html', '/sw.js', '/config.js', '/manifest.webmanifest'].includes(url.pathname)) {
+      const headers = new Headers(asset.headers);
+      headers.set('Cache-Control', 'private, no-cache, must-revalidate');
+      return new Response(asset.body, {status: asset.status, statusText: asset.statusText, headers});
+    }
+    return asset;
   }
 };

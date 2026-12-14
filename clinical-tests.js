@@ -5065,10 +5065,8 @@ assert.match(detailHtml, /Chưa kiểm định lâm sàng/,
       /^\s*\/\/.*$/gm, ''
     );
 
-    assert.doesNotMatch(
-      code,
-      /\bskipWaiting\s*\(/
-    );
+    assert.match(code, /installRelease\(\)\.then\(\(\) => self\.skipWaiting\(\)\)/);
+    assert.doesNotMatch(code, /client\.navigate\s*\(/);
 
     assert.doesNotMatch(
       code,
@@ -6045,6 +6043,11 @@ test('Precache manifest matches all release files and HTML entry resources', () 
   const assets = JSON.parse(sw.match(/const RELEASE_ASSETS = (\{[\s\S]*?\n\});/)[1]);
   const sha = require('node:crypto').createHash;
   const html = fs.readFileSync('index.html','utf8');
+  assert.equal(html.match(/<meta name="app-build" content="([^"]+)">/)[1], run('APP_BUILD_ID'));
+  assert.equal(sw.match(/const APP_BUILD_ID = '([^']+)'/)[1], run('APP_BUILD_ID'));
+  const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
+  assert.deepEqual([manifest.id, manifest.start_url, manifest.scope, manifest.display],
+    ['./', './', './', 'standalone']);
   const names = [...html.matchAll(/<script src="([^"]+)"/g)].map(x=>'./'+x[1]);
   for (const asset of [...names,'./','./index.html','./manifest.webmanifest','./icon-180.png']) {
     assert.ok(Object.prototype.hasOwnProperty.call(assets,asset),asset);
@@ -6060,7 +6063,7 @@ function workerFixture() {
   const scope = 'https://example.test/handbook/';
   const events = {};
   const stores = new Map();
-  const network = {fail:'',different:'',wrongMime:'',calls:0};
+  const network = {fail:'',different:'',wrongMime:'',calls:0,skipWaiting:0};
   const caches = {
     has: async name => stores.has(name),
     open: async name => {
@@ -6084,7 +6087,7 @@ function workerFixture() {
       const bytes = file===network.different ? 'other release' : fs.readFileSync(file);
       return new Response(bytes,{headers});
     },
-    self:{registration:{scope},location:{origin:new URL(scope).origin},addEventListener:(name,fn)=>events[name]=fn}
+    self:{skipWaiting:async()=>{network.skipWaiting++;},registration:{scope},location:{origin:new URL(scope).origin},addEventListener:(name,fn)=>events[name]=fn}
   });
   vm.runInContext(fs.readFileSync('sw.js','utf8'),test);
   const evaluate = code => vm.runInContext(code,test);
@@ -6123,17 +6126,18 @@ testAsync('PWA page accepts only the exact cache revision of its controlling wor
     register: async () => registration,
     addEventListener: (name, cb) => listeners.set(name, cb),
     controller: {postMessage(_message, [port]) {
-      port.send({version: run('APP_VERSION'), cache, scope: registration.scope, state: 'ready',
+      port.send({version: run('APP_VERSION'), build: run('APP_BUILD_ID'), cache, scope: registration.scope, state: 'ready',
         required: ['./', './index.html', './config.js'], issues: [], bytes: 3});
     }}
   };
   const sandbox = vm.createContext({
     navigator: {serviceWorker},
     window: {addEventListener: (name, cb) => listeners.set(name, cb)},
-    document: {createElement: element, getElementById(id) {
+    document: {addEventListener() {}, querySelector: () => ({content: run('APP_BUILD_ID')}), createElement: element, getElementById(id) {
       if (!elements.has(id)) elements.set(id, element());
       return elements.get(id);
     }},
+    performance, matchMedia: () => ({matches: true}),
     setTimeout, clearTimeout,
     MessageChannel: class {
       port1 = {close() {}};
@@ -6151,8 +6155,26 @@ testAsync('PWA page accepts only the exact cache revision of its controlling wor
   await Promise.resolve();
   assert.equal(elements.get('pwaStatus').dataset.cacheState, 'mismatch');
   assert.equal(elements.get('pwaStatus').hidden, false);
+  assert.match(html, /<details id="pwaMenu" class="pwa-menu">/);
 });
 
+
+test('PWA startup replaces a stale HTML shell once without touching web storage', () => {
+  const source = fs.readFileSync('config.js', 'utf8');
+  const baseURI = 'https://example.test/handbook/';
+  const targets = [];
+  for (const [pathname, online, stamp] of [
+    ['/handbook/', true, null], ['/handbook/app', true, null],
+    ['/handbook/', false, null], ['/handbook/', true, run('APP_BUILD_ID')]
+  ]) {
+    vm.runInNewContext(source, {
+      URL, navigator: {onLine: online},
+      document: {baseURI, querySelector: () => stamp ? {content: stamp} : null},
+      location: {pathname, replace: target => targets.push(target.href)}
+    });
+  }
+  assert.deepEqual(targets, [baseURI + 'app']);
+});
 
 testAsync('PWA full install validates release, and failed or mixed installs leave the old cache usable', async () => {
   const w = workerFixture();
@@ -6205,10 +6227,14 @@ testAsync('PWA activates with scope-specific cleanup and never caches arbitrary 
   for(const name of [prefix+'obsolete','lam-sang-v0-8-12f','lam-sang:other:older','another-app']){
     w.stores.set(name,new Map());
   }
+  assert.equal(w.network.skipWaiting,1);
   await w.event('activate');
   assert.ok(w.stores.has(active));
   assert.equal(w.stores.has(prefix+'obsolete'),false);
   for(const name of ['lam-sang-v0-8-12f','lam-sang:other:older','another-app'])assert.ok(w.stores.has(name));
+  const recoveryPage = await w.event('fetch',{request:{url:w.scope+'app',method:'GET',mode:'navigate'}});
+  assert.equal(await recoveryPage.text(),fs.readFileSync('index.html','utf8'));
+  assert.equal(w.event('fetch',{request:{url:w.scope+'app?wrong=1',method:'GET',mode:'navigate'}}),undefined);
   assert.equal(w.event('fetch',{request:{url:w.scope+'other.json',method:'GET'}}),undefined);
   assert.equal(w.event('fetch',{request:{url:w.scope+'config.js',method:'POST'}}),undefined);
   assert.equal((await w.event('fetch',{request:{url:w.scope+'?test=fixture',method:'GET',mode:'navigate'}})).status,400);
