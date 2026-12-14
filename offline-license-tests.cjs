@@ -22,7 +22,8 @@ before(async () => {
   worker = (await import('./worker.mjs')).default;
   global.fetch = async (url, options) => {
     assert.equal(url, issuer + '/cdn-cgi/access/certs');
-    assert.equal(options.redirect, 'error');
+    if (options.redirect === 'error') throw new TypeError('Unsupported redirect mode in workerd');
+    assert.equal(options.redirect, 'manual');
     return Response.json({keys});
   };
 });
@@ -95,6 +96,23 @@ test('Access signing-key outage is unavailable, not a denial', async () => {
     const response = await request();
     assert.equal(response.status, 503);
     assert.deepEqual(await response.json(), {status: 'unavailable'});
+  } finally {
+    global.fetch = workingFetch;
+  }
+});
+
+test('Access JWKS redirect is rejected without contacting its destination', async () => {
+  const workingFetch = global.fetch;
+  let calls = 0;
+  global.fetch = async (url, options) => {
+    calls++;
+    assert.equal(url, issuer + '/cdn-cgi/access/certs');
+    assert.equal(options.redirect, 'manual');
+    return Response.redirect('https://untrusted.example/keys');
+  };
+  try {
+    assert.equal((await request()).status, 503);
+    assert.equal(calls, 1);
   } finally {
     global.fetch = workingFetch;
   }

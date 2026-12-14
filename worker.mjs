@@ -29,7 +29,7 @@ async function identity(token, issuer, audience, now) {
   } catch {
     return null;
   }
-  const response = await fetch(issuer + '/cdn-cgi/access/certs', {redirect: 'error', signal: AbortSignal.timeout(6000)});
+  const response = await fetch(issuer + '/cdn-cgi/access/certs', {redirect: 'manual', signal: AbortSignal.timeout(6000)});
   if (!response.ok) throw new Error('Access keys unavailable');
   const {keys} = await response.json();
   const jwk = keys.find(key => key.kid === header.kid && key.kty === 'RSA');
