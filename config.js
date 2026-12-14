@@ -6,7 +6,7 @@
 const APP_VERSION = '1.0.1';
 const PWA_CACHE_REVISION = 'offline1';
 // Pin the deployment ECDSA public JWK here before building. Keep the private JWK in Workers Secrets.
-const OFFLINE_LICENSE_PUBLIC_KEY = null;
+const OFFLINE_LICENSE_PUBLIC_KEY = {"kty":"EC","x":"25HrdmZVyrtTf2aX_qg4ajpaqReJY9AOLIvQd20Q2Bs","y":"9io8TPwPdmTv0NdG38zy7ZnhR0aGvBYwRSIgZuPb__k","crv":"P-256"};
 
 // ==========================================
 // DANH MỤC CHUYÊN KHOA
