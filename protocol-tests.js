@@ -3615,8 +3615,11 @@ test('Still disease protocol reverse diagnosis link', `
 // ==========================================
 
 test('Protocol library quality v0.8.10d', `
-  PROTOCOL_CATALOG.length === 24 &&
-  PROTOCOL_CATALOG.every(article =>
+  PROTOCOL_CATALOG.length === 26 &&
+  PROTOCOL_TESTED_IDS.length === 24 &&
+  PROTOCOL_CATALOG.filter(a => !PROTOCOL_TESTED_IDS.includes(a.id)).every(a =>
+    a.quality.software === 'pending' && a.quality.clinical === 'unvalidated') &&
+  PROTOCOL_CATALOG.filter(a => PROTOCOL_TESTED_IDS.includes(a.id)).every(article =>
     article.quality.development === 'implemented' &&
     article.quality.evidence === 'preliminary' &&
     article.quality.software === 'tested' &&

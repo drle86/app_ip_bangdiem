@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## v1.0.1+public2 · 15/12/2026
+
+Bổ sung phác đồ H. pylori trẻ em theo ESPGHAN/NASPGHAN 2024 và người lớn theo VNAGE 2022. Hai bài có mục lục, bảng lựa chọn điều trị và bảng liều riêng. Giữ nguyên 24 phác đồ cũ đã kiểm thử, hai bài mới giữ clinical:'unvalidated' và software:'pending'. Không ngoại suy cận liều ngoài bảng gốc.
+
+Hồi quy 894 PASS, 0 FAIL. WebKit kiểm tra mục lục, bảng liều và mở cả hai bài ngoại tuyến ở 320, 375, 390, 414 và 430 px. SHA-256 precache và đóng gói 20 tài nguyên đạt. Chờ thẩm định nội dung trước khi push hoặc deploy.
+
 ## v1.0.1+public1 · 15/12/2026
 
 Bản bốn tab bỏ OTP, quản lý quyền và hạn offline. Giữ URL, manifest, build ID và kiểm tra cập nhật PWA. Cache lam-sang-v1-0-1-public1 với 20 tài nguyên đóng gói đã xác minh. Hồi quy 893 PASS, 0 FAIL. WebKit nâng offline3 tại cùng vùng lưu trữ và tải lại offline với đồng hồ giả lập tiến một năm. Giữ clinical:'unvalidated'. Chưa cập nhật production hoặc xóa tài nguyên Cloudflare. Xem PUBLIC-PWA-RELEASE.md.

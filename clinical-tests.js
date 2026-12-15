@@ -6241,6 +6241,23 @@ testAsync('PWA activates with scope-specific cleanup and never caches arbitrary 
   assert.equal(await (await w.event('fetch',{request:{url:w.scope+'config.js',method:'GET'}})).text(),fs.readFileSync('config.js','utf8'));
 });
 
+test('H. pylori articles appear in search and prioritize gastroenterology', () => {
+  const expected = ['phacdo-hpylori-adult', 'phacdo-hpylori-pediatric'];
+  const articles = run('DATA_PHAC_DO').filter(article => expected.includes(article.id));
+  assert.equal(articles.length, 2);
+  for (const article of articles) {
+    assert.equal(run('ptValidateArticle')(article).valid, true);
+    assert.equal(run('getItemCategories')('phacdo', article)[0], 'gastroenterology');
+    assert.ok(article.chapters.some(chapter => chapter.id === 'treatment'));
+    assert.equal(article.quality.clinical, 'unvalidated');
+    assert.equal(article.quality.software, 'pending');
+  }
+  for (const query of ['HP', 'H. pylori', 'Helicobacter pylori', 'diet hp', 'loet ta trang']) {
+    const results = run('searchAllProjects')(query, {phacdo: articles}, new WeakMap());
+    assert.deepEqual(Array.from(results, row => row.item.id).sort(), expected, query);
+  }
+});
+
 test('Release inventory includes unique, categorized and unvalidated content and valid library links', () => {
   const totals = run(`JSON.stringify((() => {
     const catalog = {bangdiem:DATA_BANG_DIEM,chandoan:DATA_CHAN_DOAN,
@@ -6263,7 +6280,7 @@ test('Release inventory includes unique, categorized and unvalidated content and
   })())`);
   assert.deepEqual(JSON.parse(totals), {groups:[
     {count:16,planned:2,valid:true},{count:24,planned:0,valid:true},
-    {count:24,planned:0,valid:true},{count:41,planned:1,valid:true}
+    {count:26,planned:0,valid:true},{count:41,planned:1,valid:true}
   ],edges:24,unique:24,reverse:24,valid:true});
 });
 

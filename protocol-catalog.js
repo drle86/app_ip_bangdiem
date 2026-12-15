@@ -23985,6 +23985,154 @@ ptArticle({
     )
   ]
 }),
+
+ptArticle({
+  id: 'phacdo-hpylori-pediatric',
+  title: 'Viêm loét dạ dày – tá tràng do H. pylori (TRẺ EM)',
+  subtitle: 'ESPGHAN/NASPGHAN 2024',
+  categories: ['gastroenterology', 'infectious'],
+  keywords: 'HP H. pylori Helicobacter pylori viêm dạ dày loét dạ dày loét tá tràng diệt HP trẻ em',
+  scope: 'Trẻ em và thiếu niên. Hướng dẫn cập nhật 2023, xuất bản 2024.',
+  note: 'Bản tra cứu chưa thẩm định lâm sàng. Đối chiếu nguồn và phác đồ của cơ sở trước khi áp dụng.',
+  updatedAt: '2026-12-15',
+  quality: {development: 'implemented', evidence: 'preliminary', software: 'pending', clinical: 'unvalidated'},
+  chapters: [
+    ptChapter('overview', [ptText('Mục tiêu thăm dò là tìm nguyên nhân triệu chứng tiêu hóa. ESPGHAN/NASPGHAN không khuyến cáo test-and-treat thường quy ở trẻ em (Bảng 2–3).')]),
+    ptChapter('pathophysiology', [ptText('H. pylori định cư niêm mạc dạ dày. Các chủng cùng hiện diện có thể khác độ nhạy với clarithromycin (CLA), một lý do cần lấy mẫu ở cả hang vị và thân vị.')]),
+    ptChapter('clinical', [ptText('Xét nghiệm khi trẻ có loét hoặc trợt dạ dày – tá tràng. Đau bụng chức năng đơn thuần không phải chỉ định xét nghiệm H. pylori.')]),
+    ptChapter('investigations', [
+      ptText('Nội soi lấy ít nhất 6 mẫu, ghi vị trí. Lấy 2 mẫu hang vị và 2 mẫu thân vị (mỗi vị trí gồm thành trước và sau) để làm mô bệnh học theo Sydney. Lấy thêm 1 mẫu hang vị và 1 mẫu thân vị cho nuôi cấy, xét nghiệm phân tử hoặc urease nhanh theo quy trình cơ sở (khuyến cáo 10, tr. 772–773).'),
+      ptWarning('Ngừng PPI ít nhất 2 tuần, kháng sinh và bismuth ít nhất 4 tuần trước xét nghiệm theo hướng dẫn. Xuất huyết đang hoạt động có thể giảm độ nhạy của xét nghiệm dựa trên sinh thiết.')
+    ]),
+    ptChapter('classification', [
+      ptText('Xác nhận bằng nuôi cấy và/hoặc xét nghiệm phân tử dương tính, hoặc mô bệnh học có viêm dạ dày do H. pylori kèm urease nhanh dương tính. Không dùng xét nghiệm kháng thể để xác nhận nhiễm hoạt động hoặc tiệt trừ. Ưu tiên đánh giá độ nhạy CLA bằng PCR khi có sẵn, hoặc nuôi cấy. Không chọn phác đồ dựa vào MET-AST (khuyến cáo 10, 16, 18–19).')
+    ], {title: 'Chẩn đoán'}),
+    ptChapter('differential', [ptText('Đánh giá nguyên nhân khác của triệu chứng hoặc tổn thương thấy khi nội soi. Cân nhắc riêng ý nghĩa của H. pylori phát hiện tình cờ trong khi thăm dò bệnh lý khác.')]),
+    ptChapter('treatment', [
+      ptGroup('Lựa chọn theo CLA-AST và dị ứng penicillin · Hình 1, Bảng 4, tr. 776', [
+        ptWarning('Không dùng clarithromycin theo kinh nghiệm khi chưa có kết quả độ nhạy. Xác nhận tiền sử dị ứng penicillin trước khi chọn nhánh thay thế.'),
+        ptTable(['Dị ứng penicillin xác nhận', 'CLA-AST', 'Phác đồ theo nguồn', 'Thời gian'], [
+          ['Không', 'Nhạy', 'PPI + amoxicillin + clarithromycin', '14 ngày'],
+          ['Không', 'Kháng hoặc chưa biết', 'Ưu tiên bismuth + PPI + amoxicillin + metronidazole nếu khả dụng', '10–14 ngày'],
+          ['Không', 'Kháng hoặc chưa biết', 'PPI + amoxicillin + metronidazole là lựa chọn khác trong Bảng 4', '14 ngày cho phác đồ 3 thuốc'],
+          ['Có', 'Nhạy', 'PPI + metronidazole + clarithromycin', '14 ngày'],
+          ['Có', 'Kháng hoặc chưa biết', 'Bismuth + PPI + metronidazole + tetracycline. Bảng 4 ghi >8 tuổi. Khuyến cáo 24 nêu thiếu niên kháng CLA.', 'Khuyến cáo 24 không nêu thời gian riêng']
+        ]),
+        ptNote('Với dị ứng penicillin đã xác nhận, chưa đủ tuổi dùng tetracycline và CLA kháng hoặc chưa biết, nguồn không cung cấp lựa chọn chuẩn. Hội chẩn chuyên khoa. Bằng chứng nhi khoa về tetracycline còn hạn chế.')
+      ]),
+      ptGroup('Liều cố định sáng – trưa – tối · Bảng 5, tr. 777', [
+        ptTable(['Thuốc', 'Cân nặng (kg)', 'Sáng (mg)', 'Trưa (mg)', 'Tối (mg)'], [
+          ['Bismuth subcitrate dạng keo', '15–24', '60', '60', '60'],
+          ['Bismuth subcitrate dạng keo', '25–34', '120', '60', '60'],
+          ['Bismuth subcitrate dạng keo', '35–49', '120', '120', '120'],
+          ['Bismuth subcitrate dạng keo', '>50', '180', '120', '120'],
+          ['PPI', '15–24', '20', '—', '20'],
+          ['PPI', '25–34', '30', '—', '30'],
+          ['PPI', '35–49', '40', '—', '40'],
+          ['PPI', '>50', '40', '—', '40'],
+          ['Amoxicillin', '15–24', '500', '500', '500'],
+          ['Amoxicillin', '25–34', '750', '750', '750'],
+          ['Amoxicillin', '35–49', '1000', '1000', '1000'],
+          ['Amoxicillin', '>50', '1000', '1000', '1000'],
+          ['Metronidazole', '15–24', '250', '—', '250'],
+          ['Metronidazole', '25–34', '500', '—', '250'],
+          ['Metronidazole', '35–49', '500', '—', '500'],
+          ['Metronidazole', '>50', '750', '—', '750'],
+          ['Clarithromycin', '15–24', '250', '—', '250'],
+          ['Clarithromycin', '25–34', '500', '—', '250'],
+          ['Clarithromycin', '35–49', '500', '—', '500'],
+          ['Clarithromycin', '>50', '500', '—', '500']
+        ]),
+        ptWarning('Giữ nguyên khoảng cân nặng gốc. Bảng không xác định liều dưới 15 kg, tại đúng 50 kg hoặc tại các khoảng trống giữa nhóm. Không tự ngoại suy. Amoxicillin chia 3 lần/ngày.'),
+        ptNote('Bismuth subsalicylate dùng chú thích riêng: <10 tuổi 262 mg/lần, >10 tuổi 524 mg/lần, 4 lần/ngày. Nguồn bỏ trống đúng 10 tuổi. Không dùng các số này cho bismuth subcitrate dạng keo.'),
+        ptNote('Các PPI không tương đương liều. Có thể ưu tiên esomeprazole khi có sẵn vì ít bị ảnh hưởng ở người chuyển hóa nhanh theo chú thích nguồn.'),
+        ptNote('Tetracycline ở trẻ >8 tuổi: 25–50 mg/kg/ngày, tối đa 3 g/ngày, chia mỗi 6 giờ theo chú thích Bảng 5.')
+      ]),
+      ptGroup('Cứu vãn · Bảng 6, tr. 780', [
+        ptTable(['CLA-AST', 'Đã dùng', 'Gợi ý cứu vãn'], [
+          ['Nhạy', 'PPI + amoxicillin + clarithromycin', 'PPI + amoxicillin + metronidazole'],
+          ['Nhạy', 'PPI + amoxicillin + metronidazole', 'PPI + amoxicillin + clarithromycin'],
+          ['Kháng hoặc chưa biết', 'PPI + amoxicillin + metronidazole', 'Bismuth + PPI + amoxicillin + metronidazole. Cân nhắc nội soi đánh giá kháng thuốc.']
+        ]),
+        ptNote('Bảng 6 dựa trên ý kiến chuyên gia. Rà lại tuân thủ, tác dụng phụ, liều, ức chế acid và kháng sinh từng dùng. Sau hai thất bại dù tuân thủ, cân nhắc xét nghiệm độ nhạy để quyết định bước tiếp theo.')
+      ])
+    ]),
+    ptChapter('complications', [ptText('Loét hoặc trợt có thể kèm xuất huyết. Đánh giá và xử trí biến chứng theo tình trạng lâm sàng.')]),
+    ptChapter('monitoring', [ptText('Kiểm tra tiệt trừ 6–8 tuần sau kết thúc điều trị bằng ¹³C-UBT hoặc xét nghiệm kháng nguyên phân đơn dòng hai bước. ¹³C-UBT có thể dương tính giả ở trẻ dưới 6 tuổi. Tuân thủ khoảng ngừng PPI, kháng sinh và bismuth trước xét nghiệm.')]),
+    ptChapter('pearls', [ptText('VNAGE 2022 chỉ đối chiếu bối cảnh kháng thuốc tại Việt Nam, tuân thủ, ức chế acid, xác nhận tiệt trừ, đường lây và phòng ngừa. Quyết định chỉ định, phác đồ và liều nhi khoa theo ESPGHAN/NASPGHAN.')])
+  ],
+  references: [
+    ptRef('Homan et al. Hướng dẫn ESPGHAN/NASPGHAN cập nhật 2023, xuất bản 2024.', 'https://doi.org/10.1002/jpn3.12314', {year: 2024, section: 'Bảng 2–6, Hình 1, khuyến cáo 10–24 và các điểm thực hành'}),
+    ptRef('Hội Khoa học Tiêu hóa Việt Nam. Đồng thuận H. pylori, cập nhật 9/2022.', '', {year: 2022, section: 'Khuyến cáo 9–12, 19–24, chỉ đối chiếu chọn lọc'})
+  ]
+}),
+ptArticle({
+  id: 'phacdo-hpylori-adult',
+  title: 'Viêm loét dạ dày – tá tràng do H. pylori (NGƯỜI LỚN)',
+  subtitle: 'Đồng thuận VNAGE 2022',
+  categories: ['gastroenterology', 'infectious'],
+  keywords: 'HP H. pylori Helicobacter pylori viêm dạ dày loét dạ dày loét tá tràng diệt HP người lớn PTMB PALB',
+  scope: 'Người lớn. Đồng thuận Hội Khoa học Tiêu hóa Việt Nam, cập nhật tháng 9/2022.',
+  note: 'Bản tra cứu chưa thẩm định lâm sàng. Phác đồ và liều trong bài này chỉ dành cho người lớn.',
+  updatedAt: '2026-12-15',
+  quality: {development: 'implemented', evidence: 'preliminary', software: 'pending', clinical: 'unvalidated'},
+  chapters: [
+    ptChapter('overview', [ptWarning('Không áp dụng phác đồ hoặc liều thuốc trong bài người lớn cho trẻ em.'), ptText('Chỉ xét nghiệm khi có ý định tiệt trừ. Phạm vi bài là đồng thuận VNAGE 2022 (khuyến cáo 1–2).')]),
+    ptChapter('pathophysiology', [ptText('Nhiễm H. pylori liên quan viêm dạ dày mạn, loét, MALT lymphoma và ung thư dạ dày. VNAGE mô tả khả năng lây qua miệng–miệng, phân–miệng và dụng cụ nhiễm khuẩn (khuyến cáo 22).')]),
+    ptChapter('clinical', [
+      ptGroup('Chỉ định xét nghiệm · khuyến cáo 1–2 và Bảng 3', [
+        ptText('Nhóm khuyến cáo mạnh gồm loét hoặc tiền sử loét chưa xét nghiệm, khó tiêu, tổn thương tiền ung thư mô học, sau can thiệp nội soi ung thư dạ dày sớm, MALT lymphoma độ thấp và người thân bậc một mắc ung thư dạ dày.'),
+        ptText('Nhóm khuyến cáo yếu gồm bắt đầu NSAID dự kiến kéo dài, aspirin liều thấp lâu dài, trào ngược cần duy trì PPI kéo dài, thiếu máu thiếu sắt chưa rõ nguyên nhân, ban xuất huyết giảm tiểu cầu vô căn và trường hợp người bệnh vẫn muốn điều trị sau tư vấn dù ngoài nhóm chỉ định.')
+      ]),
+      ptGroup('Dấu hiệu báo động · Bảng 2, tr. 26', [
+        ptList(['Nuốt nghẹn, thiếu máu, sụt cân không chủ ý hoặc nghi xuất huyết tiêu hóa trên.', 'Nôn kéo dài hoặc thức ăn cũ, khối vùng bụng trên.', 'Khó tiêu mới khởi phát ở nam ≥40 hoặc nữ ≥35, hoặc không đáp ứng/tái phát sau điều trị thử 2–4 tuần.'])
+      ])
+    ]),
+    ptChapter('investigations', [
+      ptText('Nếu nội soi và có chỉ định xét nghiệm, ưu tiên urease nhanh trên sinh thiết. Nếu không cần nội soi, ưu tiên xét nghiệm hơi thở. Biểu đồ 1 ưu tiên hơi thở hơn xét nghiệm phân và loại huyết thanh học khỏi đường xét nghiệm không xâm lấn.'),
+      ptWarning('Ngừng kháng sinh và bismuth ít nhất 4 tuần, PPI ít nhất 2 tuần trước xét nghiệm. Urease nhanh và mô bệnh học có thể âm tính giả trong xuất huyết do loét. Nếu âm tính, kiểm tra lại sau khi xuất huyết ổn định (khuyến cáo 6–7).')
+    ]),
+    ptChapter('classification', [ptText('Khó tiêu ở nữ ≥35 tuổi hoặc nam ≥40 tuổi, và/hoặc có dấu hiệu báo động, cần nội soi tiêu hóa trên và chẩn đoán H. pylori trên sinh thiết (khuyến cáo 3, Biểu đồ 1).')], {title: 'Chẩn đoán'}),
+    ptChapter('differential', [ptText('Dựa vào chỉ định nội soi để phân biệt loét, tổn thương nghi ung thư và tổn thương tiền ung thư. Đánh giá mô bệnh học nếu cần phân tầng mức độ hoặc phạm vi tổn thương.')]),
+    ptChapter('treatment', [
+      ptGroup('Lựa chọn phác đồ · khuyến cáo 8–18, Biểu đồ 2', [
+        ptWarning('Chỉ dành cho người lớn. PALB không dùng khi dị ứng penicillin. Tránh bộ ba chứa clarithromycin theo VNAGE 2022.'),
+        ptTable(['Giai đoạn', 'Lựa chọn theo VNAGE 2022'], [
+          ['Lần đầu', 'Ưu tiên PTMB: PPI + tetracycline + metronidazole + bismuth. Thay thế PALB: PPI + amoxicillin + levofloxacin + bismuth.'],
+          ['Lần hai', 'PTMB nếu chưa từng dùng. PALB nếu đã thất bại với phác đồ bốn thuốc có bismuth trước đó, phù hợp tiền sử dị ứng.'],
+          ['Sau hai thất bại', 'PTMB nếu chưa từng dùng. Nếu đã dùng phác đồ bốn thuốc có bismuth, xét nghiệm độ nhạy để chọn PPI và hai kháng sinh còn nhạy, không có tiền sử dị ứng với thuốc chọn.'],
+          ['Vẫn thất bại dù điều trị phù hợp, tuân thủ tốt', 'Cân nhắc tạm ngừng tiệt trừ, tư vấn lợi ích và nguy cơ, đánh giá nguy cơ biến chứng và lập kế hoạch theo dõi.']
+        ]),
+        ptNote('Thời gian tối ưu là 14 ngày, không dùng dưới 10 ngày. VNAGE ghi nhận kháng CLA và metronidazole nguyên phát cao, amoxicillin và levofloxacin tăng, tetracycline thấp và ổn định. Cân nhắc rifabutin thận trọng do bối cảnh lao kháng thuốc (khuyến cáo 9, 13, 17).')
+      ]),
+      ptGroup('Liều tham khảo cho người lớn · Bảng 4, tr. 28', [
+        ptTable(['Thuốc', 'mg/lần', 'Lần/ngày'], [
+          ['Amoxicillin', '1000', '2'], ['Bismuth subcitrate', '120–240', '4'],
+          ['Clarithromycin', '500', '2'], ['Levofloxacin', '500', '1'],
+          ['Metronidazole', '500', '3 nếu phác đồ 4 thuốc có bismuth, 2 nếu phác đồ khác'],
+          ['Tetracycline', '500', '4'], ['Tinidazole', '500', '2'],
+          ['Esomeprazole', '40', '2'], ['Lansoprazole', '30', '2'],
+          ['Omeprazole', '40', '2'], ['Pantoprazole', '40', '2'], ['Rabeprazole', '20', '2']
+        ]),
+        ptNote('Bảng liều tham khảo không chỉ định dùng mọi thuốc liệt kê. PPI trước bữa sáng và chiều 30 phút. Bảng ghi kháng sinh và bismuth dùng sau ăn, lịch 4 lần thêm lần trước khi ngủ.')
+      ])
+    ]),
+    ptChapter('complications', [ptText('Lưu ý xuất huyết do loét dạ dày – tá tràng và nguy cơ ung thư khi có tổn thương tiền ung thư. Trường hợp loét biến chứng cần đánh giá chỉ định duy trì PPI.')]),
+    ptChapter('monitoring', [
+      ptList(['Xác nhận tiệt trừ ở mọi người đã điều trị. Ưu tiên xét nghiệm hơi thở nếu không cần nội soi lại (khuyến cáo 19–21).',
+        'Nội soi kèm urease nhanh nếu loét dạ dày, nghi ung thư hoặc cần đánh giá mức độ và phạm vi tổn thương tiền ung thư.',
+        'Theo dõi nội soi định kỳ nếu teo hoặc dị sản ruột nặng, lan rộng ở thân vị và hang vị, hoặc dị sản ruột típ không hoàn toàn. Loạn sản trên sinh thiết ngẫu nhiên cần nội soi hình ảnh tăng cường để đánh giá lại (khuyến cáo 25–27).'])
+    ]),
+    ptChapter('pearls', [
+      ptText('Tư vấn cách uống, tác dụng phụ, tuân thủ và ức chế acid. Khuyên tránh thuốc lá và rượu bia khi điều trị. Giải thích đường lây và vệ sinh dự phòng tái nhiễm (khuyến cáo 10–12, 22–24).'),
+      ptNote('Các ý kiến chưa đủ đồng thuận trong phụ lục không được đưa vào danh sách khuyến cáo của bài.')
+    ])
+  ],
+  references: [
+    ptRef('Hội Khoa học Tiêu hóa Việt Nam. Đồng thuận chẩn đoán và điều trị nhiễm Helicobacter pylori, cập nhật tháng 9/2022.', '', {year: 2022, section: 'Khuyến cáo 1–27, tr. 9–18. Bảng 2–4, tr. 26–28. Biểu đồ 1–2, tr. 29–30. Phụ lục tr. 31–32.'})
+  ]
+})
+
 ];
 
 
@@ -24114,21 +24262,39 @@ function ptFindReadableByDiagnosis(
 const PROTOCOL_TEST_VERSION = '0.8.10c';
 
 const PROTOCOL_TESTED_IDS = Object.freeze([
-  ...PROTOCOL_CATALOG.map(article => article.id)
+  'phacdo-kawasaki',
+  'phacdo-hcth',
+  'phacdo-pediatric-sepsis',
+  'phacdo-infective-endocarditis',
+  'phacdo-hlh',
+  'phacdo-misc',
+  'phacdo-pediatric-tb',
+  'phacdo-hfmd',
+  'phacdo-pards',
+  'phacdo-anaphylaxis',
+  'phacdo-dka',
+  'phacdo-aki',
+  'phacdo-palf',
+  'phacdo-hhs',
+  'phacdo-neonatal-sepsis',
+  'phacdo-neonatal-hie',
+  'phacdo-nec',
+  'phacdo-congenital-cmv',
+  'phacdo-acute-rheumatic-fever',
+  'phacdo-acute-pancreatitis',
+  'phacdo-asthma',
+  'phacdo-autoimmune-encephalitis',
+  'phacdo-sle',
+  'phacdo-still-disease'
 ]);
 
-if (
-  PROTOCOL_CATALOG.length === 24 &&
-  new Set(PROTOCOL_TESTED_IDS).size === 24
-) {
-  PROTOCOL_CATALOG.forEach(article => {
-    if (article.quality.development === 'implemented') {
-      article.quality = {
-        ...article.quality,
-        software: 'tested',
-        testVersion: PROTOCOL_TEST_VERSION,
-        clinical: 'unvalidated'
-      };
-    }
-  });
-}
+PROTOCOL_CATALOG.forEach(article => {
+  if (PROTOCOL_TESTED_IDS.includes(article.id) && article.quality.development === 'implemented') {
+    article.quality = {
+      ...article.quality,
+      software: 'tested',
+      testVersion: PROTOCOL_TEST_VERSION,
+      clinical: 'unvalidated'
+    };
+  }
+});
