@@ -1,7 +1,7 @@
 const APP_VERSION = '1.0.1';
 const CACHE_NAME = 'lam-sang-v1-0-1-public2';
 const APP_BUILD_ID = '1.0.1+public2';
-const RELEASE_ID = 'fe3e3c91ea13124a77dd2cf81e49028c816d7eb6efd5daea965842fb3ef80fd5';
+const RELEASE_ID = '375a32696e3689666246422664fc22c213542b8b26d3d8dbd84ee232a03596f8';
 const RELEASE_ASSETS = {
   "./": "cb36e07e7376d0e139cafa648211c27bedaaa069c74450bfb2bb2190eef8deb2",
   "./index.html": "cb36e07e7376d0e139cafa648211c27bedaaa069c74450bfb2bb2190eef8deb2",
@@ -16,7 +16,7 @@ const RELEASE_ASSETS = {
   "./data-chandoan.js": "1bec4a702b637b1dcd303248d2497aba2f10a7bc52d97c9e7c21f16127536a1a",
   "./protocol-schema.js": "c1e35ec14c4e42570110a05f39e242241303657f48f06669bf402922a44961b0",
   "./protocol-validator.js": "fdc02562c1374c8fe2a0d04cf94038dfb8157386a2a3a16108d0994171f97b3a",
-  "./protocol-catalog.js": "e4e911984589bdb48073d2a27314785ec1fe806f9c96a6aeb3e4a929b861fbb4",
+  "./protocol-catalog.js": "1ec913b1599efab987437557c96dca2cd8bbd1c655a7701bfe152d13c367177f",
   "./data-phacdo.js": "9eaf840ba68b982508e45f16196f1b18ae80f5983b24636126edf3fdf3264d10",
   "./protocol-engine.js": "f85146e147305611f57985e5e1db3bd3916b0f083ecae980af77b9a1d19b9ed9",
   "./calculation-engine.js": "62f050c5653c8d5fb7d5620194521eadf765390b780bc6a5aec182bb3451d7b5",

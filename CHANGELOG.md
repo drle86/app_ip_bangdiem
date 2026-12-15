@@ -6,6 +6,8 @@ Bổ sung phác đồ H. pylori trẻ em theo ESPGHAN/NASPGHAN 2024 và người
 
 Hồi quy 894 PASS, 0 FAIL. WebKit kiểm tra mục lục, bảng liều và mở cả hai bài ngoại tuyến ở 320, 375, 390, 414 và 430 px. SHA-256 precache và đóng gói 20 tài nguyên đạt. Chờ thẩm định nội dung trước khi push hoặc deploy.
 
+Bổ sung chỉ định xét nghiệm trẻ em theo ESPGHAN/NASPGHAN 4–9, thực hành xác nhận tiệt trừ theo khuyến cáo 14 và sửa tham chiếu tetracycline thành 23b. Thêm bối cảnh VNAGE 2022, DOI và khoảng ngừng thuốc trước kiểm tra tiệt trừ ở người lớn. Giữ nguyên các bảng liều, 26 phác đồ và build public2.
+
 ## v1.0.1+public1 · 15/12/2026
 
 Bản bốn tab bỏ OTP, quản lý quyền và hạn offline. Giữ URL, manifest, build ID và kiểm tra cập nhật PWA. Cache lam-sang-v1-0-1-public1 với 20 tài nguyên đóng gói đã xác minh. Hồi quy 893 PASS, 0 FAIL. WebKit nâng offline3 tại cùng vùng lưu trữ và tải lại offline với đồng hồ giả lập tiến một năm. Giữ clinical:'unvalidated'. Chưa cập nhật production hoặc xóa tài nguyên Cloudflare. Xem PUBLIC-PWA-RELEASE.md.

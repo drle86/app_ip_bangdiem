@@ -23999,7 +23999,21 @@ ptArticle({
   chapters: [
     ptChapter('overview', [ptText('Mục tiêu thăm dò là tìm nguyên nhân triệu chứng tiêu hóa. ESPGHAN/NASPGHAN không khuyến cáo test-and-treat thường quy ở trẻ em (Bảng 2–3).')]),
     ptChapter('pathophysiology', [ptText('H. pylori định cư niêm mạc dạ dày. Các chủng cùng hiện diện có thể khác độ nhạy với clarithromycin (CLA), một lý do cần lấy mẫu ở cả hang vị và thân vị.')]),
-    ptChapter('clinical', [ptText('Xét nghiệm khi trẻ có loét hoặc trợt dạ dày – tá tràng. Đau bụng chức năng đơn thuần không phải chỉ định xét nghiệm H. pylori.')]),
+    ptChapter('clinical', [
+      ptText('Xét nghiệm khi trẻ có loét hoặc trợt dạ dày – tá tràng. Đau bụng chức năng đơn thuần không phải chỉ định xét nghiệm H. pylori.'),
+      ptGroup('Chỉ định trong các tình huống khác · Bảng 2, khuyến cáo 4–9', [
+        ptTable(['Khuyến cáo', 'Tình huống', 'Mức độ và điều kiện'], [
+          ['4a–b', 'Khảo sát bệnh viêm ruột, celiac hoặc viêm thực quản tăng bạch cầu ái toan', 'Có điều kiện. Không lấy sinh thiết riêng để tìm H. pylori. Nếu phát hiện tình cờ khi nội soi vì bệnh khác, có thể cân nhắc điều trị sau khi trao đổi lợi ích và nguy cơ với trẻ và gia đình.'],
+          ['5a', 'Đánh giá hoặc xử trí ban đầu thiếu máu thiếu sắt', 'Mạnh. Không dùng xét nghiệm H. pylori không xâm lấn.'],
+          ['5b–c', 'Thiếu máu thiếu sắt không đáp ứng điều trị', 'Có điều kiện. Nếu đã có chỉ định nội soi sau thất bại điều trị, có thể xét nghiệm H. pylori. Cân nhắc điều trị nhiễm được xác định qua nội soi sau thất bại bổ sung sắt và khi đã loại trừ các nguyên nhân khác.'],
+          ['6a', 'Tìm nguyên nhân tầm vóc thấp', 'Mạnh. Không xét nghiệm H. pylori để tìm nguyên nhân.'],
+          ['6b', 'Chậm tăng trưởng', 'Yếu. Không điều trị H. pylori thường quy trước khi loại trừ các nguyên nhân hợp lý khác của chậm tăng trưởng.'],
+          ['7a–b', 'Giảm tiểu cầu miễn dịch mạn (cITP)', 'Có điều kiện. Đề nghị không xét nghiệm xâm lấn hay không xâm lấn để tìm nguyên nhân cITP, và không điều trị H. pylori với mục tiêu tăng số lượng tiểu cầu.'],
+          ['8', 'Người thân bậc một mắc ung thư dạ dày', 'Có điều kiện. Đề nghị xét nghiệm H. pylori không xâm lấn cho trẻ.'],
+          ['9', 'Trẻ thuộc nhóm chủng tộc hoặc dân tộc có nguy cơ ung thư dạ dày cao, sống tại Bắc Mỹ hoặc châu Âu', 'Mạnh. Không sàng lọc H. pylori chỉ vì thuộc nhóm nguy cơ này.']
+        ])
+      ])
+    ]),
     ptChapter('investigations', [
       ptText('Nội soi lấy ít nhất 6 mẫu, ghi vị trí. Lấy 2 mẫu hang vị và 2 mẫu thân vị (mỗi vị trí gồm thành trước và sau) để làm mô bệnh học theo Sydney. Lấy thêm 1 mẫu hang vị và 1 mẫu thân vị cho nuôi cấy, xét nghiệm phân tử hoặc urease nhanh theo quy trình cơ sở (khuyến cáo 10, tr. 772–773).'),
       ptWarning('Ngừng PPI ít nhất 2 tuần, kháng sinh và bismuth ít nhất 4 tuần trước xét nghiệm theo hướng dẫn. Xuất huyết đang hoạt động có thể giảm độ nhạy của xét nghiệm dựa trên sinh thiết.')
@@ -24016,7 +24030,7 @@ ptArticle({
           ['Không', 'Kháng hoặc chưa biết', 'Ưu tiên bismuth + PPI + amoxicillin + metronidazole nếu khả dụng', '10–14 ngày'],
           ['Không', 'Kháng hoặc chưa biết', 'PPI + amoxicillin + metronidazole là lựa chọn khác trong Bảng 4', '14 ngày cho phác đồ 3 thuốc'],
           ['Có', 'Nhạy', 'PPI + metronidazole + clarithromycin', '14 ngày'],
-          ['Có', 'Kháng hoặc chưa biết', 'Bismuth + PPI + metronidazole + tetracycline. Bảng 4 ghi >8 tuổi. Khuyến cáo 24 nêu thiếu niên kháng CLA.', 'Khuyến cáo 24 không nêu thời gian riêng']
+          ['Có', 'Kháng hoặc chưa biết', 'Bismuth + PPI + metronidazole + tetracycline. Bảng 4 ghi >8 tuổi. Khuyến cáo 23b đề nghị phác đồ này có điều kiện cho thiếu niên kháng CLA và dị ứng penicillin đã xác nhận.', 'Khuyến cáo 23b không nêu thời gian riêng']
         ]),
         ptNote('Với dị ứng penicillin đã xác nhận, chưa đủ tuổi dùng tetracycline và CLA kháng hoặc chưa biết, nguồn không cung cấp lựa chọn chuẩn. Hội chẩn chuyên khoa. Bằng chứng nhi khoa về tetracycline còn hạn chế.')
       ]),
@@ -24058,12 +24072,27 @@ ptArticle({
       ])
     ]),
     ptChapter('complications', [ptText('Loét hoặc trợt có thể kèm xuất huyết. Đánh giá và xử trí biến chứng theo tình trạng lâm sàng.')]),
-    ptChapter('monitoring', [ptText('Kiểm tra tiệt trừ 6–8 tuần sau kết thúc điều trị bằng ¹³C-UBT hoặc xét nghiệm kháng nguyên phân đơn dòng hai bước. ¹³C-UBT có thể dương tính giả ở trẻ dưới 6 tuổi. Tuân thủ khoảng ngừng PPI, kháng sinh và bismuth trước xét nghiệm.')]),
-    ptChapter('pearls', [ptText('VNAGE 2022 chỉ đối chiếu bối cảnh kháng thuốc tại Việt Nam, tuân thủ, ức chế acid, xác nhận tiệt trừ, đường lây và phòng ngừa. Quyết định chỉ định, phác đồ và liều nhi khoa theo ESPGHAN/NASPGHAN.')])
+    ptChapter('monitoring', [
+      ptText('Kiểm tra tiệt trừ 6–8 tuần sau kết thúc điều trị (khuyến cáo 17). Tuân thủ khoảng ngừng PPI, kháng sinh và bismuth trước xét nghiệm.'),
+      ptGroup('Xác nhận tiệt trừ · điểm thực hành khuyến cáo 14, tr. 774', [
+        ptList(['Hết triệu chứng không chứng minh đã tiệt trừ. Cần xác nhận ở tất cả trẻ đã điều trị bằng xét nghiệm đáng tin cậy.',
+          'Ưu tiên ¹³C-UBT hoặc xét nghiệm kháng nguyên phân (SAT) đơn dòng hai bước tại phòng xét nghiệm. SAT nhanh một bước hoặc SAT đa dòng có hiệu năng thấp hơn. Không dùng SAT nhanh tại phòng khám để xác nhận.',
+          '¹³C-UBT có thể dương tính giả ở trẻ dưới 6 tuổi. Không dùng ¹⁴C-UBT ở trẻ em.',
+          'Nếu loét dạ dày – tá tràng có biến chứng, hướng dẫn khuyến cáo nội soi lại và xét nghiệm dựa trên sinh thiết để xác nhận tiệt trừ.'])
+      ])
+    ]),
+    ptChapter('pearls', [
+      ptGroup('Bối cảnh thực hành tại Việt Nam – VNAGE 2022', [
+        ptList(['Khuyến cáo 9 ghi nhận kháng clarithromycin và metronidazole nguyên phát cao. Kháng amoxicillin và levofloxacin có xu hướng tăng. Kháng tetracycline ở mức thấp và ổn định. Đây là bối cảnh kháng thuốc, không thay kết quả CLA-AST của trẻ.',
+          'Khuyến cáo 10 và 12 nhấn mạnh tư vấn lịch dùng thuốc, tác dụng phụ, tuân thủ và vai trò của ức chế acid trong hiệu quả tiệt trừ.',
+          'Khuyến cáo 22–24 lưu ý lây truyền giữa người với người, kể cả trong gia đình, và giáo dục về nguồn lây, đường lây để giảm nguy cơ lây nhiễm.']),
+        ptNote('Áp dụng ESPGHAN/NASPGHAN cho chỉ định, phác đồ và liều nhi khoa.')
+      ])
+    ])
   ],
   references: [
-    ptRef('Homan et al. Hướng dẫn ESPGHAN/NASPGHAN cập nhật 2023, xuất bản 2024.', 'https://doi.org/10.1002/jpn3.12314', {year: 2024, section: 'Bảng 2–6, Hình 1, khuyến cáo 10–24 và các điểm thực hành'}),
-    ptRef('Hội Khoa học Tiêu hóa Việt Nam. Đồng thuận H. pylori, cập nhật 9/2022.', '', {year: 2022, section: 'Khuyến cáo 9–12, 19–24, chỉ đối chiếu chọn lọc'})
+    ptRef('Homan et al. Hướng dẫn ESPGHAN/NASPGHAN cập nhật 2023, xuất bản 2024.', 'https://doi.org/10.1002/jpn3.12314', {year: 2024, section: 'Bảng 2–6, Hình 1, khuyến cáo 4–23b và các điểm thực hành'}),
+    ptRef('Hội Khoa học Tiêu hóa Việt Nam. Đồng thuận H. pylori, cập nhật 9/2022.', 'https://doi.org/10.3389/fmed.2022.1065045', {year: 2022, section: 'Khuyến cáo 9–12 và 22–24, chỉ đối chiếu chọn lọc'})
   ]
 }),
 ptArticle({
@@ -24120,6 +24149,7 @@ ptArticle({
     ptChapter('complications', [ptText('Lưu ý xuất huyết do loét dạ dày – tá tràng và nguy cơ ung thư khi có tổn thương tiền ung thư. Trường hợp loét biến chứng cần đánh giá chỉ định duy trì PPI.')]),
     ptChapter('monitoring', [
       ptList(['Xác nhận tiệt trừ ở mọi người đã điều trị. Ưu tiên xét nghiệm hơi thở nếu không cần nội soi lại (khuyến cáo 19–21).',
+        'Trước xét nghiệm xác nhận, ngừng PPI ít nhất 2 tuần, kháng sinh và bismuth ít nhất 4 tuần (khuyến cáo 6).',
         'Nội soi kèm urease nhanh nếu loét dạ dày, nghi ung thư hoặc cần đánh giá mức độ và phạm vi tổn thương tiền ung thư.',
         'Theo dõi nội soi định kỳ nếu teo hoặc dị sản ruột nặng, lan rộng ở thân vị và hang vị, hoặc dị sản ruột típ không hoàn toàn. Loạn sản trên sinh thiết ngẫu nhiên cần nội soi hình ảnh tăng cường để đánh giá lại (khuyến cáo 25–27).'])
     ]),
@@ -24129,7 +24159,7 @@ ptArticle({
     ])
   ],
   references: [
-    ptRef('Hội Khoa học Tiêu hóa Việt Nam. Đồng thuận chẩn đoán và điều trị nhiễm Helicobacter pylori, cập nhật tháng 9/2022.', '', {year: 2022, section: 'Khuyến cáo 1–27, tr. 9–18. Bảng 2–4, tr. 26–28. Biểu đồ 1–2, tr. 29–30. Phụ lục tr. 31–32.'})
+    ptRef('Hội Khoa học Tiêu hóa Việt Nam. Đồng thuận chẩn đoán và điều trị nhiễm Helicobacter pylori, cập nhật tháng 9/2022.', 'https://doi.org/10.3389/fmed.2022.1065045', {year: 2022, section: 'Khuyến cáo 1–27, tr. 9–18. Bảng 2–4, tr. 26–28. Biểu đồ 1–2, tr. 29–30. Phụ lục tr. 31–32.'})
   ]
 })
 
