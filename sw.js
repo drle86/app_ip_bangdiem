@@ -1,22 +1,22 @@
 const APP_VERSION = '1.0.1';
-const CACHE_NAME = 'lam-sang-v1-0-1-public2';
-const APP_BUILD_ID = '1.0.1+public2';
-const RELEASE_ID = '375a32696e3689666246422664fc22c213542b8b26d3d8dbd84ee232a03596f8';
+const CACHE_NAME = 'lam-sang-v1-0-1-public3';
+const APP_BUILD_ID = '1.0.1+public3';
+const RELEASE_ID = '947b807e841d924b28844de036df0d8bd6841dcd4fdd2d35c47c06d58b2e906c';
 const RELEASE_ASSETS = {
-  "./": "cb36e07e7376d0e139cafa648211c27bedaaa069c74450bfb2bb2190eef8deb2",
-  "./index.html": "cb36e07e7376d0e139cafa648211c27bedaaa069c74450bfb2bb2190eef8deb2",
+  "./": "93e4fa8503ebef3f8b74a0fcea6e027022ebdb85462f69b7e3dc765f3b550ce4",
+  "./index.html": "93e4fa8503ebef3f8b74a0fcea6e027022ebdb85462f69b7e3dc765f3b550ce4",
   "./manifest.webmanifest": "efdc5a7cf3af67891f0d50538ccb2be4ce1c38985dfee4246e543a80525672d9",
   "./icon-180.png": "519627f9942e00f716b0c493539d416b54a7b2b8402db9328ec4147c232af76b",
   "./icon-192.png": "b7e1a39bd8443459dab918a52d69527333f826864a9928fa25ca54ffbeab861d",
   "./icon-512.png": "118e4ea64c69d155adde3ee1b04850916afea213df5300634dab7de780e1ec6c",
-  "./config.js": "6e7148a98961b766036007e5aff0f042ecc4c6db301cf2938e8bfef1c5830b2a",
+  "./config.js": "1c5f63cf62fa57d2385e700f2c5966711f6b67e5b8f399fd4e11d8601c1f769b",
   "./score-engine.js": "1a4f1a6a9ccf451f6dcf3838b741f17a47a8f5fb6470acc25b98bdbdd67ee36d",
   "./data-bangdiem.js": "f0eb315dffac335dc08c7323736d8a1b983a58b625ab39c93329f0d64685d07c",
   "./diagnosis-engine.js": "e91fa7faf1ef7475fcdacd50e153d8bf3ccb19722709537089d0bc62d5611bcc",
   "./data-chandoan.js": "1bec4a702b637b1dcd303248d2497aba2f10a7bc52d97c9e7c21f16127536a1a",
   "./protocol-schema.js": "c1e35ec14c4e42570110a05f39e242241303657f48f06669bf402922a44961b0",
   "./protocol-validator.js": "fdc02562c1374c8fe2a0d04cf94038dfb8157386a2a3a16108d0994171f97b3a",
-  "./protocol-catalog.js": "1ec913b1599efab987437557c96dca2cd8bbd1c655a7701bfe152d13c367177f",
+  "./protocol-catalog.js": "bcd90c45fa5aacb263cd92ef2fe8abe8b39fe1567627a4ae2e9f8924dad7aa45",
   "./data-phacdo.js": "9eaf840ba68b982508e45f16196f1b18ae80f5983b24636126edf3fdf3264d10",
   "./protocol-engine.js": "f85146e147305611f57985e5e1db3bd3916b0f083ecae980af77b9a1d19b9ed9",
   "./calculation-engine.js": "62f050c5653c8d5fb7d5620194521eadf765390b780bc6a5aec182bb3451d7b5",

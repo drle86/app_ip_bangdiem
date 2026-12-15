@@ -4,7 +4,7 @@
 // ==========================================
 
 const APP_VERSION = '1.0.1';
-const PWA_CACHE_REVISION = 'public2';
+const PWA_CACHE_REVISION = 'public3';
 const APP_BUILD_ID = APP_VERSION + '+' + PWA_CACHE_REVISION;
 // A restored old HTML document can load the current config after its controller changes.
 if (typeof document !== 'undefined' && typeof location !== 'undefined' &&

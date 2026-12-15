@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## v1.0.1+public3 · 15/12/2026
+
+Chỉnh tiêu đề hai bài H. pylori thành bài đồng thuận, làm rõ bệnh sinh, sắp xếp tiếp cận theo triệu chứng cơ năng và thực thể, đưa chẩn đoán phân biệt sau chẩn đoán. Gộp bảng liều nhi khoa còn 5 hàng theo thuốc, giữ nguyên số liều và các cột cân nặng gốc. Dùng thuật ngữ điều trị sau thất bại và diệt trừ. Giữ clinical:'unvalidated'.
+
+Hồi quy 894 PASS, 0 FAIL. WebKit xác nhận thứ tự mục lục, bảng liều và mở cả hai bài ngoại tuyến ở 320, 375, 390, 414 và 430 px. SHA-256 precache đạt. Bản chỉnh sửa cục bộ, chưa phát hành.
+
 ## v1.0.1+public2 · 15/12/2026
 
 Bổ sung phác đồ H. pylori trẻ em theo ESPGHAN/NASPGHAN 2024 và người lớn theo VNAGE 2022. Hai bài có mục lục, bảng lựa chọn điều trị và bảng liều riêng. Giữ nguyên 24 phác đồ cũ đã kiểm thử, hai bài mới giữ clinical:'unvalidated' và software:'pending'. Không ngoại suy cận liều ngoài bảng gốc.
