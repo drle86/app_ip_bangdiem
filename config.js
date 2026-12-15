@@ -4,7 +4,7 @@
 // ==========================================
 
 const APP_VERSION = '1.0.1';
-const PWA_CACHE_REVISION = 'offline3';
+const PWA_CACHE_REVISION = 'public1';
 const APP_BUILD_ID = APP_VERSION + '+' + PWA_CACHE_REVISION;
 // A restored old HTML document can load the current config after its controller changes.
 if (typeof document !== 'undefined' && typeof location !== 'undefined' &&
@@ -13,8 +13,6 @@ if (typeof document !== 'undefined' && typeof location !== 'undefined' &&
   if (location.pathname !== freshPage.pathname) location.replace(freshPage);
 }
 const PWA_CACHE_NAME = 'lam-sang-v' + APP_VERSION.replace(/\./g, '-') + '-' + PWA_CACHE_REVISION;
-// Pin the deployment ECDSA public JWK here before building. Keep the private JWK in Workers Secrets.
-const OFFLINE_LICENSE_PUBLIC_KEY = {"kty":"EC","x":"25HrdmZVyrtTf2aX_qg4ajpaqReJY9AOLIvQd20Q2Bs","y":"9io8TPwPdmTv0NdG38zy7ZnhR0aGvBYwRSIgZuPb__k","crv":"P-256"};
 
 // ==========================================
 // DANH MỤC CHUYÊN KHOA

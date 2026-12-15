@@ -1,0 +1,18 @@
+# Phát hành PWA không đăng nhập v1.0.1
+## Mốc nghiệm thu
+Nhánh `feature/v1.0.1-public-pwa` tách từ bản 4 tab `3968793a43f6d73e86a2745a13183fb9b43f1804`. Nhánh `backup/v1.0.1-offline3-access` lưu đúng mã nguồn bản có xác thực, gồm kiểm thử giấy phép cũ. Worker production và Cloudflare Access chưa đổi trong lần chuẩn bị này.
+Build `1.0.1+public1`, cache `lam-sang-v1-0-1-public1`. Không còn biểu mẫu hoặc endpoint cấp, gia hạn và kiểm tra quyền. Manifest giữ nguyên ID, start_url, scope. Giấy phép cũ nếu đã lưu không bị sửa hoặc xóa, build mới không đọc nó. Offline không có hạn thời gian do ứng dụng đặt, phụ thuộc vào tài nguyên còn lưu trên thiết bị. PWA đang chạy offline3 phải có mạng ít nhất một lần để nhận build mới.
+Hồi quy 893 PASS, 0 FAIL: 44 khí máu, 262 tính toán, 182 phác đồ, 383 Clinical, 19 kháng nhiễm khuẩn và 3 kiểm tra Worker/PWA không đăng nhập. WebKit kiểm tra nâng từ offline3 tại cùng vùng lưu trữ, trường hợp chưa từng cài, bộ nhớ đệm sẵn sàng và bốn tab tải lại offline với đồng hồ giả lập tiến một năm. Kiểm tra SHA-256 và đóng gói 20 tài nguyên đạt. Cần xác nhận cập nhật trên iPhone thật sau phát hành. Giữ `clinical:'unvalidated'`.
+## Phát hành khi chủ dự án xác nhận mở truy cập
+1. Trước khi đổi, ghi lại Cloudflare Version ID đang nhận 100% lưu lượng, xác nhận nhánh backup và lưu cấu hình Access. Mốc production gần nhất đã biết là `fef3044d-4a34-43cc-9bb8-e010f00a7369`. Không thay đổi chế độ Preview URLs.
+2. Từ đúng nhánh public, chạy `node update-precache.js --check`, `node build-worker-assets.cjs` và Wrangler dry-run. Triển khai build vào đúng Worker `so-tay-bs-nhi` khi Access vẫn đang bảo vệ. Xác nhận build `1.0.1+public1` qua phiên đã đăng nhập hiện có. Nếu cần, thử tải lại offline trên iPhone bằng bản cài đang có.
+3. Trong Cloudflare Dashboard → Workers & Pages → **so-tay-bs-nhi** → **Access**, tắt quy tắc Access riêng của Worker. Nếu còn bị chuyển hướng, kiểm tra quy tắc Access cấp tài khoản hoặc hostname. Chỉ điều chỉnh mục gắn với đúng Worker, giữ nguyên các ứng dụng khác.
+4. Dùng phiên ẩn danh truy cập URL hiện tại, xác nhận HTML, JS, manifest và Service Worker trả nội dung ứng dụng trực tiếp. Kiểm tra đường OTP và cấp giấy phép cũ không còn phục vụ chức năng. Giữ URL preview tắt. Mở PWA hiện có khi online, nếu cần dùng **Tải bản mới**, rồi xác nhận **Kiểm tra cache** và mở lại ở chế độ máy bay. Không xóa dữ liệu hoặc cài lại trong luồng cập nhật thông thường.
+[Quản lý Cloudflare Access cho riêng Worker](https://developers.cloudflare.com/workers/configuration/cloudflare-access/)
+## Quay lui
+Bật lại Access trên riêng Worker trước khi khôi phục phiên bản có xác thực. Khôi phục đúng Cloudflare Version ID đã ghi nhận và xác nhận các binding còn sẵn, rồi thử OTP, quyền offline và truy cập ẩn danh. PWA phải có mạng để nhận lại Service Worker. Nếu người dùng đã tải build công khai, việc bật Access sẽ bảo vệ truy cập online, còn bản sao và cache công khai đã tải có thể tiếp tục tồn tại.
+## Dọn dẹp sau khi chủ dự án xác nhận riêng
+- Xác minh không còn cần Worker `so-tay-bs-nhi-policy-test` và tắt mọi đường dẫn của Worker thử trước khi xóa. Kiểm tra và gỡ ứng dụng Access dành riêng cho staging nếu không dùng ở nơi khác.
+- Thu hồi token chỉ đọc dành riêng cho thử nghiệm policy. Kiểm tra các liên kết còn dùng trước khi thu hồi hoặc xóa. Không cần xóa hay đổi token Wrangler.
+- Lập danh sách secret và biến của từng Worker theo tên. Khi đã quyết định thời gian giữ khả năng rollback, gỡ các binding cũ không còn cần. Trên production, khóa ký và danh sách quyền phải được giữ đến hết thời gian rollback đã duyệt. Không đưa giá trị secret vào tài liệu hoặc Git.
+- Không thay đổi `stable/v1.0`, bản 5 tab hoặc `gh-pages`.

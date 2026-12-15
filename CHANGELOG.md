@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## v1.0.1+public1 · 15/12/2026
+
+Bản bốn tab bỏ OTP, quản lý quyền và hạn offline. Giữ URL, manifest, build ID và kiểm tra cập nhật PWA. Cache lam-sang-v1-0-1-public1 với 20 tài nguyên đóng gói đã xác minh. Hồi quy 893 PASS, 0 FAIL. WebKit nâng offline3 tại cùng vùng lưu trữ và tải lại offline với đồng hồ giả lập tiến một năm. Giữ clinical:'unvalidated'. Chưa cập nhật production hoặc xóa tài nguyên Cloudflare. Xem PUBLIC-PWA-RELEASE.md.
+
 ## Chốt v1.0.1 để nghiệm thu trên Cloudflare · 10/12/2026
 
 Gỡ mục Sanford Guide khỏi giao diện. Giữ Colistin theo Dược thư và trạng thái HSCC chưa kích hoạt. Giữ A2a 2HRZE/2RH đã được chủ dự án duyệt và cập nhật nguồn, pha truyền Amphotericin B theo phạm vi đã thống nhất. Không thay đổi trạng thái lâm sàng chung.
